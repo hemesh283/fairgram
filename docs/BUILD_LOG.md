@@ -6,6 +6,19 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 23:28 · App · Android debug build confirmed
+**What:** `flutter build apk --debug` now succeeds on Hemesh's machine and produces `app/build/app/outputs/flutter-apk/app-debug.apk` (158.5 MB, debug build). Getting there took three machine fixes and no code changes.
+**Why:** The Day 1 goal is an app that builds for both Android and web; the web build already passed. Each failure was fixed on the machine, as CLAUDE.md asks, instead of changing build files. Rejected: setting `ndkVersion` to the installed r30 (Flutter expects its own version), and `kotlin.incremental=false` in `gradle.properties` (hides the drive problem instead of removing it).
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed)
+**How to check:** `flutter build apk --debug` in Hemesh's terminal: √ Built build\app\outputs\flutter-apk\app-debug.apk. The file exists, written 23:27.
+**Learned:** An Android build needs three things from the Android SDK: the platform it compiles against (here Android SDK Platform 36), build tools, and the NDK, which Flutter uses for native code, in the exact version Flutter names (`flutter.ndkVersion`). Flutter keeps downloaded packages in one shared "pub cache" folder outside the project; the `PUB_CACHE` environment variable sets where it is.
+**Problems:**
+1. "Android sdkmanager did not install NDK 28.2.13676358 into D:\Android_SDK". Gradle's automatic download failed, and installing "NDK (Side by side)" in Android Studio gave the newest version (30.0.16248370) instead. Fixed by ticking Show Package Details in SDK Manager → SDK Tools and installing 28.2.13676358.
+2. "java.nio.file.FileAlreadyExistsException: D:\Android_SDK\.temp\PackageOperation01\…" while installing Android SDK Platform 36. Gradle and Android Studio were installing into the same temp folder at once. The platform finished installing through Android Studio; the build was then re-run with nothing installing in the background.
+3. "Could not close incremental caches in …\build\shared_preferences_android\kotlin\…" (and the same for url_launcher_android). The package cache was on C: and the project on D:; Kotlin's incremental compiler cannot store a C: path relative to a D: folder. Fixed by setting `PUB_CACHE=D:\PubCache` for the user, reopening the terminal, then `flutter clean` and `flutter pub get`.
+4. Earlier, from Claude's shell only: "Unable to establish loopback connection". Claude's command sandbox blocks Gradle's local connection, so Android builds are run in Hemesh's own terminal.
+
 ### 2026-12-03 22:21 · App · Day 1 checks and web build
 **What:** Ran the full checks on the finished Day 1 app: analyze, all tests and a release web build all pass. A debug Android build was also tried from Claude's shell and failed there (see Problems).
 **Why:** These are the definition-of-done checks in CLAUDE.md, plus proof that the shared code compiles for the web (no `dart:io` in shared code).
