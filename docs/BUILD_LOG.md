@@ -6,6 +6,15 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:21 · App · Day 1 checks and web build
+**What:** Ran the full checks on the finished Day 1 app: analyze, all tests and a release web build all pass. A debug Android build was also tried from Claude's shell and failed there (see Problems).
+**Why:** These are the definition-of-done checks in CLAUDE.md, plus proof that the shared code compiles for the web (no `dart:io` in shared code).
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed in this step)
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 89 passed (80 weight engine, 3 localisation, 6 app widget tests). `flutter build web`: √ Built build\web (59.1 s; "Wasm dry run succeeded"). `flutter build apk --debug`: failed in Claude's shell, not yet run in Hemesh's own terminal.
+**Learned:** `flutter build web` compiles the Dart code to JavaScript in `app/build/web`, a folder of static files any web host can serve. Icon fonts are "tree-shaken": only the icons the app uses are kept (Material Icons went from 1.6 MB to 2 KB).
+**Problems:** `flutter build apk --debug` failed after 536 s with "java.io.IOException: Unable to establish loopback connection". Gradle could not open a local network connection to itself, most likely because Claude's command sandbox blocks it. To check, run the same command in a normal terminal; if it fails there too, a firewall or antivirus is blocking Java's local connections.
+
 ### 2026-12-03 22:09 · App · Theme, router, login and role home screens
 **What:** Replaced the counter app. It now opens on a login screen with two big buttons, "Try as Jeweller" and "Try as Karigar", each leading to a placeholder home screen with a Log out button. Added a gold theme with large text and buttons at least 56 px tall. The sample counter test is deleted and replaced by widget tests for the new screens.
 **Why:** This is the skeleton every later feature plugs into. The jeweller's home sits in `features/jobs/` because it will become the job list. The counter test was deleted in this step, not the next, because replacing `main.dart` makes it fail. No Supabase yet, so the buttons just navigate.
