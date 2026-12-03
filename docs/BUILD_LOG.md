@@ -6,6 +6,16 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:02 · App · Weight engine
+**What:** Added the weight engine: parsing typed weights to milligrams, formatting milligrams as grams, fine gold, fine-to-gross, value in paise, wastage allowance, and `reconcile()` for a whole job. Everything uses whole numbers; there is no `double` anywhere.
+**Why:** All gold arithmetic sits in one small file so it can be tested completely and kept identical to the database's `job_balances` view. `parseGramsToMg` returns `null` for bad input instead of throwing, because that is simpler to use in a form field. A comma is read as the decimal point ("47,700" = 47.700 g). A thousands separator was rejected, because no single weighing reaches 1 kg here.
+**Files:**
+- `app/lib/core/weight_engine.dart`: parseGramsToMg, formatMg, fineMg, fineToGrossMg, valuePaise, allowanceMg, WeightLine, Reconciliation, reconcile
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 1 passed (the engine's own tests come in the next step).
+**Learned:** Dart's `~/` divides two whole numbers and drops the remainder, so adding half the divisor first (`+ 500` before `~/ 1000`) gives round-half-up. On the web, Dart's `int` is a JavaScript number, which is exact only up to about 9 × 10^15, so typed weights are limited to 7 digits of grams. A `class` with `final` fields and a `const` constructor is an immutable value, a common Dart pattern for results like `Reconciliation`.
+**Problems:** —
+**Decision:** Reconcile rules fixed as: fine gold is rounded per line, then summed; excess = loss − allowance, never below 0; withinAllowance = loss ≤ allowance; looksWrong = more fine gold returned than issued. Added to ARCHITECTURE.md so the Backend session's `job_balances` view uses the same rules.
+
 ### 2026-12-03 22:01 · App · Core packages added
 **What:** Added `flutter_riverpod` 3.5.0, `go_router` 18.1.5, `supabase_flutter` 2.18.3, `intl` 0.20.3 and `flutter_localizations` (from the Flutter SDK) with `flutter pub add`.
 **Why:** These are the packages listed in ARCHITECTURE.md for state, navigation, backend and three languages. Scale reading, audio and UPI packages wait until their features are built.

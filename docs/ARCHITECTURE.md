@@ -65,6 +65,7 @@ fairgram/
 - `ledger_entries`: append-only; kind (issue | return_piece | return_scrap | adjustment | settlement | payment), gross_mg, stone_mg, purity_ppt, generated fine_mg, amount_paise, photo, note, corrects_entry, created_by, created_at, prev_hash, hash
 - `entry_confirmations`: append-only; entry, party, confirmed | flagged, channel, comment
 - Views: `entry_status` (agreed when both confirmed), `job_balances` (the numbers, agreed entries only)
+- Reconcile rules (same in `job_balances` and `app/lib/core/weight_engine.dart`): fine gold is rounded per entry, then summed; loss = issued − returned (may be negative); excess = loss − allowance, never below 0; within allowance when loss ≤ allowance; looks wrong when returned > issued
 - Function: `verify_job_chain(job)` returns tampered entries
 
 Database rules: no update/delete on the two append-only tables (trigger + revoked privileges), a SHA-256 hash chain per job set by a trigger, row level security so only the two parties see or touch a job.
