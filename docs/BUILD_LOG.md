@@ -6,6 +6,21 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:06 · App · Localisation for English, Kannada and Hindi
+**What:** Set up Flutter's built-in localisation. The 8 strings needed for the login and home screens are in `app_en.arb`. `app_kn.arb` and `app_hi.arb` hold the same English text as placeholders for teammates to translate. Added tests that all three languages load.
+**Why:** CLAUDE.md requires every user-facing string to go through localisation files. Doing this before the first screen means no hard-coded text ever goes in. The built-in `flutter gen-l10n` tool is used, not build_runner, as CLAUDE.md asks.
+**Files:**
+- `app/l10n.yaml`: where the ARB files are and what to call the generated class; `nullable-getter: false` makes `AppLocalizations.of(context)` never null
+- `app/lib/l10n/app_en.arb`: English strings, each with a description for translators (the template)
+- `app/lib/l10n/app_kn.arb`, `app/lib/l10n/app_hi.arb`: Kannada and Hindi (English placeholders for now)
+- `app/lib/l10n/app_localizations*.dart`: generated from the ARB files by `flutter pub get`; never edit by hand
+- `app/pubspec.yaml`: `generate: true` turns the generator on
+- `app/analysis_options.yaml`: excludes the generated files from `flutter analyze`
+- `app/test/l10n_test.dart`: checks the three languages are supported and have the login text
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 84 passed.
+**Learned:** An ARB file is JSON: one key per string, and in the English template a matching `@key` entry describing it. Flutter turns the keys into a Dart class, so a widget writes `AppLocalizations.of(context).tryAsJeweller` and gets the text in the phone's language. A missing key or a typo then becomes a compile error, not a blank button.
+**Problems:** `flutter analyze` showed 2 infos in the generated file: "'GlobalMaterialLocalizations' is deprecated … Use GlobalMaterialLocalizations from package:material_ui". The generator in Flutter 3.50 still writes the old import; fixed by excluding the generated files from analysis rather than editing them.
+
 ### 2026-12-03 22:04 · App · Weight engine tests
 **What:** Added 80 unit tests for the weight engine. They cover good and bad typed weights, formatting, the rounding edge cases (43693.2 → 43693, 503.8 → 504, 0.5 → 1), stone weight, argument checks, several issues and returns, more back than issued, and the demo job's exact numbers (45800 / 44197 / 1603 / 1374 / 229, and 229 mg fine = 0.250 g of 22K).
 **Why:** The weight engine is the part judges and karigars must be able to trust, and it must match the database's `job_balances` view. These tests share the demo numbers with the database tests.

@@ -59,6 +59,10 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # Builds the AppLocalizations class from the ARB files in lib/l10n
+  # (settings in l10n.yaml) every time you run `flutter pub get`.
+  generate: true
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

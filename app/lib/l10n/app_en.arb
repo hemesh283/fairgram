@@ -1,0 +1,43 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "FairGram",
+  "@appTitle": {
+    "description": "App name, shown in the title bar and on the login screen."
+  },
+
+  "loginTagline": "One gold ledger for jeweller and karigar",
+  "@loginTagline": {
+    "description": "Short line under the app name on the login screen."
+  },
+
+  "tryAsJeweller": "Try as Jeweller",
+  "@tryAsJeweller": {
+    "description": "Login button that opens the demo as the jeweller (shop owner)."
+  },
+
+  "tryAsKarigar": "Try as Karigar",
+  "@tryAsKarigar": {
+    "description": "Login button that opens the demo as the karigar (artisan goldsmith)."
+  },
+
+  "jewellerHomeTitle": "Jeweller",
+  "@jewellerHomeTitle": {
+    "description": "Title of the jeweller's home screen."
+  },
+
+  "karigarHomeTitle": "Karigar",
+  "@karigarHomeTitle": {
+    "description": "Title of the karigar's home screen."
+  },
+
+  "comingSoon": "Jobs will appear here soon.",
+  "@comingSoon": {
+    "description": "Placeholder text on a home screen that is not built yet."
+  },
+
+  "logOut": "Log out",
+  "@logOut": {
+    "description": "Button that goes back to the login screen."
+  }
+}

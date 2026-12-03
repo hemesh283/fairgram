@@ -1,0 +1,12 @@
+{
+  "@@locale": "hi",
+
+  "appTitle": "FairGram",
+  "loginTagline": "One gold ledger for jeweller and karigar",
+  "tryAsJeweller": "Try as Jeweller",
+  "tryAsKarigar": "Try as Karigar",
+  "jewellerHomeTitle": "Jeweller",
+  "karigarHomeTitle": "Karigar",
+  "comingSoon": "Jobs will appear here soon.",
+  "logOut": "Log out"
+}
