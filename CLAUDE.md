@@ -54,12 +54,47 @@ If you are the App session, don't edit `supabase/`, and vice versa. If your task
 - All user-facing text goes through the localisation files (English, Kannada, Hindi). No hard-coded strings in widgets.
 - Big touch targets (at least 56 px) and icons with labels on karigar screens.
 
+## Commit after every step
+
+Every numbered step in a prompt ends with its own commit, so any step can be undone on its own.
+
+1. Finish the step.
+2. Run the checks for what you changed: `flutter analyze` and `flutter test` in `app/` for app changes; the database tests for `supabase/` changes.
+3. If they pass, commit only that step's files (stage files by name, never `git add -A` or `git add .`), with a message in this form:
+   `<type>(<area>): <what changed>`
+   - type: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`
+   - area: `app`, `db`, `functions`, `ci`, `docs`
+   - e.g. `feat(app): add new job form with weight parsing`, `test(db): check outsiders can't confirm entries`
+4. If they fail, fix them before committing. Never commit failing code or tests. If you can't fix it in two tries, stop and tell me.
+5. Show me the commit hash and message, then move to the next step.
+
+## Document every step in docs/BUILD_LOG.md
+
+Before each step's commit, add an entry to the **top** of `docs/BUILD_LOG.md` (newest first) and include it in that same commit. Use this exact format:
+
+```
+### <YYYY-MM-DD HH:MM> · <App | Backend> · <one-line title>
+**What:** what was built or changed, in 1–3 plain sentences.
+**Why:** the reason, and any alternative considered and rejected.
+**Files:** each file created or changed, with one line on its purpose.
+**How to check:** the commands run and their result (e.g. `flutter test`: 24 passed).
+**Learned:** for Flutter, Dart, Supabase or Lyzr concepts used for the first time, a short plain explanation for a beginner. Write "—" if nothing new.
+**Problems:** errors hit and how they were fixed, with the key error line. Write "—" if none.
+```
+
+Also record any decision that changes the plan (a package swapped, a feature cut, a schema change) under a `**Decision:**` line in that entry, and update `docs/ARCHITECTURE.md` to match in the same commit.
+
+`docs/BUILD_LOG.md` is the full history: never rewrite or delete old entries, only add. `docs/PROGRESS.md` stays the short end-of-day status.
+
+Never commit `app/env.json`, API keys, the service_role key, or anything in `.gitignore`. Push at the end of each task (not each step), after showing me `git log --oneline` for the task's commits.
+
 ## Definition of done (every task)
 
 1. `flutter analyze` shows no errors (run in `app/`).
 2. `flutter test` passes (run in `app/`).
 3. For database changes: the database tests pass.
 4. **Show the actual command output** in your reply. Never say something works without running it.
-5. Commit only the files of your own folder, with a clear one-line message. Don't push unless asked.
+5. Every step is committed as above, touching only your own folder plus `docs/BUILD_LOG.md`.
+6. Every step has its `docs/BUILD_LOG.md` entry in the same commit.
 
 If a test fails and you can't fix it in two tries, stop and explain. Don't weaken or delete a test to make it pass.
