@@ -6,6 +6,22 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:09 · App · Theme, router, login and role home screens
+**What:** Replaced the counter app. It now opens on a login screen with two big buttons, "Try as Jeweller" and "Try as Karigar", each leading to a placeholder home screen with a Log out button. Added a gold theme with large text and buttons at least 56 px tall. The sample counter test is deleted and replaced by widget tests for the new screens.
+**Why:** This is the skeleton every later feature plugs into. The jeweller's home sits in `features/jobs/` because it will become the job list. The counter test was deleted in this step, not the next, because replacing `main.dart` makes it fail. No Supabase yet, so the buttons just navigate.
+**Files:**
+- `app/lib/main.dart`: starts the app inside a Riverpod `ProviderScope`; sets the theme, router and the three languages
+- `app/lib/core/theme.dart`: gold colour scheme, larger text, big filled buttons, 56 px minimum touch size
+- `app/lib/core/router.dart`: `AppRoutes` path names and `routerProvider` (go_router with `/`, `/jeweller`, `/karigar`)
+- `app/lib/features/login/login_screen.dart`: app name, tagline, two demo role buttons
+- `app/lib/features/jobs/jeweller_home_screen.dart`: jeweller placeholder home
+- `app/lib/features/karigar/karigar_home_screen.dart`: karigar placeholder home
+- `app/test/app_test.dart`: widget tests for the login buttons (text and ≥ 56 px height), both role screens, Log out, and starting in Kannada and Hindi
+- `app/test/widget_test.dart`: deleted (sample counter test)
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 89 passed.
+**Learned:** A `StatelessWidget` only shows what it is given and has no data of its own that changes; all three screens are stateless. A `StatefulWidget` keeps changing data (like the old counter). Riverpod's `ProviderScope` at the top of the app stores shared objects; `routerProvider` is one, and `ConsumerWidget` (a stateless widget that also gets `ref`) reads it with `ref.watch`. go_router maps paths like `/karigar` to screens, and `context.go('/karigar')` switches screens; on the web the path also shows in the address bar.
+**Problems:** In Flutter 3.50 the Material widgets live in the `material_ui` package, and `flutter_localizations`' `GlobalMaterialLocalizations` is deprecated. Used `GlobalMaterialLocalizations.delegates` from `material_ui` so that Material's built-in text (tooltips, dates) has Kannada and Hindi. A test now checks that the app starts in both.
+
 ### 2026-12-03 22:06 · App · Localisation for English, Kannada and Hindi
 **What:** Set up Flutter's built-in localisation. The 8 strings needed for the login and home screens are in `app_en.arb`. `app_kn.arb` and `app_hi.arb` hold the same English text as placeholders for teammates to translate. Added tests that all three languages load.
 **Why:** CLAUDE.md requires every user-facing string to go through localisation files. Doing this before the first screen means no hard-coded text ever goes in. The built-in `flutter gen-l10n` tool is used, not build_runner, as CLAUDE.md asks.
