@@ -6,6 +6,16 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:01 · App · Core packages added
+**What:** Added `flutter_riverpod` 3.5.0, `go_router` 18.1.5, `supabase_flutter` 2.18.3, `intl` 0.20.3 and `flutter_localizations` (from the Flutter SDK) with `flutter pub add`.
+**Why:** These are the packages listed in ARCHITECTURE.md for state, navigation, backend and three languages. Scale reading, audio and UPI packages wait until their features are built.
+**Files:**
+- `app/pubspec.yaml`: the five new dependencies
+- `app/pubspec.lock`: exact versions of these packages and everything they depend on
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 1 passed.
+**Learned:** `flutter pub add` writes the package into `pubspec.yaml` and downloads it. A package from pub.dev gets a version range like `^3.5.0` (any 3.x from 3.5.0 up); `flutter_localizations` ships with Flutter, so it is written as `sdk: flutter` instead of a version.
+**Problems:** —
+
 ### 2026-12-03 21:58 · App · Flutter project created in app/
 **What:** Created the Flutter project with `flutter create --org com.igniteex --project-name fairgram --platforms android,web app`. It is still the sample counter app. Added `env.json` to `app/.gitignore` so local Supabase settings can never be committed.
 **Why:** Android and web are the only two targets we need; leaving out iOS and desktop keeps the project smaller. The org gives the Android package id `com.igniteex.fairgram`.
