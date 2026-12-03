@@ -6,6 +6,15 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-03 22:04 · App · Weight engine tests
+**What:** Added 80 unit tests for the weight engine. They cover good and bad typed weights, formatting, the rounding edge cases (43693.2 → 43693, 503.8 → 504, 0.5 → 1), stone weight, argument checks, several issues and returns, more back than issued, and the demo job's exact numbers (45800 / 44197 / 1603 / 1374 / 229, and 229 mg fine = 0.250 g of 22K).
+**Why:** The weight engine is the part judges and karigars must be able to trust, and it must match the database's `job_balances` view. These tests share the demo numbers with the database tests.
+**Files:**
+- `app/test/weight_engine_test.dart`: unit tests for every function in `weight_engine.dart`
+**How to check:** `flutter analyze`: No issues found. `flutter test`: 81 passed (80 engine + 1 sample counter test).
+**Learned:** `flutter test` runs every `*_test.dart` file under `test/`. `group()` collects related tests under one name, `test()` is one check, and `expect(actual, matcher)` fails the test if they differ. `throwsArgumentError` and `isNull` are matchers, ready-made checks for common cases. Building tests in a loop over a map (input → expected) keeps long lists of cases short.
+**Problems:** —
+
 ### 2026-12-03 22:02 · App · Weight engine
 **What:** Added the weight engine: parsing typed weights to milligrams, formatting milligrams as grams, fine gold, fine-to-gross, value in paise, wastage allowance, and `reconcile()` for a whole job. Everything uses whole numbers; there is no `double` anywhere.
 **Why:** All gold arithmetic sits in one small file so it can be tested completely and kept identical to the database's `job_balances` view. `parseGramsToMg` returns `null` for bad input instead of throwing, because that is simpler to use in a form field. A comma is read as the decimal point ("47,700" = 47.700 g). A thousands separator was rejected, because no single weighing reaches 1 kg here.
