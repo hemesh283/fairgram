@@ -6,6 +6,27 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-08 00:11 · Backend · Database tests on plain Postgres
+**What:** Added `supabase/tests/`: a small stand-in for Supabase's auth (roles, `auth.users`, `auth.uid()`), test helpers with fixed demo users, and six SQL test files, plus `run.sh`, which builds a fresh database and runs them all. The tests cover the demo numbers and rule A, two-party agreement, append-only, an outsider seeing and doing nothing, adjustments, and the hash chain with tamper detection.
+**Why:** CLAUDE.md requires database tests that pass before every backend commit, and CI (next step) needs them to run without a Supabase account. Plain SQL with small `assert_eq` / `assert_raises` helpers was chosen over pgTAP, which would need an extension installed on the CI database.
+**Files:**
+- `supabase/tests/auth_stub.sql`: the Supabase pieces the migration needs (roles anon/authenticated/service_role, `auth.users`, `auth.uid()`, default grants); never run on the real project
+- `supabase/tests/helpers.sql`: `tests` schema with login/logout, add-entry/confirm/agree, assertions, and the starting data (demo pair + job A-214, an outsider pair)
+- `supabase/tests/10_demo_numbers.test.sql`: CLAUDE.md demo job (45800/44197/1603/1374/229), rule A within allowance, negative loss, stones and half-up rounding
+- `supabase/tests/20_two_party.test.sql`: pending / one-sided / flagged entries don't count; one decision per party; the jeweller can't confirm for the karigar
+- `supabase/tests/30_append_only.test.sql`: update/delete/truncate fail for the app user (permission denied) and for the owner (append-only trigger); wastage and purity can't be edited
+- `supabase/tests/40_outsider.test.sql`: an outsider sees nothing and can't add, confirm, open a job or check the chain; anon has no access
+- `supabase/tests/50_adjustment.test.sql`: an adjustment counts only once agreed, the newest agreed one wins, it counts as the kind it corrects; invalid adjustments are refused
+- `supabase/tests/60_hash_chain.test.sql`: chain numbering and links, database-set fields can't be faked, an edited, re-hashed or removed entry is reported
+- `supabase/tests/run.sh`: fresh database → stub → migrations → helpers → every `*.test.sql`; stops at the first failure
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `PGHOST=localhost PGPORT=54329 PGUSER=postgres bash supabase/tests/run.sh` on a throwaway local Postgres 18: PASS for all six files, "All database tests passed." Mutation check: with excess changed to `loss - allowance + 1` in a scratch copy of the migration, 10_demo_numbers fails with "FAIL excess: expected 229, got 230".
+**Learned:** Supabase tells Postgres who is logged in by switching to the `authenticated` role and putting the user's token claims into the `request.jwt.claims` setting; `auth.uid()` just reads `sub` from it, so tests can "log in" with two `set_config` calls. Each test file runs in a transaction that ends with `rollback`, so it leaves nothing behind and every file starts from the same data.
+**Problems:**
+1. "syntax error at or near "."" at `tests.balances(v_job).issued_fine_mg`: reading a field from a function's result needs brackets, `(tests.balances(v_job)).issued_fine_mg`.
+2. "FAIL adjustment without a target: expected an error containing "ledger_entries_adjustment_target", got "ledger: an adjustment must correct an entry of the same job"": the trigger refuses it before the table constraint is checked. The test now expects the trigger's message, and a new case (an issue that points at another entry) checks the constraint.
+3. Two tests called the inserting helper inside a WHERE clause, where Postgres may run it once per row; changed to store the new id in a variable first.
+
 ### 2026-12-08 00:04 · Backend · Database schema: append-only ledger, hash chain, balances, row level security
 **What:** Added the first database migration. It creates the profiles, relationships, jobs, ledger_entries and entry_confirmations tables. A trigger numbers each entry and links it into a SHA-256 hash chain per job. ledger_entries and entry_confirmations reject every UPDATE, DELETE and TRUNCATE. The `entry_status` and `job_balances` views give the agreed numbers, `verify_job_chain()` finds tampered entries, and row level security limits every table to a job's two parties.
 **Why:** This is the server half of the product rules in CLAUDE.md: append-only, two-party agreement, the karigar sees everything, and only the two parties see a job. Excess follows rule A (0 within the allowance, otherwise loss − allowance), the same as `weight_engine.dart`. Rejected: row-level append-only triggers, because a statement-level trigger also refuses a DELETE that matches no rows and also covers TRUNCATE. Rejected: pgcrypto's `digest()`; the built-in `sha256()` needs no extension.
