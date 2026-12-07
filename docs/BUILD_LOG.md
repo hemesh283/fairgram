@@ -6,6 +6,16 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-08 00:16 · Backend · CI: database tests and Flutter checks on every push
+**What:** Added a GitHub Actions workflow with two jobs that run on every push to main and every pull request. `database` starts a temporary Postgres 16 and runs `supabase/tests/run.sh`; `app` installs Flutter 3.50.1 and runs `flutter pub get`, `flutter analyze` and `flutter test` in `app/`.
+**Why:** So a change that breaks the ledger rules or the app is caught on GitHub, not on demo day. Flutter is pinned to the version on Hemesh's machine (3.50.1) so CI and the laptop can't disagree. No secrets are needed: the database is thrown away after the run and the app tests don't call Supabase.
+**Files:**
+- `.github/workflows/ci.yml`: the two CI jobs
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** Locally, the same app commands: `flutter analyze`: No issues found! `flutter test`: All tests passed! (89). The database job runs the same `run.sh` that passed all six files in the previous step. The workflow file is checked by GitHub on push: open the repo's **Actions** tab and both jobs should turn green.
+**Learned:** A GitHub Actions *workflow* is a YAML file in `.github/workflows/` that GitHub runs on its own Linux machines when something happens (here a push). A *service container* is an extra Docker container (here Postgres 16) that runs next to the job for its duration, reachable at `localhost`.
+**Problems:** —
+
 ### 2026-12-08 00:11 · Backend · Database tests on plain Postgres
 **What:** Added `supabase/tests/`: a small stand-in for Supabase's auth (roles, `auth.users`, `auth.uid()`), test helpers with fixed demo users, and six SQL test files, plus `run.sh`, which builds a fresh database and runs them all. The tests cover the demo numbers and rule A, two-party agreement, append-only, an outsider seeing and doing nothing, adjustments, and the hash chain with tamper detection.
 **Why:** CLAUDE.md requires database tests that pass before every backend commit, and CI (next step) needs them to run without a Supabase account. Plain SQL with small `assert_eq` / `assert_raises` helpers was chosen over pgTAP, which would need an extension installed on the CI database.
