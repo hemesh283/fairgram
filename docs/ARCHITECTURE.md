@@ -61,10 +61,11 @@ fairgram/
 
 - `profiles`: id, role (jeweller | karigar), name, phone, language
 - `relationships`: jeweller ↔ karigar, default wastage, labour rate
-- `jobs`: code, relationship, description, purity, wastage, due date, occasion date, status
-- `ledger_entries`: append-only; kind (issue | return_piece | return_scrap | adjustment | settlement | payment), gross_mg, stone_mg, purity_ppt, generated fine_mg, amount_paise, photo, note, corrects_entry, created_by, created_at, prev_hash, hash
-- `entry_confirmations`: append-only; entry, party, confirmed | flagged, channel, comment
-- Views: `entry_status` (agreed when both confirmed), `job_balances` (the numbers, agreed entries only)
+- `jobs`: code, relationship, description, purity, wastage (copied from the relationship's default when not given), due date, occasion date, status, archived_at (set by Reset demo; nothing is deleted)
+- `ledger_entries`: append-only; entry_no (1, 2, 3… per job), kind (issue | return_piece | return_scrap | adjustment | settlement | payment), gross_mg, stone_mg, purity_ppt (defaults to the job's), generated fine_mg, amount_paise (settlement and payment only), photo, note, corrects_entry (adjustments only), created_by, created_at, prev_hash, hash. entry_no, created_by, created_at and both hashes are set by the database, not the app.
+- `entry_confirmations`: append-only; entry, party, confirmed | flagged, channel, comment. One per party per entry; the person who creates an entry confirms it with a separate row.
+- Adjustments: an adjustment holds the corrected weights of an issue or return entry. Once both agree to it, it counts as that entry's kind and the original stops counting; if there are several, the newest agreed one wins.
+- Views: `entry_status` (agreed when both confirmed; flagged if either flagged), `job_balances` (the numbers, agreed entries only)
 - Reconcile rules (same in `job_balances` and `app/lib/core/weight_engine.dart`): fine gold is rounded per entry, then summed; loss = issued − returned (may be negative); excess = loss − allowance, never below 0; within allowance when loss ≤ allowance; looks wrong when returned > issued
 - Function: `verify_job_chain(job)` returns tampered entries
 
