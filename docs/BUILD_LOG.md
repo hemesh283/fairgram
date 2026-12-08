@@ -6,6 +6,18 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-08 00:25 · Backend · Demo seed: jeweller, karigar and job A-214
+**What:** Added `supabase/seed.sql`. It finds the two demo logins by email and creates their profiles (the karigar's language is Kannada), their relationship (3% wastage, labour ₹500/g) and job A-214 (22K, due in 7 days, occasion in 14). Entry #1 is the 50.000 g issue, confirmed by the jeweller only, so the demo opens with the karigar's confirmation waiting. A new test loads the seed twice and checks the result.
+**Why:** The demo needs the same starting point every time, and the seed must be safe to run again (for example after Reset demo), so it adds only what is missing. Logins can't be created from SQL safely (Supabase hashes passwords and sets other fields), so they are made in the dashboard first and the seed looks them up by email.
+**Decision:** The demo login emails are `jeweller@demo.fairgram.test` and `karigar@demo.fairgram.test`. `.test` is a domain name reserved for testing, so no real inbox can ever receive mail for them. The passwords are chosen by Hemesh in the dashboard and never go in Git.
+**Files:**
+- `supabase/seed.sql`: demo profiles, relationship, job A-214 and its first entry; stops with a clear message if the logins don't exist
+- `supabase/tests/70_seed.test.sql`: runs the seed twice, then checks one relationship, one job, one entry (50000 mg, fine 45800), jeweller-only confirmation, pending status, not yet counted, intact chain, and that it counts once the karigar confirms
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `bash supabase/tests/run.sh` (local Postgres 18): PASS for all seven files, "All database tests passed." Running the seed with no demo users: "ERROR: Demo users missing. Create jeweller@demo.fairgram.test and karigar@demo.fairgram.test under Authentication -> Users first, then run this again."
+**Learned:** `\ir` in a psql script includes another file, with its path taken relative to the current script; the seed test uses it to run `../seed.sql` inside the test's transaction. `on conflict … do nothing` makes an insert skip rows that already exist instead of failing, which is what makes the seed safe to re-run.
+**Problems:** A test for the "Demo users missing" message was dropped. psql stops on an error from an included file, and reading the file into a string needs shell commands that differ between Windows and Linux. The message was checked by hand instead (output above).
+
 ### 2026-12-08 00:16 · Backend · CI: database tests and Flutter checks on every push
 **What:** Added a GitHub Actions workflow with two jobs that run on every push to main and every pull request. `database` starts a temporary Postgres 16 and runs `supabase/tests/run.sh`; `app` installs Flutter 3.50.1 and runs `flutter pub get`, `flutter analyze` and `flutter test` in `app/`.
 **Why:** So a change that breaks the ledger rules or the app is caught on GitHub, not on demo day. Flutter is pinned to the version on Hemesh's machine (3.50.1) so CI and the laptop can't disagree. No secrets are needed: the database is thrown away after the run and the app tests don't call Supabase.
