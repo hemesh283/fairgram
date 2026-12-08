@@ -1,5 +1,7 @@
 # FairGram architecture and build plan
 
+> **Update 8 Dec:** the day plan and ownership in this file are replaced by [`docs/TEAM_PLAN.md`](TEAM_PLAN.md). For the current overview, see [`docs/PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md).
+
 ## What we're building
 
 A jeweller gives gold to a karigar by weight. FairGram records each handover once, both sides confirm it, and when the work comes back the app checks the loss against the agreed wastage. AI agents explain results, help settle disputes and chase deadlines. Settlements need both approvals, then the karigar is paid by UPI.
