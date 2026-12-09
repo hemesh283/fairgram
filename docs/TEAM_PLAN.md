@@ -66,7 +66,8 @@ Hemesh creates these in task H1. Names may change slightly while writing them; i
 | `JobBalance` | `issuedFineMg`, `returnedFineMg`, `lossMg`, `allowanceMg`, `excessMg`, `withinAllowance`, `looksWrong`, `purityPpt`, `wastageBp` |
 | `NewJob` | `relationshipId`, `code`, `description`, `purityPpt`, `wastageBp`, `dueDate?`, `occasionDate?` |
 | `enum SettlementChoice` | `karigarReturnsGold`, `deductFromLabour`, `acceptWithReason`, `noExcess` |
-| `DisputeHelp` | `positions` (list of text), `options` (list of option + when it's fair), `note` |
+| `DisputeOption` | `option`, `whenFair` (one settle option and when it's fair) |
+| `DisputeHelp` | `positions` (list of text), `options` (list of `DisputeOption`), `note` |
 
 **`app/lib/data/repositories.dart`** (abstract classes):
 
