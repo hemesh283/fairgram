@@ -6,6 +6,16 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-09 20:42 · Hemesh · H0 · Supabase project live with demo data
+**What:** Hemesh created the Supabase project in the dashboard (region Mumbai), created the two demo logins (`jeweller@demo.fairgram.test`, `karigar@demo.fairgram.test`) under Authentication → Users, then ran `supabase/migrations/20261208120000_init.sql` and `supabase/seed.sql` in the SQL Editor. No code files changed. H0 and H1 are marked ✅ in `docs/TEAM_PLAN.md`.
+**Why:** The real repositories (H2) and the Edge Functions (H3–H5) need a live database with the demo data. Done by hand in the dashboard rather than with the Supabase CLI, to avoid installing and linking the CLI under time pressure; the SQL files in Git stay the single source of truth.
+**Files:**
+- `docs/TEAM_PLAN.md`: H0 and H1 marked ✅ in the task table
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** Hemesh's check query in the SQL Editor returned: 2 demo logins, 2 profiles, 1 relationship, job A-214, a 64-character hash on entry #1, and entry #1's status `pending` (confirmed by the jeweller, waiting for the karigar).
+**Learned:** Supabase now calls the anon key the "publishable key". It is safe to ship in the app because it gives no rights by itself: row level security decides what each logged-in person can see. The service_role ("secret") key skips row level security and must never leave Supabase.
+**Problems:** —
+
 ### 2026-12-09 11:48 · Hemesh · H1.3 · All routes, placeholder screens, login signs in
 **What:** `AppRoutes` now has every route from the TEAM_PLAN table (`/jeweller/new-job`, `/job/:id`, `/job/:id/return`, `/job/:id/reconcile` added), plus helpers such as `jobTimelinePath(id)` that fill in the job id. Four placeholder screens in Karthik's folders use only existing strings (`appTitle`, `comingSoon`). The login buttons now call `signInAsDemo` before opening the home screen.
 **Why:** The routes are fixed in H1 so Karthik's screens can link to each other from day one, and `router.dart` stays frozen afterwards. The helpers avoid hand-typed paths like `'/job/$id'` in screens. Without the sign-in, every repository call from Karthik's screens would fail with "Nobody is logged in". This is the smallest version of the H2 login; H2 swaps in Supabase behind the same `AuthRepository`.
