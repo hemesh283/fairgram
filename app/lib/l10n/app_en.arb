@@ -99,5 +99,190 @@
   "retry": "Try again",
   "@retry": {
     "description": "Button to retry loading data after an error."
+  },
+
+  "couldNotLoadKarigars": "Could not load karigars. Please try again.",
+  "@couldNotLoadKarigars": {
+    "description": "Error message shown when loading the karigar list fails."
+  },
+
+  "noKarigarsYet": "No karigars available.",
+  "@noKarigarsYet": {
+    "description": "Message shown when the jeweller has no karigars configured."
+  },
+
+  "karigarLabel": "Karigar",
+  "@karigarLabel": {
+    "description": "Label for the karigar picker on the new job screen."
+  },
+
+  "jobCodeLabel": "Job code",
+  "@jobCodeLabel": {
+    "description": "Label for the short job code field (e.g. A-215)."
+  },
+
+  "jobCodeHint": "e.g. A-215",
+  "@jobCodeHint": {
+    "description": "Example placeholder for the job code field."
+  },
+
+  "jobCodeRequired": "Enter a job code.",
+  "@jobCodeRequired": {
+    "description": "Validation error when the job code is empty."
+  },
+
+  "jobCodeTooLong": "Job code must be 20 characters or less.",
+  "@jobCodeTooLong": {
+    "description": "Validation error when the job code exceeds 20 characters."
+  },
+
+  "jobDescriptionLabel": "Description",
+  "@jobDescriptionLabel": {
+    "description": "Label for the job description field."
+  },
+
+  "jobDescriptionHint": "e.g. Gold bangles",
+  "@jobDescriptionHint": {
+    "description": "Example placeholder for the job description field."
+  },
+
+  "purityLabel": "Purity",
+  "@purityLabel": {
+    "description": "Label for the gold purity chip selector."
+  },
+
+  "purity22k": "22K (916)",
+  "@purity22k": {
+    "description": "Chip label for 22K gold (916 parts per thousand)."
+  },
+
+  "purity18k": "18K (750)",
+  "@purity18k": {
+    "description": "Chip label for 18K gold (750 parts per thousand)."
+  },
+
+  "purity24k": "24K (999)",
+  "@purity24k": {
+    "description": "Chip label for 24K gold (999 parts per thousand)."
+  },
+
+  "wastagePercentLabel": "Agreed wastage (%)",
+  "@wastagePercentLabel": {
+    "description": "Label for the agreed wastage percentage field."
+  },
+
+  "wastagePercentHint": "e.g. 3",
+  "@wastagePercentHint": {
+    "description": "Example placeholder for the wastage percentage field."
+  },
+
+  "wastagePercentInvalid": "Enter wastage between 0% and 100% (up to 2 decimals).",
+  "@wastagePercentInvalid": {
+    "description": "Validation error when the wastage percentage is invalid."
+  },
+
+  "dueDateFieldLabel": "Due date (optional)",
+  "@dueDateFieldLabel": {
+    "description": "Label for the optional job due date picker."
+  },
+
+  "occasionDateFieldLabel": "Occasion date (optional)",
+  "@occasionDateFieldLabel": {
+    "description": "Label for the optional occasion date picker."
+  },
+
+  "dateNotSet": "Not set",
+  "@dateNotSet": {
+    "description": "Placeholder text when an optional date has not been chosen."
+  },
+
+  "clearDateTooltip": "Clear date",
+  "@clearDateTooltip": {
+    "description": "Tooltip for the button that clears a chosen date."
+  },
+
+  "goldWeightLabel": "Gold weight (g)",
+  "@goldWeightLabel": {
+    "description": "Label for the issued gold weight input in grams."
+  },
+
+  "goldWeightHint": "e.g. 20.000",
+  "@goldWeightHint": {
+    "description": "Example placeholder for the gold weight input."
+  },
+
+  "goldWeightInvalid": "Enter a valid weight with up to 3 decimals (e.g. 20.000).",
+  "@goldWeightInvalid": {
+    "description": "Validation error when typed weight cannot be parsed by the weight engine."
+  },
+
+  "goldWeightMustBePositive": "Gold weight must be greater than 0.",
+  "@goldWeightMustBePositive": {
+    "description": "Validation error when typed gold weight is zero."
+  },
+
+  "stoneWeightLabel": "Stone weight (g, optional)",
+  "@stoneWeightLabel": {
+    "description": "Label for the optional stone weight input in grams."
+  },
+
+  "stoneWeightHint": "e.g. 0.000",
+  "@stoneWeightHint": {
+    "description": "Example placeholder for the optional stone weight input."
+  },
+
+  "stoneWeightInvalid": "Enter a valid stone weight with up to 3 decimals.",
+  "@stoneWeightInvalid": {
+    "description": "Validation error when typed stone weight cannot be parsed."
+  },
+
+  "stoneWeightExceedsGold": "Stone weight cannot exceed gold weight.",
+  "@stoneWeightExceedsGold": {
+    "description": "Validation error when stone weight is greater than gross gold weight."
+  },
+
+  "enteredWeightPreview": "Weight: {weight}",
+  "@enteredWeightPreview": {
+    "description": "Live formatted echo of the typed gross weight using formatMg.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+
+  "stoneWeightPreview": "Stones: {weight}",
+  "@stoneWeightPreview": {
+    "description": "Live formatted echo of the typed stone weight using formatMg.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+
+  "fineGoldPreview": "Fine gold: {weight}",
+  "@fineGoldPreview": {
+    "description": "Live formatted fine gold calculation using the weight engine.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+
+  "issueGoldButton": "Create job & issue gold",
+  "@issueGoldButton": {
+    "description": "Primary submit button on the new job screen."
+  },
+
+  "createJobFailed": "Could not create job: {reason}",
+  "@createJobFailed": {
+    "description": "Error banner shown when creating the job fails.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

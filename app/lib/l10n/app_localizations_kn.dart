@@ -66,4 +66,116 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get couldNotLoadKarigars =>
+      'Could not load karigars. Please try again.';
+
+  @override
+  String get noKarigarsYet => 'No karigars available.';
+
+  @override
+  String get karigarLabel => 'Karigar';
+
+  @override
+  String get jobCodeLabel => 'Job code';
+
+  @override
+  String get jobCodeHint => 'e.g. A-215';
+
+  @override
+  String get jobCodeRequired => 'Enter a job code.';
+
+  @override
+  String get jobCodeTooLong => 'Job code must be 20 characters or less.';
+
+  @override
+  String get jobDescriptionLabel => 'Description';
+
+  @override
+  String get jobDescriptionHint => 'e.g. Gold bangles';
+
+  @override
+  String get purityLabel => 'Purity';
+
+  @override
+  String get purity22k => '22K (916)';
+
+  @override
+  String get purity18k => '18K (750)';
+
+  @override
+  String get purity24k => '24K (999)';
+
+  @override
+  String get wastagePercentLabel => 'Agreed wastage (%)';
+
+  @override
+  String get wastagePercentHint => 'e.g. 3';
+
+  @override
+  String get wastagePercentInvalid =>
+      'Enter wastage between 0% and 100% (up to 2 decimals).';
+
+  @override
+  String get dueDateFieldLabel => 'Due date (optional)';
+
+  @override
+  String get occasionDateFieldLabel => 'Occasion date (optional)';
+
+  @override
+  String get dateNotSet => 'Not set';
+
+  @override
+  String get clearDateTooltip => 'Clear date';
+
+  @override
+  String get goldWeightLabel => 'Gold weight (g)';
+
+  @override
+  String get goldWeightHint => 'e.g. 20.000';
+
+  @override
+  String get goldWeightInvalid =>
+      'Enter a valid weight with up to 3 decimals (e.g. 20.000).';
+
+  @override
+  String get goldWeightMustBePositive => 'Gold weight must be greater than 0.';
+
+  @override
+  String get stoneWeightLabel => 'Stone weight (g, optional)';
+
+  @override
+  String get stoneWeightHint => 'e.g. 0.000';
+
+  @override
+  String get stoneWeightInvalid =>
+      'Enter a valid stone weight with up to 3 decimals.';
+
+  @override
+  String get stoneWeightExceedsGold =>
+      'Stone weight cannot exceed gold weight.';
+
+  @override
+  String enteredWeightPreview(String weight) {
+    return 'Weight: $weight';
+  }
+
+  @override
+  String stoneWeightPreview(String weight) {
+    return 'Stones: $weight';
+  }
+
+  @override
+  String fineGoldPreview(String weight) {
+    return 'Fine gold: $weight';
+  }
+
+  @override
+  String get issueGoldButton => 'Create job & issue gold';
+
+  @override
+  String createJobFailed(String reason) {
+    return 'Could not create job: $reason';
+  }
 }

@@ -204,6 +204,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// Error message shown when loading the karigar list fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load karigars. Please try again.'**
+  String get couldNotLoadKarigars;
+
+  /// Message shown when the jeweller has no karigars configured.
+  ///
+  /// In en, this message translates to:
+  /// **'No karigars available.'**
+  String get noKarigarsYet;
+
+  /// Label for the karigar picker on the new job screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Karigar'**
+  String get karigarLabel;
+
+  /// Label for the short job code field (e.g. A-215).
+  ///
+  /// In en, this message translates to:
+  /// **'Job code'**
+  String get jobCodeLabel;
+
+  /// Example placeholder for the job code field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. A-215'**
+  String get jobCodeHint;
+
+  /// Validation error when the job code is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a job code.'**
+  String get jobCodeRequired;
+
+  /// Validation error when the job code exceeds 20 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Job code must be 20 characters or less.'**
+  String get jobCodeTooLong;
+
+  /// Label for the job description field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get jobDescriptionLabel;
+
+  /// Example placeholder for the job description field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Gold bangles'**
+  String get jobDescriptionHint;
+
+  /// Label for the gold purity chip selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Purity'**
+  String get purityLabel;
+
+  /// Chip label for 22K gold (916 parts per thousand).
+  ///
+  /// In en, this message translates to:
+  /// **'22K (916)'**
+  String get purity22k;
+
+  /// Chip label for 18K gold (750 parts per thousand).
+  ///
+  /// In en, this message translates to:
+  /// **'18K (750)'**
+  String get purity18k;
+
+  /// Chip label for 24K gold (999 parts per thousand).
+  ///
+  /// In en, this message translates to:
+  /// **'24K (999)'**
+  String get purity24k;
+
+  /// Label for the agreed wastage percentage field.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed wastage (%)'**
+  String get wastagePercentLabel;
+
+  /// Example placeholder for the wastage percentage field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 3'**
+  String get wastagePercentHint;
+
+  /// Validation error when the wastage percentage is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter wastage between 0% and 100% (up to 2 decimals).'**
+  String get wastagePercentInvalid;
+
+  /// Label for the optional job due date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date (optional)'**
+  String get dueDateFieldLabel;
+
+  /// Label for the optional occasion date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasion date (optional)'**
+  String get occasionDateFieldLabel;
+
+  /// Placeholder text when an optional date has not been chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dateNotSet;
+
+  /// Tooltip for the button that clears a chosen date.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDateTooltip;
+
+  /// Label for the issued gold weight input in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold weight (g)'**
+  String get goldWeightLabel;
+
+  /// Example placeholder for the gold weight input.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 20.000'**
+  String get goldWeightHint;
+
+  /// Validation error when typed weight cannot be parsed by the weight engine.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid weight with up to 3 decimals (e.g. 20.000).'**
+  String get goldWeightInvalid;
+
+  /// Validation error when typed gold weight is zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold weight must be greater than 0.'**
+  String get goldWeightMustBePositive;
+
+  /// Label for the optional stone weight input in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone weight (g, optional)'**
+  String get stoneWeightLabel;
+
+  /// Example placeholder for the optional stone weight input.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0.000'**
+  String get stoneWeightHint;
+
+  /// Validation error when typed stone weight cannot be parsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid stone weight with up to 3 decimals.'**
+  String get stoneWeightInvalid;
+
+  /// Validation error when stone weight is greater than gross gold weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone weight cannot exceed gold weight.'**
+  String get stoneWeightExceedsGold;
+
+  /// Live formatted echo of the typed gross weight using formatMg.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {weight}'**
+  String enteredWeightPreview(String weight);
+
+  /// Live formatted echo of the typed stone weight using formatMg.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones: {weight}'**
+  String stoneWeightPreview(String weight);
+
+  /// Live formatted fine gold calculation using the weight engine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine gold: {weight}'**
+  String fineGoldPreview(String weight);
+
+  /// Primary submit button on the new job screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create job & issue gold'**
+  String get issueGoldButton;
+
+  /// Error banner shown when creating the job fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create job: {reason}'**
+  String createJobFailed(String reason);
 }
 
 class _AppLocalizationsDelegate
