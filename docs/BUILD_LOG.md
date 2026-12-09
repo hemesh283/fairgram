@@ -6,6 +6,19 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-09 11:43 · Hemesh · H1.2 · Fake repositories, provider switch and tests
+**What:** Added in-memory versions of all five repositories with the `seed.sql` demo data (Suresh, Manjunath, 3% wastage, A-214 with its 50.000 g issue waiting for the karigar), and `providers.dart`, where one switch (`useFakeDataProvider`, true for now) picks fake or real. 21 tests run the fakes through the providers, including the full A-214 flow.
+**Why:** Karthik can build and test every screen now, without Supabase. The fakes follow the database's rules so screens don't come to rely on behaviour the real database will refuse: an entry counts only when both confirmed it, a flag stops it counting, each party decides once, entries are never changed (Reset demo archives jobs and starts a new A-214), and `balance()` passes the agreed entries to `weight_engine.reconcile()` (rule A). All five fakes share one `FakeStore`, so switching role shows the other side's confirmations. Rejected: a `const bool` switch, because the analyzer flags the unused branch as dead code; a provider can also be overridden in tests.
+**Decision:** A settlement's choice is saved at the start of its note (`deductFromLabour: reason`), because a ledger entry has no field for it; the real repository (H2) must do the same. A job's status is worked out from its agreed entries (open → returned → settled). `FakeStore.simulateTamper` marks an entry as changed, so Karthik can show the red banner. Adjustments aren't in the fakes, as the contract has no way to make one.
+**Files:**
+- `app/lib/data/fake_repositories.dart`: `FakeStore` (demo data and rules) and the five fake repositories
+- `app/lib/data/providers.dart`: the fake/real switch and one provider per repository
+- `app/test/data/fake_repositories_test.dart`: providers, logins, seed, two-party, append-only, A-214 numbers, rule A, settlement, new job, tamper, AI samples
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (110 = 89 old + 21 new). Mutation check: with the agreed rule changed to "either party confirmed", 4 tests failed ("+17 -4: Some tests failed."); restored afterwards.
+**Learned:** A Riverpod `Provider` builds a value once and shares it with every screen in the same `ProviderScope`. One provider can read another (`ref.watch(fakeStoreProvider)`), which is how all five fakes get the same store. In tests, `ProviderContainer` is a `ProviderScope` without any widgets, and `overrides` swap in a different value (here a store with a fixed clock).
+**Problems:** The first draft named the store's records `_Job`, `_Entry` and so on. The `library_private_types_in_public_api` lint would have flagged them, because public `FakeStore` fields used them, so they were renamed `FakeJob`, `FakeEntry` and so on before the first analyze.
+
 ### 2026-12-09 11:34 · Hemesh · H1.1 · App contract: models and repositories
 **What:** Added `app/lib/data/models.dart` (enums Role, EntryKind, EntryStatus, JobStatus, SettlementChoice; classes Profile, KarigarOption, JobSummary, LedgerEntryView, JobBalance, NewJob, DisputeOption, DisputeHelp) and `app/lib/data/repositories.dart` (abstract AuthRepository, JobsRepository, LedgerRepository, AiRepository, DemoRepository), exactly as in the TEAM_PLAN contract.
 **Why:** Karthik's screens depend only on this contract, so the fake data (next step) and the real Supabase version (H2) can be swapped without touching any screen. The only change to the contract: `DisputeHelp.options` is a list of a new small class `DisputeOption` (`option`, `whenFair`) instead of a pair of untyped strings, so the screen can't mix up the two texts. TEAM_PLAN.md updated to match.
