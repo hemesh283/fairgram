@@ -270,12 +270,14 @@ class _VerificationBanner extends StatelessWidget {
             children: [
               const Icon(Icons.verified_user_outlined, size: 18, color: fg),
               const SizedBox(width: 6),
-              Text(
-                strings.recordVerified,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: fg,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  strings.recordVerified,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: fg,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -495,6 +497,10 @@ class _TimelineEntryCard extends StatelessWidget {
                       onPressed: busy ? null : onFlag,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         foregroundColor: scheme.error,
                         side: BorderSide(color: scheme.error),
                         textStyle: const TextStyle(
@@ -508,7 +514,8 @@ class _TimelineEntryCard extends StatelessWidget {
                       icon: const Icon(Icons.flag_outlined, size: 20),
                       label: Text(
                         strings.flagButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -519,6 +526,10 @@ class _TimelineEntryCard extends StatelessWidget {
                       onPressed: busy ? null : onConfirm,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -531,7 +542,8 @@ class _TimelineEntryCard extends StatelessWidget {
                       icon: const Icon(Icons.check),
                       label: Text(
                         strings.confirmButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -652,11 +664,13 @@ class _PillBadge extends StatelessWidget {
             Icon(icon, size: 15, color: foregroundColor),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: foregroundColor,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: foregroundColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -771,6 +785,10 @@ class _TimelineActionsBar extends StatelessWidget {
                       onPressed: onReturn,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -782,7 +800,8 @@ class _TimelineActionsBar extends StatelessWidget {
                       icon: const Icon(Icons.assignment_return_outlined, size: 22),
                       label: Text(
                         strings.returnGoldButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -793,6 +812,10 @@ class _TimelineActionsBar extends StatelessWidget {
                       onPressed: onReconcile,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -805,7 +828,8 @@ class _TimelineActionsBar extends StatelessWidget {
                       icon: const Icon(Icons.balance_outlined),
                       label: Text(
                         strings.reconcileButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

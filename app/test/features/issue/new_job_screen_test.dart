@@ -5,6 +5,7 @@ import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/features/issue/new_job_screen.dart';
 import 'package:fairgram/features/jobs/jeweller_home_screen.dart';
+import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -227,7 +228,8 @@ void main() {
 
       await _openNewJobScreen(tester);
 
-      expect(find.text('Create job & issue gold'), findsOneWidget);
+      final strings = lookupAppLocalizations(Locale(code));
+      expect(find.text(strings.issueGoldButton), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

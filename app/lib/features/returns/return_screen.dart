@@ -427,12 +427,18 @@ class _ReturnKindButton extends StatelessWidget {
           onPressed: onTap,
           style: FilledButton.styleFrom(
             minimumSize: const Size(minTouchTarget, minTouchTarget),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             textStyle: textStyle,
             iconSize: 22,
             shape: shape,
           ),
           icon: Icon(icon),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
     }
@@ -443,11 +449,17 @@ class _ReturnKindButton extends StatelessWidget {
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(minTouchTarget, minTouchTarget),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           textStyle: textStyle,
           shape: shape,
         ),
         icon: Icon(icon, size: 22),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        label: Text(
+          label,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

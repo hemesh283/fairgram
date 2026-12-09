@@ -5,6 +5,7 @@ import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/features/jobs/job_timeline_screen.dart';
 import 'package:fairgram/features/reconcile/reconcile_screen.dart';
 import 'package:fairgram/features/returns/return_screen.dart';
+import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -295,7 +296,8 @@ void main() {
 
       await _openTimeline(tester);
 
-      expect(find.text('Entry #1'), findsOneWidget);
+      final strings = lookupAppLocalizations(Locale(code));
+      expect(find.text(strings.entryNumberLabel(1)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

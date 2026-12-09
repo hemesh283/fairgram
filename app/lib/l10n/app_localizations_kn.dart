@@ -13,90 +13,91 @@ class AppLocalizationsKn extends AppLocalizations {
   String get appTitle => 'FairGram';
 
   @override
-  String get loginTagline => 'One gold ledger for jeweller and karigar';
+  String get loginTagline => 'ಜ್ಯುವೆಲರ್ ಮತ್ತು ಕಾರಿಗರ್‌ಗಾಗಿ ಒಂದೇ ಚಿನ್ನದ ಖಾತೆ';
 
   @override
-  String get tryAsJeweller => 'Try as Jeweller';
+  String get tryAsJeweller => 'ಜ್ಯುವೆಲರ್ ಆಗಿ ನೋಡಿ';
 
   @override
-  String get tryAsKarigar => 'Try as Karigar';
+  String get tryAsKarigar => 'ಕಾರಿಗರ್ ಆಗಿ ನೋಡಿ';
 
   @override
-  String get jewellerHomeTitle => 'Jeweller';
+  String get jewellerHomeTitle => 'ಜ್ಯುವೆಲರ್';
 
   @override
-  String get karigarHomeTitle => 'Karigar';
+  String get karigarHomeTitle => 'ಕಾರಿಗರ್';
 
   @override
-  String get comingSoon => 'Jobs will appear here soon.';
+  String get comingSoon => 'ಕೆಲಸಗಳು ಶೀಘ್ರದಲ್ಲಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
 
   @override
-  String get logOut => 'Log out';
+  String get logOut => 'ಲಾಗ್ ಔಟ್';
 
   @override
-  String get newJob => 'New job';
+  String get newJob => 'ಹೊಸ ಕೆಲಸ';
 
   @override
-  String get noJobsYet => 'No jobs yet';
+  String get noJobsYet => 'ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ';
 
   @override
-  String get noJobsSubtitle => 'Create a job to issue gold to a karigar.';
+  String get noJobsSubtitle => 'ಕಾರಿಗರ್‌ಗೆ ಚಿನ್ನ ನೀಡಲು ಹೊಸ ಕೆಲಸ ರಚಿಸಿ.';
 
   @override
   String dueDateLabel(String date) {
-    return 'Due $date';
+    return 'ಗಡುವು $date';
   }
 
   @override
-  String get jobStatusOpen => 'Open';
+  String get jobStatusOpen => 'ತೆರೆದಿದೆ';
 
   @override
-  String get jobStatusReturned => 'Returned';
+  String get jobStatusReturned => 'ಹಿಂತಿರುಗಿದೆ';
 
   @override
-  String get jobStatusSettled => 'Settled';
+  String get jobStatusSettled => 'ಇತ್ಯರ್ಥವಾಗಿದೆ';
 
   @override
   String waitingBadge(int count) {
-    return 'Waiting ($count)';
+    return 'ಬಾಕಿ ($count)';
   }
 
   @override
-  String get couldNotLoadJobs => 'Could not load jobs. Please try again.';
+  String get couldNotLoadJobs =>
+      'ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get retry => 'Try again';
+  String get retry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
 
   @override
   String get couldNotLoadKarigars =>
-      'Could not load karigars. Please try again.';
+      'ಕಾರಿಗರ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get noKarigarsYet => 'No karigars available.';
+  String get noKarigarsYet => 'ಯಾವುದೇ ಕಾರಿಗರ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.';
 
   @override
-  String get karigarLabel => 'Karigar';
+  String get karigarLabel => 'ಕಾರಿಗರ್';
 
   @override
-  String get jobCodeLabel => 'Job code';
+  String get jobCodeLabel => 'ಕೆಲಸದ ಕೋಡ್';
 
   @override
-  String get jobCodeHint => 'e.g. A-215';
+  String get jobCodeHint => 'ಉದಾ. A-215';
 
   @override
-  String get jobCodeRequired => 'Enter a job code.';
+  String get jobCodeRequired => 'ಕೆಲಸದ ಕೋಡ್ ನಮೂದಿಸಿ.';
 
   @override
-  String get jobCodeTooLong => 'Job code must be 20 characters or less.';
+  String get jobCodeTooLong => 'ಕೆಲಸದ ಕೋಡ್ 20 ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.';
 
   @override
-  String get jobDescriptionLabel => 'Description';
+  String get jobDescriptionLabel => 'ವಿವರಣೆ';
 
   @override
-  String get jobDescriptionHint => 'e.g. Gold bangles';
+  String get jobDescriptionHint => 'ಉದಾ. ಚಿನ್ನದ ಬಳೆಗಳು';
 
   @override
-  String get purityLabel => 'Purity';
+  String get purityLabel => 'ಶುದ್ಧತೆ';
 
   @override
   String get purity22k => '22K (916)';
@@ -108,110 +109,109 @@ class AppLocalizationsKn extends AppLocalizations {
   String get purity24k => '24K (999)';
 
   @override
-  String get wastagePercentLabel => 'Agreed wastage (%)';
+  String get wastagePercentLabel => 'ಒಪ್ಪಿದ ಸವಕಳಿ (%)';
 
   @override
-  String get wastagePercentHint => 'e.g. 3';
+  String get wastagePercentHint => 'ಉದಾ. 3';
 
   @override
   String get wastagePercentInvalid =>
-      'Enter wastage between 0% and 100% (up to 2 decimals).';
+      '0% ರಿಂದ 100% ಒಳಗೆ ಸವಕಳಿ ನಮೂದಿಸಿ (ಗರಿಷ್ಠ 2 ದಶಮಾಂಶ).';
 
   @override
-  String get dueDateFieldLabel => 'Due date (optional)';
+  String get dueDateFieldLabel => 'ಗಡುವು ದಿನಾಂಕ (ಐಚ್ಛಿಕ)';
 
   @override
-  String get occasionDateFieldLabel => 'Occasion date (optional)';
+  String get occasionDateFieldLabel => 'ಶುಭ ಸಮಾರಂಭದ ದಿನಾಂಕ (ಐಚ್ಛಿಕ)';
 
   @override
-  String get dateNotSet => 'Not set';
+  String get dateNotSet => 'ಹೊಂದಿಸಿಲ್ಲ';
 
   @override
-  String get clearDateTooltip => 'Clear date';
+  String get clearDateTooltip => 'ದಿನಾಂಕ ತೆರವುಗೊಳಿಸಿ';
 
   @override
-  String get goldWeightLabel => 'Gold weight (g)';
+  String get goldWeightLabel => 'ಚಿನ್ನದ ತೂಕ (g)';
 
   @override
-  String get goldWeightHint => 'e.g. 20.000';
+  String get goldWeightHint => 'ಉದಾ. 20.000';
 
   @override
   String get goldWeightInvalid =>
-      'Enter a valid weight with up to 3 decimals (e.g. 20.000).';
+      'ಗರಿಷ್ಠ 3 ದಶಮಾಂಶಗಳೊಂದಿಗೆ ಸರಿಯಾದ ತೂಕ ನಮೂದಿಸಿ (ಉದಾ. 20.000).';
 
   @override
-  String get goldWeightMustBePositive => 'Gold weight must be greater than 0.';
+  String get goldWeightMustBePositive => 'ಚಿನ್ನದ ತೂಕ 0 ಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.';
 
   @override
-  String get stoneWeightLabel => 'Stone weight (g, optional)';
+  String get stoneWeightLabel => 'ಕಲ್ಲಿನ ತೂಕ (g, ಐಚ್ಛಿಕ)';
 
   @override
-  String get stoneWeightHint => 'e.g. 0.000';
+  String get stoneWeightHint => 'ಉದಾ. 0.000';
 
   @override
   String get stoneWeightInvalid =>
-      'Enter a valid stone weight with up to 3 decimals.';
+      'ಗರಿಷ್ಠ 3 ದಶಮಾಂಶಗಳೊಂದಿಗೆ ಸರಿಯಾದ ಕಲ್ಲಿನ ತೂಕ ನಮೂದಿಸಿ.';
 
   @override
   String get stoneWeightExceedsGold =>
-      'Stone weight cannot exceed gold weight.';
+      'ಕಲ್ಲಿನ ತೂಕ ಚಿನ್ನದ ತೂಕಕ್ಕಿಂತ ಹೆಚ್ಚಿರಬಾರದು.';
 
   @override
   String enteredWeightPreview(String weight) {
-    return 'Weight: $weight';
+    return 'ತೂಕ: $weight';
   }
 
   @override
   String stoneWeightPreview(String weight) {
-    return 'Stones: $weight';
+    return 'ಕಲ್ಲುಗಳು: $weight';
   }
 
   @override
   String fineGoldPreview(String weight) {
-    return 'Fine gold: $weight';
+    return 'ಅಪ್ಪಟ ಚಿನ್ನ: $weight';
   }
 
   @override
-  String get issueGoldButton => 'Create job & issue gold';
+  String get issueGoldButton => 'ಕೆಲಸ ರಚಿಸಿ ಮತ್ತು ಚಿನ್ನ ನೀಡಿ';
 
   @override
   String createJobFailed(String reason) {
-    return 'Could not create job: $reason';
+    return 'ಕೆಲಸ ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $reason';
   }
 
   @override
   String get couldNotLoadWaitingEntries =>
-      'Could not load waiting entries. Please try again.';
+      'ಬಾಕಿ ನಮೂದುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get karigarAllCaughtUp => 'All caught up';
+  String get karigarAllCaughtUp => 'ಎಲ್ಲವೂ ಪೂರ್ಣಗೊಂಡಿದೆ';
 
   @override
-  String get karigarNoWaitingEntries =>
-      'Nothing is waiting for your confirmation.';
+  String get karigarNoWaitingEntries => 'ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಏನೂ ಬಾಕಿ ಇಲ್ಲ.';
 
   @override
   String jobEntryLabel(String jobCode, int entryNo) {
-    return '$jobCode · Entry #$entryNo';
+    return '$jobCode · ನಮೂದು #$entryNo';
   }
 
   @override
-  String get entryKindIssue => 'Gold issued';
+  String get entryKindIssue => 'ನೀಡಿದ ಚಿನ್ನ';
 
   @override
-  String get entryKindReturnPiece => 'Pieces returned';
+  String get entryKindReturnPiece => 'ಹಿಂತಿರುಗಿಸಿದ ಆಭರಣ';
 
   @override
-  String get entryKindReturnScrap => 'Scrap returned';
+  String get entryKindReturnScrap => 'ಹಿಂತಿರುಗಿಸಿದ ತುಣುಕು';
 
   @override
-  String get entryKindAdjustment => 'Adjustment';
+  String get entryKindAdjustment => 'ಹೊಂದಾಣಿಕೆ';
 
   @override
-  String get entryKindSettlement => 'Settlement';
+  String get entryKindSettlement => 'ಇತ್ಯರ್ಥ';
 
   @override
-  String get entryKindPayment => 'Payment';
+  String get entryKindPayment => 'ಪಾವತಿ';
 
   @override
   String purityOtherPpt(int ppt) {
@@ -219,204 +219,207 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get listenButton => 'Listen';
+  String get listenButton => 'ಕೇಳಿ';
 
   @override
-  String get voiceReadyMessage => 'Voice summary ready.';
+  String get voiceReadyMessage => 'ಧ್ವನಿ ಸಾರಾಂಶ ಸಿದ್ಧವಾಗಿದೆ.';
 
   @override
   String get listenFailedMessage =>
-      'Could not load voice summary. Please try again.';
+      'ಧ್ವನಿ ಸಾರಾಂಶವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get confirmButton => 'Confirm';
+  String get confirmButton => 'ದೃಢೀಕರಿಸಿ';
 
   @override
-  String get flagButton => 'Something\'s wrong';
+  String get flagButton => 'ಏನೋ ತಪ್ಪಾಗಿದೆ';
 
   @override
-  String get flagDialogTitle => 'What\'s wrong?';
+  String get flagDialogTitle => 'ಏನು ತಪ್ಪಾಗಿದೆ?';
 
   @override
-  String get flagCommentLabel => 'Explain what looks wrong';
+  String get flagCommentLabel => 'ತಪ್ಪಾಗಿರುವುದನ್ನು ವಿವರಿಸಿ';
 
   @override
-  String get flagCommentHint => 'e.g. Scale showed 49.500 g';
+  String get flagCommentHint => 'ಉದಾ. ತೂಕದಲ್ಲಿ 49.500 g ತೋರಿಸಿದೆ';
 
   @override
-  String get flagCommentRequired => 'Please write what is wrong.';
+  String get flagCommentRequired => 'ದಯವಿಟ್ಟು ಏನು ತಪ್ಪಾಗಿದೆ ಎಂದು ಬರೆಯಿರಿ.';
 
   @override
-  String get cancelButton => 'Cancel';
+  String get cancelButton => 'ರದ್ದುಮಾಡಿ';
 
   @override
-  String get sendFlagButton => 'Send flag';
+  String get sendFlagButton => 'ಸೂಚನೆ ಕಳುಹಿಸಿ';
 
   @override
-  String get entryConfirmedMessage => 'Confirmed.';
+  String get entryConfirmedMessage => 'ದೃಢೀಕರಿಸಲಾಗಿದೆ.';
 
   @override
-  String get entryFlaggedMessage => 'Flagged for correction.';
+  String get entryFlaggedMessage => 'ತಿದ್ದುಪಡಿಗಾಗಿ ಗುರುತಿಸಲಾಗಿದೆ.';
 
   @override
   String get entryActionFailed =>
-      'Could not save your decision. Please try again.';
+      'ನಿಮ್ಮ ನಿರ್ಧಾರವನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get jobTimelineTitle => 'Job timeline';
+  String get jobTimelineTitle => 'ಕೆಲಸದ ವಿವರಪಟ್ಟಿ';
 
   @override
   String get couldNotLoadTimeline =>
-      'Could not load job timeline. Please try again.';
+      'ಕೆಲಸದ ವಿವರಪಟ್ಟಿ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get noEntriesYet => 'No ledger entries yet';
+  String get noEntriesYet => 'ಇನ್ನೂ ಯಾವುದೇ ಖಾತೆ ನಮೂದುಗಳಿಲ್ಲ';
 
   @override
-  String get noEntriesSubtitle => 'Entries for this job will appear here.';
+  String get noEntriesSubtitle => 'ಈ ಕೆಲಸದ ನಮೂದುಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
 
   @override
-  String get recordVerified => 'Record verified';
+  String get recordVerified => 'ದಾಖಲೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ';
 
   @override
-  String get tamperWarningTitle => 'Record tampered';
+  String get tamperWarningTitle => 'ದಾಖಲೆ ತಿರುಚಲಾಗಿದೆ';
 
   @override
   String tamperWarningMessage(String entries) {
-    return 'Changed after saving: $entries';
+    return 'ಉಳಿಸಿದ ನಂತರ ಬದಲಾಯಿಸಲಾಗಿದೆ: $entries';
   }
 
   @override
   String entryNumberLabel(int entryNo) {
-    return 'Entry #$entryNo';
+    return 'ನಮೂದು #$entryNo';
   }
 
   @override
   String wastageSummary(String percent) {
-    return '$percent% wastage';
+    return '$percent% ಸವಕಳಿ';
   }
 
   @override
-  String get statusBothAgreed => '✓✓ Both agreed';
+  String get statusBothAgreed => '✓✓ ಇಬ್ಬರೂ ಒಪ್ಪಿದ್ದಾರೆ';
 
   @override
-  String get statusWaitingForKarigar => 'Waiting for karigar';
+  String get statusWaitingForKarigar => 'ಕಾರಿಗರ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ';
 
   @override
-  String get statusWaitingForJeweller => 'Waiting for jeweller';
+  String get statusWaitingForJeweller => 'ಜ್ಯುವೆಲರ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ';
 
   @override
-  String get statusWaitingForBoth => 'Waiting for both';
+  String get statusWaitingForBoth => 'ಇಬ್ಬರಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ';
 
   @override
-  String get statusFlagged => '⚑ Flagged';
+  String get statusFlagged => '⚑ ಗುರುತಿಸಲಾಗಿದೆ';
 
   @override
   String flaggedReasonLabel(String comment) {
-    return 'Reason: $comment';
+    return 'ಕಾರಣ: $comment';
   }
 
   @override
-  String get returnGoldButton => 'Return';
+  String get returnGoldButton => 'ಹಿಂತಿರುಗಿಸಿ';
 
   @override
-  String get reconcileButton => 'Reconcile';
+  String get reconcileButton => 'ಲೆಕ್ಕ ಸರಿಪಡಿಸಿ';
 
   @override
-  String get returnScreenTitle => 'Record return';
+  String get returnScreenTitle => 'ಹಿಂತಿರುಗಿಸಿದ ದಾಖಲೆ';
 
   @override
-  String get couldNotLoadJob => 'Could not load job details. Please try again.';
+  String get couldNotLoadJob =>
+      'ಕೆಲಸದ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get returnKindLabel => 'What is being returned?';
+  String get returnKindLabel => 'ಏನನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುತ್ತಿದೆ?';
 
   @override
-  String get returnPiecesOption => 'Pieces';
+  String get returnPiecesOption => 'ಆಭರಣಗಳು';
 
   @override
-  String get returnScrapOption => 'Scrap';
+  String get returnScrapOption => 'ತುಣುಕು';
 
   @override
-  String get returnNoteLabel => 'Note (optional)';
+  String get returnNoteLabel => 'ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)';
 
   @override
-  String get returnNoteHint => 'e.g. 2 bangles or filings';
+  String get returnNoteHint => 'ಉದಾ. 2 ಬಳೆಗಳು ಅಥವಾ ಪುಡಿ';
 
   @override
-  String get saveReturnButton => 'Record return';
+  String get saveReturnButton => 'ಹಿಂತಿರುಗಿಸಿದನ್ನು ದಾಖಲಿಸಿ';
 
   @override
-  String get returnSavedMessage => 'Return recorded. Waiting for confirmation.';
+  String get returnSavedMessage =>
+      'ಹಿಂತಿರುಗಿಸುವಿಕೆ ದಾಖಲಾಗಿದೆ. ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.';
 
   @override
   String saveReturnFailed(String reason) {
-    return 'Could not record return: $reason';
+    return 'ಹಿಂತಿರುಗಿಸುವಿಕೆಯನ್ನು ದಾಖಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $reason';
   }
 
   @override
-  String get reconcileScreenTitle => 'Reconcile';
+  String get reconcileScreenTitle => 'ಲೆಕ್ಕ ಸರಿಪಡಿಸಿ';
 
   @override
-  String get couldNotLoadBalance => 'Could not load balance. Please try again.';
+  String get couldNotLoadBalance =>
+      'ಬಾಕಿ ಲೆಕ್ಕ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get verdictNoAgreedEntriesTitle => 'No agreed entries yet';
+  String get verdictNoAgreedEntriesTitle => 'ಇನ್ನೂ ಒಪ್ಪಿದ ನಮೂದುಗಳಿಲ್ಲ';
 
   @override
   String get verdictNoAgreedEntriesSubtitle =>
-      'Confirm entries on the timeline to calculate the balance.';
+      'ಲೆಕ್ಕ ಹಾಕಲು ವಿವರಪಟ್ಟಿಯಲ್ಲಿ ನಮೂದುಗಳನ್ನು ದೃಢೀಕರಿಸಿ.';
 
   @override
   String get verdictLooksWrongTitle =>
-      'Check entries — more returned than issued';
+      'ನಮೂದುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ — ನೀಡಿದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು ಹಿಂತಿರುಗಿದೆ';
 
   @override
   String get verdictLooksWrongSubtitle =>
-      'Returned fine gold is more than issued fine gold.';
+      'ಹಿಂತಿರುಗಿದ ಅಪ್ಪಟ ಚಿನ್ನ ನೀಡಿದ ಅಪ್ಪಟ ಚಿನ್ನಕ್ಕಿಂತ ಹೆಚ್ಚಾಗಿದೆ.';
 
   @override
-  String get verdictWithinAllowanceTitle => 'Within agreed wastage';
+  String get verdictWithinAllowanceTitle => 'ಒಪ್ಪಿದ ಸವಕಳಿ ಮಿತಿಯಲ್ಲಿದೆ';
 
   @override
   String get verdictWithinAllowanceSubtitle =>
-      'No excess gold loss beyond the agreed allowance.';
+      'ಒಪ್ಪಿದ ಮಿತಿಗಿಂತ ಹೆಚ್ಚುವರಿ ಚಿನ್ನದ ನಷ್ಟವಿಲ್ಲ.';
 
   @override
   String verdictExcessTitle(String weight, String purity) {
-    return 'Excess loss: $weight ($purity)';
+    return 'ಹೆಚ್ಚುವರಿ ನಷ್ಟ: $weight ($purity)';
   }
 
   @override
   String verdictExcessSubtitle(String fineWeight, String wastage) {
-    return '$fineWeight fine gold above the $wastage allowance';
+    return '$wastage ಮಿತಿಗಿಂತ $fineWeight ಅಪ್ಪಟ ಚಿನ್ನ ಹೆಚ್ಚು';
   }
 
   @override
   String pendingEntriesNotice(int count) {
-    return '$count pending entries are not counted until both sides confirm.';
+    return 'ಇಬ್ಬರೂ ದೃಢೀಕರಿಸುವವರೆಗೆ $count ಬಾಕಿ ನಮೂದುಗಳನ್ನು ಲೆಕ್ಕಕ್ಕೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.';
   }
 
   @override
-  String get balanceTableTitle => 'Agreed balance';
+  String get balanceTableTitle => 'ಒಪ್ಪಿದ ಲೆಕ್ಕ';
 
   @override
-  String get balanceIssuedLabel => 'Issued';
+  String get balanceIssuedLabel => 'ನೀಡಿದ್ದು';
 
   @override
-  String get balanceReturnedLabel => 'Returned';
+  String get balanceReturnedLabel => 'ಹಿಂತಿರುಗಿದ್ದು';
 
   @override
-  String get balanceLossLabel => 'Actual loss';
+  String get balanceLossLabel => 'ನೈಜ ನಷ್ಟ';
 
   @override
-  String get balanceAllowanceLabel => 'Agreed allowance';
+  String get balanceAllowanceLabel => 'ಒಪ್ಪಿದ ಮಿತಿ';
 
   @override
-  String get balanceExcessLabel => 'Excess';
+  String get balanceExcessLabel => 'ಹೆಚ್ಚುವರಿ';
 
   @override
-  String get balanceFineColumn => 'Fine gold';
+  String get balanceFineColumn => 'ಅಪ್ಪಟ ಚಿನ್ನ';
 
   @override
   String balanceJobPurityColumn(String purity) {
@@ -424,89 +427,93 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get explanationCardTitle => 'Explanation';
+  String get explanationCardTitle => 'ವಿವರಣೆ';
 
   @override
-  String get explanationLoadFailed => 'Could not load explanation right now.';
+  String get explanationLoadFailed =>
+      'ಈಗ ವಿವರಣೆಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
 
   @override
-  String get helpUsSettleButton => 'Help us settle';
+  String get helpUsSettleButton => 'ಇತ್ಯರ್ಥಕ್ಕೆ ಸಹಾಯ ಪಡೆಯಿರಿ';
 
   @override
-  String get helpUsSettleTitle => 'Help us settle';
+  String get helpUsSettleTitle => 'ಇತ್ಯರ್ಥಕ್ಕೆ ಸಹಾಯ';
 
   @override
-  String get disputePositionsLabel => 'Both sides';
+  String get disputePositionsLabel => 'ಎರಡೂ ಕಡೆಯ ನಿಲುವು';
 
   @override
-  String get disputeOptionsLabel => 'Fair options';
+  String get disputeOptionsLabel => 'ನ್ಯಾಯಯುತ ಆಯ್ಕೆಗಳು';
 
   @override
   String get disputeHelpLoadFailed =>
-      'Could not load settlement help. Please try again.';
+      'ಇತ್ಯರ್ಥ ಸಹಾಯವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get settlementSectionTitle => 'Settlement';
+  String get settlementSectionTitle => 'ಇತ್ಯರ್ಥ';
 
   @override
-  String get settlementChoiceReturnGold => 'Karigar returns extra gold';
+  String get settlementChoiceReturnGold =>
+      'ಕಾರಿಗರ್ ಹೆಚ್ಚುವರಿ ಚಿನ್ನ ಹಿಂತಿರುಗಿಸುತ್ತಾರೆ';
 
   @override
-  String get settlementChoiceDeductLabour => 'Deduct value from labour';
+  String get settlementChoiceDeductLabour => 'ಕೂಲಿಯಿಂದ ಮೌಲ್ಯ ಕಡಿತಗೊಳಿಸಿ';
 
   @override
-  String get settlementChoiceAcceptReason => 'Accept excess with reason';
+  String get settlementChoiceAcceptReason =>
+      'ಕಾರಣದೊಂದಿಗೆ ಹೆಚ್ಚುವರಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ';
 
   @override
-  String get settlementChoiceNoExcess => 'Settle with no excess';
+  String get settlementChoiceNoExcess => 'ಹೆಚ್ಚುವರಿ ಇಲ್ಲದೆ ಇತ್ಯರ್ಥಗೊಳಿಸಿ';
 
   @override
-  String get goldRatePerGramLabel => 'Fine gold rate (₹ / g)';
+  String get goldRatePerGramLabel => 'ಅಪ್ಪಟ ಚಿನ್ನದ ದರ (₹ / g)';
 
   @override
-  String get goldRatePerGramHint => 'e.g. 8000';
+  String get goldRatePerGramHint => 'ಉದಾ. 8000';
 
   @override
-  String get goldRateInvalid => 'Enter a valid gold rate greater than 0.';
+  String get goldRateInvalid => '0 ಗಿಂತ ಹೆಚ್ಚಿನ ಸರಿಯಾದ ಚಿನ್ನದ ದರ ನಮೂದಿಸಿ.';
 
   @override
   String deductionAmountPreview(String amount) {
-    return 'Deduction amount: $amount';
+    return 'ಕಡಿತದ ಮೊತ್ತ: $amount';
   }
 
   @override
-  String get settlementNoteLabel => 'Reason or note (optional)';
+  String get settlementNoteLabel => 'ಕಾರಣ ಅಥವಾ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)';
 
   @override
-  String get settlementReasonRequiredLabel => 'Reason (required)';
+  String get settlementReasonRequiredLabel => 'ಕಾರಣ (ಅಗತ್ಯ)';
 
   @override
-  String get settlementNoteHint => 'e.g. Heavy filigree needed extra filing';
+  String get settlementNoteHint =>
+      'ಉದಾ. ಸೂಕ್ಷ್ಮ ಕೆತ್ತನೆಗೆ ಹೆಚ್ಚುವರಿ ಸವಕಳಿಯಾಯಿತು';
 
   @override
   String get settlementReasonRequiredError =>
-      'Please write a reason for accepting the excess.';
+      'ಹೆಚ್ಚುವರಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲು ದಯವಿಟ್ಟು ಕಾರಣ ಬರೆಯಿರಿ.';
 
   @override
-  String get proposeSettlementButton => 'Propose settlement';
+  String get proposeSettlementButton => 'ಇತ್ಯರ್ಥ ಪ್ರಸ್ತಾಪಿಸಿ';
 
   @override
   String get settlementProposedMessage =>
-      'Settlement proposed. Waiting for confirmation.';
+      'ಇತ್ಯರ್ಥ ಪ್ರಸ್ತಾಪಿಸಲಾಗಿದೆ. ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.';
 
   @override
   String settlementSubmitFailed(String reason) {
-    return 'Could not propose settlement: $reason';
+    return 'ಇತ್ಯರ್ಥ ಪ್ರಸ್ತಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $reason';
   }
 
   @override
-  String get settlementEntryTitle => 'Proposed settlement';
+  String get settlementEntryTitle => 'ಪ್ರಸ್ತಾಪಿತ ಇತ್ಯರ್ಥ';
 
   @override
-  String get settlementAgreedTitle => 'Settlement agreed';
+  String get settlementAgreedTitle => 'ಇತ್ಯರ್ಥ ಒಪ್ಪಲಾಗಿದೆ';
 
   @override
   String settlementDeductionAmount(String amount) {
-    return 'Amount: $amount';
+    return 'ಮೊತ್ತ: $amount';
   }
 }

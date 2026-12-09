@@ -28,6 +28,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(minTouchTarget, 72),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
         iconSize: 32,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

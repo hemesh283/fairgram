@@ -855,10 +855,12 @@ class _ExplanationCard extends StatelessWidget {
               children: [
                 Icon(Icons.auto_awesome_outlined, color: scheme.primary),
                 const SizedBox(width: 8),
-                Text(
-                  strings.explanationCardTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    strings.explanationCardTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -918,10 +920,12 @@ class _DisputeHelpCard extends StatelessWidget {
               children: [
                 Icon(Icons.support_agent_outlined, color: scheme.primary),
                 const SizedBox(width: 8),
-                Text(
-                  strings.helpUsSettleTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    strings.helpUsSettleTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -1132,6 +1136,10 @@ class _SettlementStatusCard extends StatelessWidget {
                       onPressed: busy ? null : onFlag,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         foregroundColor: scheme.error,
                         side: BorderSide(color: scheme.error),
                         textStyle: const TextStyle(
@@ -1145,7 +1153,8 @@ class _SettlementStatusCard extends StatelessWidget {
                       icon: const Icon(Icons.flag_outlined, size: 20),
                       label: Text(
                         strings.flagButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -1156,6 +1165,10 @@ class _SettlementStatusCard extends StatelessWidget {
                       onPressed: busy ? null : onConfirm,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(minTouchTarget, minTouchTarget),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -1168,7 +1181,8 @@ class _SettlementStatusCard extends StatelessWidget {
                       icon: const Icon(Icons.check),
                       label: Text(
                         strings.confirmButton,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

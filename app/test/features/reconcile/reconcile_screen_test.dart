@@ -3,6 +3,7 @@ import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/features/reconcile/reconcile_screen.dart';
+import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -378,7 +379,11 @@ void main() {
       final store = await _createAgreedDemoStore();
       await _openReconcile(tester, store: store);
 
-      expect(find.text('Excess loss: 0.250 g (22K)'), findsOneWidget);
+      final strings = lookupAppLocalizations(Locale(code));
+      expect(
+        find.text(strings.verdictExcessTitle('0.250 g', '22K')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }
