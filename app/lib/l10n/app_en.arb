@@ -39,5 +39,65 @@
   "logOut": "Log out",
   "@logOut": {
     "description": "Button that goes back to the login screen."
+  },
+
+  "newJob": "New job",
+  "@newJob": {
+    "description": "Button to create a new job and issue gold."
+  },
+
+  "noJobsYet": "No jobs yet",
+  "@noJobsYet": {
+    "description": "Title shown on the jeweller home screen when there are no jobs."
+  },
+
+  "noJobsSubtitle": "Create a job to issue gold to a karigar.",
+  "@noJobsSubtitle": {
+    "description": "Helper text shown below the empty-state title on the jeweller home screen."
+  },
+
+  "dueDateLabel": "Due {date}",
+  "@dueDateLabel": {
+    "description": "Label showing when a job is due.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "jobStatusOpen": "Open",
+  "@jobStatusOpen": {
+    "description": "Job status label when gold has been issued and work is in progress."
+  },
+
+  "jobStatusReturned": "Returned",
+  "@jobStatusReturned": {
+    "description": "Job status label when a return entry has been agreed."
+  },
+
+  "jobStatusSettled": "Settled",
+  "@jobStatusSettled": {
+    "description": "Job status label when the job has been settled."
+  },
+
+  "waitingBadge": "Waiting ({count})",
+  "@waitingBadge": {
+    "description": "Badge showing how many entries in a job are waiting for the user to confirm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "couldNotLoadJobs": "Could not load jobs. Please try again.",
+  "@couldNotLoadJobs": {
+    "description": "Error message shown when loading the job list fails."
+  },
+
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button to retry loading data after an error."
   }
 }

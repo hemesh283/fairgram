@@ -8,5 +8,15 @@
   "jewellerHomeTitle": "Jeweller",
   "karigarHomeTitle": "Karigar",
   "comingSoon": "Jobs will appear here soon.",
-  "logOut": "Log out"
+  "logOut": "Log out",
+  "newJob": "New job",
+  "noJobsYet": "No jobs yet",
+  "noJobsSubtitle": "Create a job to issue gold to a karigar.",
+  "dueDateLabel": "Due {date}",
+  "jobStatusOpen": "Open",
+  "jobStatusReturned": "Returned",
+  "jobStatusSettled": "Settled",
+  "waitingBadge": "Waiting ({count})",
+  "couldNotLoadJobs": "Could not load jobs. Please try again.",
+  "retry": "Try again"
 }

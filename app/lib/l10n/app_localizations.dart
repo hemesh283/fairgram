@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -147,6 +144,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get logOut;
+
+  /// Button to create a new job and issue gold.
+  ///
+  /// In en, this message translates to:
+  /// **'New job'**
+  String get newJob;
+
+  /// Title shown on the jeweller home screen when there are no jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs yet'**
+  String get noJobsYet;
+
+  /// Helper text shown below the empty-state title on the jeweller home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a job to issue gold to a karigar.'**
+  String get noJobsSubtitle;
+
+  /// Label showing when a job is due.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueDateLabel(String date);
+
+  /// Job status label when gold has been issued and work is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get jobStatusOpen;
+
+  /// Job status label when a return entry has been agreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get jobStatusReturned;
+
+  /// Job status label when the job has been settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get jobStatusSettled;
+
+  /// Badge showing how many entries in a job are waiting for the user to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting ({count})'**
+  String waitingBadge(int count);
+
+  /// Error message shown when loading the job list fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load jobs. Please try again.'**
+  String get couldNotLoadJobs;
+
+  /// Button to retry loading data after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

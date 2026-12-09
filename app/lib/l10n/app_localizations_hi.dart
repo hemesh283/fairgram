@@ -32,4 +32,38 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get logOut => 'Log out';
+
+  @override
+  String get newJob => 'New job';
+
+  @override
+  String get noJobsYet => 'No jobs yet';
+
+  @override
+  String get noJobsSubtitle => 'Create a job to issue gold to a karigar.';
+
+  @override
+  String dueDateLabel(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get jobStatusOpen => 'Open';
+
+  @override
+  String get jobStatusReturned => 'Returned';
+
+  @override
+  String get jobStatusSettled => 'Settled';
+
+  @override
+  String waitingBadge(int count) {
+    return 'Waiting ($count)';
+  }
+
+  @override
+  String get couldNotLoadJobs => 'Could not load jobs. Please try again.';
+
+  @override
+  String get retry => 'Try again';
 }
