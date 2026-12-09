@@ -321,4 +321,192 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get reconcileButton => 'Reconcile';
+
+  @override
+  String get returnScreenTitle => 'Record return';
+
+  @override
+  String get couldNotLoadJob => 'Could not load job details. Please try again.';
+
+  @override
+  String get returnKindLabel => 'What is being returned?';
+
+  @override
+  String get returnPiecesOption => 'Pieces';
+
+  @override
+  String get returnScrapOption => 'Scrap';
+
+  @override
+  String get returnNoteLabel => 'Note (optional)';
+
+  @override
+  String get returnNoteHint => 'e.g. 2 bangles or filings';
+
+  @override
+  String get saveReturnButton => 'Record return';
+
+  @override
+  String get returnSavedMessage => 'Return recorded. Waiting for confirmation.';
+
+  @override
+  String saveReturnFailed(String reason) {
+    return 'Could not record return: $reason';
+  }
+
+  @override
+  String get reconcileScreenTitle => 'Reconcile';
+
+  @override
+  String get couldNotLoadBalance => 'Could not load balance. Please try again.';
+
+  @override
+  String get verdictNoAgreedEntriesTitle => 'No agreed entries yet';
+
+  @override
+  String get verdictNoAgreedEntriesSubtitle =>
+      'Confirm entries on the timeline to calculate the balance.';
+
+  @override
+  String get verdictLooksWrongTitle =>
+      'Check entries — more returned than issued';
+
+  @override
+  String get verdictLooksWrongSubtitle =>
+      'Returned fine gold is more than issued fine gold.';
+
+  @override
+  String get verdictWithinAllowanceTitle => 'Within agreed wastage';
+
+  @override
+  String get verdictWithinAllowanceSubtitle =>
+      'No excess gold loss beyond the agreed allowance.';
+
+  @override
+  String verdictExcessTitle(String weight, String purity) {
+    return 'Excess loss: $weight ($purity)';
+  }
+
+  @override
+  String verdictExcessSubtitle(String fineWeight, String wastage) {
+    return '$fineWeight fine gold above the $wastage allowance';
+  }
+
+  @override
+  String pendingEntriesNotice(int count) {
+    return '$count pending entries are not counted until both sides confirm.';
+  }
+
+  @override
+  String get balanceTableTitle => 'Agreed balance';
+
+  @override
+  String get balanceIssuedLabel => 'Issued';
+
+  @override
+  String get balanceReturnedLabel => 'Returned';
+
+  @override
+  String get balanceLossLabel => 'Actual loss';
+
+  @override
+  String get balanceAllowanceLabel => 'Agreed allowance';
+
+  @override
+  String get balanceExcessLabel => 'Excess';
+
+  @override
+  String get balanceFineColumn => 'Fine gold';
+
+  @override
+  String balanceJobPurityColumn(String purity) {
+    return '$purity';
+  }
+
+  @override
+  String get explanationCardTitle => 'Explanation';
+
+  @override
+  String get explanationLoadFailed => 'Could not load explanation right now.';
+
+  @override
+  String get helpUsSettleButton => 'Help us settle';
+
+  @override
+  String get helpUsSettleTitle => 'Help us settle';
+
+  @override
+  String get disputePositionsLabel => 'Both sides';
+
+  @override
+  String get disputeOptionsLabel => 'Fair options';
+
+  @override
+  String get disputeHelpLoadFailed =>
+      'Could not load settlement help. Please try again.';
+
+  @override
+  String get settlementSectionTitle => 'Settlement';
+
+  @override
+  String get settlementChoiceReturnGold => 'Karigar returns extra gold';
+
+  @override
+  String get settlementChoiceDeductLabour => 'Deduct value from labour';
+
+  @override
+  String get settlementChoiceAcceptReason => 'Accept excess with reason';
+
+  @override
+  String get settlementChoiceNoExcess => 'Settle with no excess';
+
+  @override
+  String get goldRatePerGramLabel => 'Fine gold rate (₹ / g)';
+
+  @override
+  String get goldRatePerGramHint => 'e.g. 8000';
+
+  @override
+  String get goldRateInvalid => 'Enter a valid gold rate greater than 0.';
+
+  @override
+  String deductionAmountPreview(String amount) {
+    return 'Deduction amount: $amount';
+  }
+
+  @override
+  String get settlementNoteLabel => 'Reason or note (optional)';
+
+  @override
+  String get settlementReasonRequiredLabel => 'Reason (required)';
+
+  @override
+  String get settlementNoteHint => 'e.g. Heavy filigree needed extra filing';
+
+  @override
+  String get settlementReasonRequiredError =>
+      'Please write a reason for accepting the excess.';
+
+  @override
+  String get proposeSettlementButton => 'Propose settlement';
+
+  @override
+  String get settlementProposedMessage =>
+      'Settlement proposed. Waiting for confirmation.';
+
+  @override
+  String settlementSubmitFailed(String reason) {
+    return 'Could not propose settlement: $reason';
+  }
+
+  @override
+  String get settlementEntryTitle => 'Proposed settlement';
+
+  @override
+  String get settlementAgreedTitle => 'Settlement agreed';
+
+  @override
+  String settlementDeductionAmount(String amount) {
+    return 'Amount: $amount';
+  }
 }

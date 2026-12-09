@@ -654,6 +654,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reconcile'**
   String get reconcileButton;
+
+  /// App bar title on the return gold screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Record return'**
+  String get returnScreenTitle;
+
+  /// Error message shown when loading the job summary fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load job details. Please try again.'**
+  String get couldNotLoadJob;
+
+  /// Label above the pieces vs scrap selector on the return screen.
+  ///
+  /// In en, this message translates to:
+  /// **'What is being returned?'**
+  String get returnKindLabel;
+
+  /// Option label for returning finished jewellery pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get returnPiecesOption;
+
+  /// Option label for returning scrap gold and filings.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap'**
+  String get returnScrapOption;
+
+  /// Label for the optional note on the return screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get returnNoteLabel;
+
+  /// Example hint for the note field on the return screen.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2 bangles or filings'**
+  String get returnNoteHint;
+
+  /// Primary submit button on the return screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Record return'**
+  String get saveReturnButton;
+
+  /// Snackbar message shown after recording a return entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Return recorded. Waiting for confirmation.'**
+  String get returnSavedMessage;
+
+  /// Error banner shown when recording a return entry fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not record return: {reason}'**
+  String saveReturnFailed(String reason);
+
+  /// App bar title on the reconcile and settlement screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile'**
+  String get reconcileScreenTitle;
+
+  /// Error message shown when loading a job balance fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load balance. Please try again.'**
+  String get couldNotLoadBalance;
+
+  /// Verdict title when no ledger entries have been confirmed by both parties.
+  ///
+  /// In en, this message translates to:
+  /// **'No agreed entries yet'**
+  String get verdictNoAgreedEntriesTitle;
+
+  /// Verdict subtitle when no ledger entries have been confirmed by both parties.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm entries on the timeline to calculate the balance.'**
+  String get verdictNoAgreedEntriesSubtitle;
+
+  /// Red verdict title when returned fine gold exceeds issued fine gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Check entries — more returned than issued'**
+  String get verdictLooksWrongTitle;
+
+  /// Red verdict subtitle explaining why the numbers look wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned fine gold is more than issued fine gold.'**
+  String get verdictLooksWrongSubtitle;
+
+  /// Green verdict title when gold loss is within the agreed allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Within agreed wastage'**
+  String get verdictWithinAllowanceTitle;
+
+  /// Green verdict subtitle when there is no excess loss.
+  ///
+  /// In en, this message translates to:
+  /// **'No excess gold loss beyond the agreed allowance.'**
+  String get verdictWithinAllowanceSubtitle;
+
+  /// Warning verdict title showing excess loss in the job purity.
+  ///
+  /// In en, this message translates to:
+  /// **'Excess loss: {weight} ({purity})'**
+  String verdictExcessTitle(String weight, String purity);
+
+  /// Warning verdict subtitle showing excess fine gold above the agreed wastage.
+  ///
+  /// In en, this message translates to:
+  /// **'{fineWeight} fine gold above the {wastage} allowance'**
+  String verdictExcessSubtitle(String fineWeight, String wastage);
+
+  /// Notice on the reconcile screen when there are unconfirmed entries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending entries are not counted until both sides confirm.'**
+  String pendingEntriesNotice(int count);
+
+  /// Heading for the fine gold and job purity balance breakdown card.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed balance'**
+  String get balanceTableTitle;
+
+  /// Row label for issued gold in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get balanceIssuedLabel;
+
+  /// Row label for returned gold in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get balanceReturnedLabel;
+
+  /// Row label for actual gold loss in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual loss'**
+  String get balanceLossLabel;
+
+  /// Row label for agreed wastage allowance in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed allowance'**
+  String get balanceAllowanceLabel;
+
+  /// Row label for excess loss beyond allowance in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Excess'**
+  String get balanceExcessLabel;
+
+  /// Column header for fine gold weights in the balance table.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine gold'**
+  String get balanceFineColumn;
+
+  /// Column header for weights converted to the job's purity.
+  ///
+  /// In en, this message translates to:
+  /// **'{purity}'**
+  String balanceJobPurityColumn(String purity);
+
+  /// Title of the AI plain-language explanation card on the reconcile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get explanationCardTitle;
+
+  /// Fallback text when explainBalance fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load explanation right now.'**
+  String get explanationLoadFailed;
+
+  /// Button that asks the AI assistant for dispute options.
+  ///
+  /// In en, this message translates to:
+  /// **'Help us settle'**
+  String get helpUsSettleButton;
+
+  /// Heading of the AI dispute help card.
+  ///
+  /// In en, this message translates to:
+  /// **'Help us settle'**
+  String get helpUsSettleTitle;
+
+  /// Subheading for each side's position in the dispute help card.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides'**
+  String get disputePositionsLabel;
+
+  /// Subheading for fair settlement options in the dispute help card.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair options'**
+  String get disputeOptionsLabel;
+
+  /// Error message when disputeHelp fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settlement help. Please try again.'**
+  String get disputeHelpLoadFailed;
+
+  /// Heading for the settlement proposal section.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement'**
+  String get settlementSectionTitle;
+
+  /// Settlement choice where the karigar returns the excess gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Karigar returns extra gold'**
+  String get settlementChoiceReturnGold;
+
+  /// Settlement choice where the excess gold value is deducted from labour.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduct value from labour'**
+  String get settlementChoiceDeductLabour;
+
+  /// Settlement choice where the jeweller accepts the excess with a written reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept excess with reason'**
+  String get settlementChoiceAcceptReason;
+
+  /// Settlement choice when the job is within the wastage allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle with no excess'**
+  String get settlementChoiceNoExcess;
+
+  /// Label for the 24K fine gold rate input used to value excess gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine gold rate (₹ / g)'**
+  String get goldRatePerGramLabel;
+
+  /// Example placeholder for the fine gold rate input.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 8000'**
+  String get goldRatePerGramHint;
+
+  /// Validation error when the fine gold rate is missing or invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid gold rate greater than 0.'**
+  String get goldRateInvalid;
+
+  /// Preview of the deduction amount computed by weight_engine.valuePaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction amount: {amount}'**
+  String deductionAmountPreview(String amount);
+
+  /// Label for an optional settlement note.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason or note (optional)'**
+  String get settlementNoteLabel;
+
+  /// Label for the settlement note when accepting excess requires a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get settlementReasonRequiredLabel;
+
+  /// Example hint for the settlement note field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Heavy filigree needed extra filing'**
+  String get settlementNoteHint;
+
+  /// Validation error when accepting excess without writing a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a reason for accepting the excess.'**
+  String get settlementReasonRequiredError;
+
+  /// Primary submit button to propose a settlement entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose settlement'**
+  String get proposeSettlementButton;
+
+  /// Snackbar message shown after proposing a settlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement proposed. Waiting for confirmation.'**
+  String get settlementProposedMessage;
+
+  /// Error banner shown when proposing a settlement fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not propose settlement: {reason}'**
+  String settlementSubmitFailed(String reason);
+
+  /// Title of the card showing an existing pending or flagged settlement entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed settlement'**
+  String get settlementEntryTitle;
+
+  /// Title of the card showing a settlement confirmed by both parties.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement agreed'**
+  String get settlementAgreedTitle;
+
+  /// Formatted rupee amount on a settlement entry card.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: {amount}'**
+  String settlementDeductionAmount(String amount);
 }
 
 class _AppLocalizationsDelegate

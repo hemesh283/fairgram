@@ -527,5 +527,326 @@
   "reconcileButton": "Reconcile",
   "@reconcileButton": {
     "description": "Button on the job timeline that opens the reconcile and settlement screen."
+  },
+
+  "returnScreenTitle": "Record return",
+  "@returnScreenTitle": {
+    "description": "App bar title on the return gold screen."
+  },
+
+  "couldNotLoadJob": "Could not load job details. Please try again.",
+  "@couldNotLoadJob": {
+    "description": "Error message shown when loading the job summary fails."
+  },
+
+  "returnKindLabel": "What is being returned?",
+  "@returnKindLabel": {
+    "description": "Label above the pieces vs scrap selector on the return screen."
+  },
+
+  "returnPiecesOption": "Pieces",
+  "@returnPiecesOption": {
+    "description": "Option label for returning finished jewellery pieces."
+  },
+
+  "returnScrapOption": "Scrap",
+  "@returnScrapOption": {
+    "description": "Option label for returning scrap gold and filings."
+  },
+
+  "returnNoteLabel": "Note (optional)",
+  "@returnNoteLabel": {
+    "description": "Label for the optional note on the return screen."
+  },
+
+  "returnNoteHint": "e.g. 2 bangles or filings",
+  "@returnNoteHint": {
+    "description": "Example hint for the note field on the return screen."
+  },
+
+  "saveReturnButton": "Record return",
+  "@saveReturnButton": {
+    "description": "Primary submit button on the return screen."
+  },
+
+  "returnSavedMessage": "Return recorded. Waiting for confirmation.",
+  "@returnSavedMessage": {
+    "description": "Snackbar message shown after recording a return entry."
+  },
+
+  "saveReturnFailed": "Could not record return: {reason}",
+  "@saveReturnFailed": {
+    "description": "Error banner shown when recording a return entry fails.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+
+  "reconcileScreenTitle": "Reconcile",
+  "@reconcileScreenTitle": {
+    "description": "App bar title on the reconcile and settlement screen."
+  },
+
+  "couldNotLoadBalance": "Could not load balance. Please try again.",
+  "@couldNotLoadBalance": {
+    "description": "Error message shown when loading a job balance fails."
+  },
+
+  "verdictNoAgreedEntriesTitle": "No agreed entries yet",
+  "@verdictNoAgreedEntriesTitle": {
+    "description": "Verdict title when no ledger entries have been confirmed by both parties."
+  },
+
+  "verdictNoAgreedEntriesSubtitle": "Confirm entries on the timeline to calculate the balance.",
+  "@verdictNoAgreedEntriesSubtitle": {
+    "description": "Verdict subtitle when no ledger entries have been confirmed by both parties."
+  },
+
+  "verdictLooksWrongTitle": "Check entries — more returned than issued",
+  "@verdictLooksWrongTitle": {
+    "description": "Red verdict title when returned fine gold exceeds issued fine gold."
+  },
+
+  "verdictLooksWrongSubtitle": "Returned fine gold is more than issued fine gold.",
+  "@verdictLooksWrongSubtitle": {
+    "description": "Red verdict subtitle explaining why the numbers look wrong."
+  },
+
+  "verdictWithinAllowanceTitle": "Within agreed wastage",
+  "@verdictWithinAllowanceTitle": {
+    "description": "Green verdict title when gold loss is within the agreed allowance."
+  },
+
+  "verdictWithinAllowanceSubtitle": "No excess gold loss beyond the agreed allowance.",
+  "@verdictWithinAllowanceSubtitle": {
+    "description": "Green verdict subtitle when there is no excess loss."
+  },
+
+  "verdictExcessTitle": "Excess loss: {weight} ({purity})",
+  "@verdictExcessTitle": {
+    "description": "Warning verdict title showing excess loss in the job purity.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+
+  "verdictExcessSubtitle": "{fineWeight} fine gold above the {wastage} allowance",
+  "@verdictExcessSubtitle": {
+    "description": "Warning verdict subtitle showing excess fine gold above the agreed wastage.",
+    "placeholders": {
+      "fineWeight": {
+        "type": "String"
+      },
+      "wastage": {
+        "type": "String"
+      }
+    }
+  },
+
+  "pendingEntriesNotice": "{count} pending entries are not counted until both sides confirm.",
+  "@pendingEntriesNotice": {
+    "description": "Notice on the reconcile screen when there are unconfirmed entries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "balanceTableTitle": "Agreed balance",
+  "@balanceTableTitle": {
+    "description": "Heading for the fine gold and job purity balance breakdown card."
+  },
+
+  "balanceIssuedLabel": "Issued",
+  "@balanceIssuedLabel": {
+    "description": "Row label for issued gold in the balance table."
+  },
+
+  "balanceReturnedLabel": "Returned",
+  "@balanceReturnedLabel": {
+    "description": "Row label for returned gold in the balance table."
+  },
+
+  "balanceLossLabel": "Actual loss",
+  "@balanceLossLabel": {
+    "description": "Row label for actual gold loss in the balance table."
+  },
+
+  "balanceAllowanceLabel": "Agreed allowance",
+  "@balanceAllowanceLabel": {
+    "description": "Row label for agreed wastage allowance in the balance table."
+  },
+
+  "balanceExcessLabel": "Excess",
+  "@balanceExcessLabel": {
+    "description": "Row label for excess loss beyond allowance in the balance table."
+  },
+
+  "balanceFineColumn": "Fine gold",
+  "@balanceFineColumn": {
+    "description": "Column header for fine gold weights in the balance table."
+  },
+
+  "balanceJobPurityColumn": "{purity}",
+  "@balanceJobPurityColumn": {
+    "description": "Column header for weights converted to the job's purity.",
+    "placeholders": {
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+
+  "explanationCardTitle": "Explanation",
+  "@explanationCardTitle": {
+    "description": "Title of the AI plain-language explanation card on the reconcile screen."
+  },
+
+  "explanationLoadFailed": "Could not load explanation right now.",
+  "@explanationLoadFailed": {
+    "description": "Fallback text when explainBalance fails."
+  },
+
+  "helpUsSettleButton": "Help us settle",
+  "@helpUsSettleButton": {
+    "description": "Button that asks the AI assistant for dispute options."
+  },
+
+  "helpUsSettleTitle": "Help us settle",
+  "@helpUsSettleTitle": {
+    "description": "Heading of the AI dispute help card."
+  },
+
+  "disputePositionsLabel": "Both sides",
+  "@disputePositionsLabel": {
+    "description": "Subheading for each side's position in the dispute help card."
+  },
+
+  "disputeOptionsLabel": "Fair options",
+  "@disputeOptionsLabel": {
+    "description": "Subheading for fair settlement options in the dispute help card."
+  },
+
+  "disputeHelpLoadFailed": "Could not load settlement help. Please try again.",
+  "@disputeHelpLoadFailed": {
+    "description": "Error message when disputeHelp fails."
+  },
+
+  "settlementSectionTitle": "Settlement",
+  "@settlementSectionTitle": {
+    "description": "Heading for the settlement proposal section."
+  },
+
+  "settlementChoiceReturnGold": "Karigar returns extra gold",
+  "@settlementChoiceReturnGold": {
+    "description": "Settlement choice where the karigar returns the excess gold."
+  },
+
+  "settlementChoiceDeductLabour": "Deduct value from labour",
+  "@settlementChoiceDeductLabour": {
+    "description": "Settlement choice where the excess gold value is deducted from labour."
+  },
+
+  "settlementChoiceAcceptReason": "Accept excess with reason",
+  "@settlementChoiceAcceptReason": {
+    "description": "Settlement choice where the jeweller accepts the excess with a written reason."
+  },
+
+  "settlementChoiceNoExcess": "Settle with no excess",
+  "@settlementChoiceNoExcess": {
+    "description": "Settlement choice when the job is within the wastage allowance."
+  },
+
+  "goldRatePerGramLabel": "Fine gold rate (₹ / g)",
+  "@goldRatePerGramLabel": {
+    "description": "Label for the 24K fine gold rate input used to value excess gold."
+  },
+
+  "goldRatePerGramHint": "e.g. 8000",
+  "@goldRatePerGramHint": {
+    "description": "Example placeholder for the fine gold rate input."
+  },
+
+  "goldRateInvalid": "Enter a valid gold rate greater than 0.",
+  "@goldRateInvalid": {
+    "description": "Validation error when the fine gold rate is missing or invalid."
+  },
+
+  "deductionAmountPreview": "Deduction amount: {amount}",
+  "@deductionAmountPreview": {
+    "description": "Preview of the deduction amount computed by weight_engine.valuePaise.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+
+  "settlementNoteLabel": "Reason or note (optional)",
+  "@settlementNoteLabel": {
+    "description": "Label for an optional settlement note."
+  },
+
+  "settlementReasonRequiredLabel": "Reason (required)",
+  "@settlementReasonRequiredLabel": {
+    "description": "Label for the settlement note when accepting excess requires a reason."
+  },
+
+  "settlementNoteHint": "e.g. Heavy filigree needed extra filing",
+  "@settlementNoteHint": {
+    "description": "Example hint for the settlement note field."
+  },
+
+  "settlementReasonRequiredError": "Please write a reason for accepting the excess.",
+  "@settlementReasonRequiredError": {
+    "description": "Validation error when accepting excess without writing a reason."
+  },
+
+  "proposeSettlementButton": "Propose settlement",
+  "@proposeSettlementButton": {
+    "description": "Primary submit button to propose a settlement entry."
+  },
+
+  "settlementProposedMessage": "Settlement proposed. Waiting for confirmation.",
+  "@settlementProposedMessage": {
+    "description": "Snackbar message shown after proposing a settlement."
+  },
+
+  "settlementSubmitFailed": "Could not propose settlement: {reason}",
+  "@settlementSubmitFailed": {
+    "description": "Error banner shown when proposing a settlement fails.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+
+  "settlementEntryTitle": "Proposed settlement",
+  "@settlementEntryTitle": {
+    "description": "Title of the card showing an existing pending or flagged settlement entry."
+  },
+
+  "settlementAgreedTitle": "Settlement agreed",
+  "@settlementAgreedTitle": {
+    "description": "Title of the card showing a settlement confirmed by both parties."
+  },
+
+  "settlementDeductionAmount": "Amount: {amount}",
+  "@settlementDeductionAmount": {
+    "description": "Formatted rupee amount on a settlement entry card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
