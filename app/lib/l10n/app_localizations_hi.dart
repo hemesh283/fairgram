@@ -261,4 +261,64 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get entryActionFailed =>
       'Could not save your decision. Please try again.';
+
+  @override
+  String get jobTimelineTitle => 'Job timeline';
+
+  @override
+  String get couldNotLoadTimeline =>
+      'Could not load job timeline. Please try again.';
+
+  @override
+  String get noEntriesYet => 'No ledger entries yet';
+
+  @override
+  String get noEntriesSubtitle => 'Entries for this job will appear here.';
+
+  @override
+  String get recordVerified => 'Record verified';
+
+  @override
+  String get tamperWarningTitle => 'Record tampered';
+
+  @override
+  String tamperWarningMessage(String entries) {
+    return 'Changed after saving: $entries';
+  }
+
+  @override
+  String entryNumberLabel(int entryNo) {
+    return 'Entry #$entryNo';
+  }
+
+  @override
+  String wastageSummary(String percent) {
+    return '$percent% wastage';
+  }
+
+  @override
+  String get statusBothAgreed => '✓✓ Both agreed';
+
+  @override
+  String get statusWaitingForKarigar => 'Waiting for karigar';
+
+  @override
+  String get statusWaitingForJeweller => 'Waiting for jeweller';
+
+  @override
+  String get statusWaitingForBoth => 'Waiting for both';
+
+  @override
+  String get statusFlagged => '⚑ Flagged';
+
+  @override
+  String flaggedReasonLabel(String comment) {
+    return 'Reason: $comment';
+  }
+
+  @override
+  String get returnGoldButton => 'Return';
+
+  @override
+  String get reconcileButton => 'Reconcile';
 }

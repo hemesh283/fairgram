@@ -422,5 +422,110 @@
   "entryActionFailed": "Could not save your decision. Please try again.",
   "@entryActionFailed": {
     "description": "Snackbar shown when confirming or flagging an entry fails."
+  },
+
+  "jobTimelineTitle": "Job timeline",
+  "@jobTimelineTitle": {
+    "description": "Fallback title in the app bar of the job timeline screen."
+  },
+
+  "couldNotLoadTimeline": "Could not load job timeline. Please try again.",
+  "@couldNotLoadTimeline": {
+    "description": "Error message shown when loading a job's timeline fails."
+  },
+
+  "noEntriesYet": "No ledger entries yet",
+  "@noEntriesYet": {
+    "description": "Empty state title on the job timeline when there are no entries."
+  },
+
+  "noEntriesSubtitle": "Entries for this job will appear here.",
+  "@noEntriesSubtitle": {
+    "description": "Empty state subtitle on the job timeline."
+  },
+
+  "recordVerified": "Record verified",
+  "@recordVerified": {
+    "description": "Small green badge shown when no tampering is detected in the job's hash chain."
+  },
+
+  "tamperWarningTitle": "Record tampered",
+  "@tamperWarningTitle": {
+    "description": "Title of the red warning banner when tampered entry numbers are returned."
+  },
+
+  "tamperWarningMessage": "Changed after saving: {entries}",
+  "@tamperWarningMessage": {
+    "description": "Details inside the tamper warning banner listing affected entry numbers.",
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+
+  "entryNumberLabel": "Entry #{entryNo}",
+  "@entryNumberLabel": {
+    "description": "Entry number label on a timeline card.",
+    "placeholders": {
+      "entryNo": {
+        "type": "int"
+      }
+    }
+  },
+
+  "wastageSummary": "{percent}% wastage",
+  "@wastageSummary": {
+    "description": "Short summary of agreed wastage percentage in the job header.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+
+  "statusBothAgreed": "✓✓ Both agreed",
+  "@statusBothAgreed": {
+    "description": "Status badge when both jeweller and karigar confirmed an entry."
+  },
+
+  "statusWaitingForKarigar": "Waiting for karigar",
+  "@statusWaitingForKarigar": {
+    "description": "Status badge when the jeweller confirmed and the karigar still needs to decide."
+  },
+
+  "statusWaitingForJeweller": "Waiting for jeweller",
+  "@statusWaitingForJeweller": {
+    "description": "Status badge when the karigar confirmed and the jeweller still needs to decide."
+  },
+
+  "statusWaitingForBoth": "Waiting for both",
+  "@statusWaitingForBoth": {
+    "description": "Status badge when neither party has confirmed an entry yet."
+  },
+
+  "statusFlagged": "⚑ Flagged",
+  "@statusFlagged": {
+    "description": "Status badge when one party flagged an entry as wrong."
+  },
+
+  "flaggedReasonLabel": "Reason: {comment}",
+  "@flaggedReasonLabel": {
+    "description": "Displays the comment explaining why an entry was flagged.",
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+
+  "returnGoldButton": "Return",
+  "@returnGoldButton": {
+    "description": "Button on the job timeline that opens the return gold screen."
+  },
+
+  "reconcileButton": "Reconcile",
+  "@reconcileButton": {
+    "description": "Button on the job timeline that opens the reconcile and settlement screen."
   }
 }

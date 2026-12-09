@@ -76,5 +76,22 @@
   "sendFlagButton": "Send flag",
   "entryConfirmedMessage": "Confirmed.",
   "entryFlaggedMessage": "Flagged for correction.",
-  "entryActionFailed": "Could not save your decision. Please try again."
+  "entryActionFailed": "Could not save your decision. Please try again.",
+  "jobTimelineTitle": "Job timeline",
+  "couldNotLoadTimeline": "Could not load job timeline. Please try again.",
+  "noEntriesYet": "No ledger entries yet",
+  "noEntriesSubtitle": "Entries for this job will appear here.",
+  "recordVerified": "Record verified",
+  "tamperWarningTitle": "Record tampered",
+  "tamperWarningMessage": "Changed after saving: {entries}",
+  "entryNumberLabel": "Entry #{entryNo}",
+  "wastageSummary": "{percent}% wastage",
+  "statusBothAgreed": "✓✓ Both agreed",
+  "statusWaitingForKarigar": "Waiting for karigar",
+  "statusWaitingForJeweller": "Waiting for jeweller",
+  "statusWaitingForBoth": "Waiting for both",
+  "statusFlagged": "⚑ Flagged",
+  "flaggedReasonLabel": "Reason: {comment}",
+  "returnGoldButton": "Return",
+  "reconcileButton": "Reconcile"
 }

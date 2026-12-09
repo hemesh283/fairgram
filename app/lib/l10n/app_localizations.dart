@@ -552,6 +552,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your decision. Please try again.'**
   String get entryActionFailed;
+
+  /// Fallback title in the app bar of the job timeline screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Job timeline'**
+  String get jobTimelineTitle;
+
+  /// Error message shown when loading a job's timeline fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load job timeline. Please try again.'**
+  String get couldNotLoadTimeline;
+
+  /// Empty state title on the job timeline when there are no entries.
+  ///
+  /// In en, this message translates to:
+  /// **'No ledger entries yet'**
+  String get noEntriesYet;
+
+  /// Empty state subtitle on the job timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries for this job will appear here.'**
+  String get noEntriesSubtitle;
+
+  /// Small green badge shown when no tampering is detected in the job's hash chain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record verified'**
+  String get recordVerified;
+
+  /// Title of the red warning banner when tampered entry numbers are returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Record tampered'**
+  String get tamperWarningTitle;
+
+  /// Details inside the tamper warning banner listing affected entry numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed after saving: {entries}'**
+  String tamperWarningMessage(String entries);
+
+  /// Entry number label on a timeline card.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry #{entryNo}'**
+  String entryNumberLabel(int entryNo);
+
+  /// Short summary of agreed wastage percentage in the job header.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% wastage'**
+  String wastageSummary(String percent);
+
+  /// Status badge when both jeweller and karigar confirmed an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'✓✓ Both agreed'**
+  String get statusBothAgreed;
+
+  /// Status badge when the jeweller confirmed and the karigar still needs to decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for karigar'**
+  String get statusWaitingForKarigar;
+
+  /// Status badge when the karigar confirmed and the jeweller still needs to decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for jeweller'**
+  String get statusWaitingForJeweller;
+
+  /// Status badge when neither party has confirmed an entry yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for both'**
+  String get statusWaitingForBoth;
+
+  /// Status badge when one party flagged an entry as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'⚑ Flagged'**
+  String get statusFlagged;
+
+  /// Displays the comment explaining why an entry was flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {comment}'**
+  String flaggedReasonLabel(String comment);
+
+  /// Button on the job timeline that opens the return gold screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get returnGoldButton;
+
+  /// Button on the job timeline that opens the reconcile and settlement screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile'**
+  String get reconcileButton;
 }
 
 class _AppLocalizationsDelegate
