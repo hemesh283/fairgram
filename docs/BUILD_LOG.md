@@ -6,6 +6,18 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-09 11:34 · Hemesh · H1.1 · App contract: models and repositories
+**What:** Added `app/lib/data/models.dart` (enums Role, EntryKind, EntryStatus, JobStatus, SettlementChoice; classes Profile, KarigarOption, JobSummary, LedgerEntryView, JobBalance, NewJob, DisputeOption, DisputeHelp) and `app/lib/data/repositories.dart` (abstract AuthRepository, JobsRepository, LedgerRepository, AiRepository, DemoRepository), exactly as in the TEAM_PLAN contract.
+**Why:** Karthik's screens depend only on this contract, so the fake data (next step) and the real Supabase version (H2) can be swapped without touching any screen. The only change to the contract: `DisputeHelp.options` is a list of a new small class `DisputeOption` (`option`, `whenFair`) instead of a pair of untyped strings, so the screen can't mix up the two texts. TEAM_PLAN.md updated to match.
+**Files:**
+- `app/lib/data/models.dart`: the data shapes screens receive, all whole-number units
+- `app/lib/data/repositories.dart`: what screens can ask for and do
+- `docs/TEAM_PLAN.md`: contract row for `DisputeOption`
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (89; no new tests, as these files hold no logic yet).
+**Learned:** An `abstract class` in Dart lists methods without their code: a promise. Other classes `implements` it and must provide every method. The screen holds a variable of the abstract type, so it never knows (or cares) which version it got.
+**Problems:** —
+
 ### 2026-12-08 00:25 · Backend · Demo seed: jeweller, karigar and job A-214
 **What:** Added `supabase/seed.sql`. It finds the two demo logins by email and creates their profiles (the karigar's language is Kannada), their relationship (3% wastage, labour ₹500/g) and job A-214 (22K, due in 7 days, occasion in 14). Entry #1 is the 50.000 g issue, confirmed by the jeweller only, so the demo opens with the karigar's confirmation waiting. A new test loads the seed twice and checks the result.
 **Why:** The demo needs the same starting point every time, and the seed must be safe to run again (for example after Reset demo), so it adds only what is missing. Logins can't be created from SQL safely (Supabase hashes passwords and sets other fields), so they are made in the dashboard first and the seed looks them up by email.
