@@ -6,6 +6,22 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-09 11:48 · Hemesh · H1.3 · All routes, placeholder screens, login signs in
+**What:** `AppRoutes` now has every route from the TEAM_PLAN table (`/jeweller/new-job`, `/job/:id`, `/job/:id/return`, `/job/:id/reconcile` added), plus helpers such as `jobTimelinePath(id)` that fill in the job id. Four placeholder screens in Karthik's folders use only existing strings (`appTitle`, `comingSoon`). The login buttons now call `signInAsDemo` before opening the home screen.
+**Why:** The routes are fixed in H1 so Karthik's screens can link to each other from day one, and `router.dart` stays frozen afterwards. The helpers avoid hand-typed paths like `'/job/$id'` in screens. Without the sign-in, every repository call from Karthik's screens would fail with "Nobody is logged in". This is the smallest version of the H2 login; H2 swaps in Supabase behind the same `AuthRepository`.
+**Files:**
+- `app/lib/core/router.dart`: all seven routes and the job path helpers
+- `app/lib/features/issue/new_job_screen.dart`: placeholder (K2)
+- `app/lib/features/jobs/job_timeline_screen.dart`: placeholder with `jobId` (K4)
+- `app/lib/features/returns/return_screen.dart`: placeholder with `jobId` (K5)
+- `app/lib/features/reconcile/reconcile_screen.dart`: placeholder with `jobId` (K5)
+- `app/lib/features/login/login_screen.dart`: buttons sign in through `authRepositoryProvider`
+- `app/test/router_test.dart`: every route opens its screen, job screens get the id, login signs in as the right role
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (121 = 110 + 11 new).
+**Learned:** In go_router, `:id` in a path is a parameter: `/job/job-7` matches `/job/:id`, and the screen reads `state.pathParameters['id']`. A `ConsumerWidget` is a `StatelessWidget` that also gets a `WidgetRef ref`, which is how a screen reaches the providers. `context.mounted` checks that the screen is still on display after an `await` before navigating.
+**Problems:** —
+
 ### 2026-12-09 11:43 · Hemesh · H1.2 · Fake repositories, provider switch and tests
 **What:** Added in-memory versions of all five repositories with the `seed.sql` demo data (Suresh, Manjunath, 3% wastage, A-214 with its 50.000 g issue waiting for the karigar), and `providers.dart`, where one switch (`useFakeDataProvider`, true for now) picks fake or real. 21 tests run the fakes through the providers, including the full A-214 flow.
 **Why:** Karthik can build and test every screen now, without Supabase. The fakes follow the database's rules so screens don't come to rely on behaviour the real database will refuse: an entry counts only when both confirmed it, a flag stops it counting, each party decides once, entries are never changed (Reset demo archives jobs and starts a new A-214), and `balance()` passes the agreed entries to `weight_engine.reconcile()` (rule A). All five fakes share one `FakeStore`, so switching role shows the other side's confirmations. Rejected: a `const bool` switch, because the analyzer flags the unused branch as dead code; a provider can also be overridden in tests.
