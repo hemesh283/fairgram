@@ -178,4 +178,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String createJobFailed(String reason) {
     return 'Could not create job: $reason';
   }
+
+  @override
+  String get couldNotLoadWaitingEntries =>
+      'Could not load waiting entries. Please try again.';
+
+  @override
+  String get karigarAllCaughtUp => 'All caught up';
+
+  @override
+  String get karigarNoWaitingEntries =>
+      'Nothing is waiting for your confirmation.';
+
+  @override
+  String jobEntryLabel(String jobCode, int entryNo) {
+    return '$jobCode · Entry #$entryNo';
+  }
+
+  @override
+  String get entryKindIssue => 'Gold issued';
+
+  @override
+  String get entryKindReturnPiece => 'Pieces returned';
+
+  @override
+  String get entryKindReturnScrap => 'Scrap returned';
+
+  @override
+  String get entryKindAdjustment => 'Adjustment';
+
+  @override
+  String get entryKindSettlement => 'Settlement';
+
+  @override
+  String get entryKindPayment => 'Payment';
+
+  @override
+  String purityOtherPpt(int ppt) {
+    return '$ppt ppt';
+  }
+
+  @override
+  String get listenButton => 'Listen';
+
+  @override
+  String get voiceReadyMessage => 'Voice summary ready.';
+
+  @override
+  String get listenFailedMessage =>
+      'Could not load voice summary. Please try again.';
+
+  @override
+  String get confirmButton => 'Confirm';
+
+  @override
+  String get flagButton => 'Something\'s wrong';
+
+  @override
+  String get flagDialogTitle => 'What\'s wrong?';
+
+  @override
+  String get flagCommentLabel => 'Explain what looks wrong';
+
+  @override
+  String get flagCommentHint => 'e.g. Scale showed 49.500 g';
+
+  @override
+  String get flagCommentRequired => 'Please write what is wrong.';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get sendFlagButton => 'Send flag';
+
+  @override
+  String get entryConfirmedMessage => 'Confirmed.';
+
+  @override
+  String get entryFlaggedMessage => 'Flagged for correction.';
+
+  @override
+  String get entryActionFailed =>
+      'Could not save your decision. Please try again.';
 }

@@ -402,6 +402,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not create job: {reason}'**
   String createJobFailed(String reason);
+
+  /// Error message shown when loading entries waiting for confirmation fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load waiting entries. Please try again.'**
+  String get couldNotLoadWaitingEntries;
+
+  /// Empty state title on the karigar home screen when nothing is waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get karigarAllCaughtUp;
+
+  /// Empty state subtitle on the karigar home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for your confirmation.'**
+  String get karigarNoWaitingEntries;
+
+  /// Header label showing the job code and entry number on a confirmation card.
+  ///
+  /// In en, this message translates to:
+  /// **'{jobCode} · Entry #{entryNo}'**
+  String jobEntryLabel(String jobCode, int entryNo);
+
+  /// Human-readable label for an issue ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold issued'**
+  String get entryKindIssue;
+
+  /// Human-readable label for a finished pieces return ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces returned'**
+  String get entryKindReturnPiece;
+
+  /// Human-readable label for a scrap return ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap returned'**
+  String get entryKindReturnScrap;
+
+  /// Human-readable label for an adjustment ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get entryKindAdjustment;
+
+  /// Human-readable label for a settlement ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement'**
+  String get entryKindSettlement;
+
+  /// Human-readable label for a labour payment ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get entryKindPayment;
+
+  /// Purity label in parts per thousand when not 22K, 18K, or 24K.
+  ///
+  /// In en, this message translates to:
+  /// **'{ppt} ppt'**
+  String purityOtherPpt(int ppt);
+
+  /// Button label with play icon to read an entry aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listenButton;
+
+  /// Snackbar message shown when the audio summary URL is fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice summary ready.'**
+  String get voiceReadyMessage;
+
+  /// Snackbar message shown when fetching the audio summary fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load voice summary. Please try again.'**
+  String get listenFailedMessage;
+
+  /// Button label for confirming a ledger entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmButton;
+
+  /// Button label for flagging a ledger entry as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something\'s wrong'**
+  String get flagButton;
+
+  /// Title of the dialog asking why an entry is being flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get flagDialogTitle;
+
+  /// Text field label inside the flag comment dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain what looks wrong'**
+  String get flagCommentLabel;
+
+  /// Example hint inside the flag comment dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Scale showed 49.500 g'**
+  String get flagCommentHint;
+
+  /// Validation error when submitting a flag without a comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write what is wrong.'**
+  String get flagCommentRequired;
+
+  /// Cancel button in dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// Submit button in the flag comment dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Send flag'**
+  String get sendFlagButton;
+
+  /// Snackbar shown after confirming an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed.'**
+  String get entryConfirmedMessage;
+
+  /// Snackbar shown after flagging an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged for correction.'**
+  String get entryFlaggedMessage;
+
+  /// Snackbar shown when confirming or flagging an entry fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your decision. Please try again.'**
+  String get entryActionFailed;
 }
 
 class _AppLocalizationsDelegate

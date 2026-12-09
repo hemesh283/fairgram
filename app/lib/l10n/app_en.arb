@@ -284,5 +284,143 @@
         "type": "String"
       }
     }
+  },
+
+  "couldNotLoadWaitingEntries": "Could not load waiting entries. Please try again.",
+  "@couldNotLoadWaitingEntries": {
+    "description": "Error message shown when loading entries waiting for confirmation fails."
+  },
+
+  "karigarAllCaughtUp": "All caught up",
+  "@karigarAllCaughtUp": {
+    "description": "Empty state title on the karigar home screen when nothing is waiting."
+  },
+
+  "karigarNoWaitingEntries": "Nothing is waiting for your confirmation.",
+  "@karigarNoWaitingEntries": {
+    "description": "Empty state subtitle on the karigar home screen."
+  },
+
+  "jobEntryLabel": "{jobCode} · Entry #{entryNo}",
+  "@jobEntryLabel": {
+    "description": "Header label showing the job code and entry number on a confirmation card.",
+    "placeholders": {
+      "jobCode": {
+        "type": "String"
+      },
+      "entryNo": {
+        "type": "int"
+      }
+    }
+  },
+
+  "entryKindIssue": "Gold issued",
+  "@entryKindIssue": {
+    "description": "Human-readable label for an issue ledger entry."
+  },
+
+  "entryKindReturnPiece": "Pieces returned",
+  "@entryKindReturnPiece": {
+    "description": "Human-readable label for a finished pieces return ledger entry."
+  },
+
+  "entryKindReturnScrap": "Scrap returned",
+  "@entryKindReturnScrap": {
+    "description": "Human-readable label for a scrap return ledger entry."
+  },
+
+  "entryKindAdjustment": "Adjustment",
+  "@entryKindAdjustment": {
+    "description": "Human-readable label for an adjustment ledger entry."
+  },
+
+  "entryKindSettlement": "Settlement",
+  "@entryKindSettlement": {
+    "description": "Human-readable label for a settlement ledger entry."
+  },
+
+  "entryKindPayment": "Payment",
+  "@entryKindPayment": {
+    "description": "Human-readable label for a labour payment ledger entry."
+  },
+
+  "purityOtherPpt": "{ppt} ppt",
+  "@purityOtherPpt": {
+    "description": "Purity label in parts per thousand when not 22K, 18K, or 24K.",
+    "placeholders": {
+      "ppt": {
+        "type": "int"
+      }
+    }
+  },
+
+  "listenButton": "Listen",
+  "@listenButton": {
+    "description": "Button label with play icon to read an entry aloud."
+  },
+
+  "voiceReadyMessage": "Voice summary ready.",
+  "@voiceReadyMessage": {
+    "description": "Snackbar message shown when the audio summary URL is fetched."
+  },
+
+  "listenFailedMessage": "Could not load voice summary. Please try again.",
+  "@listenFailedMessage": {
+    "description": "Snackbar message shown when fetching the audio summary fails."
+  },
+
+  "confirmButton": "Confirm",
+  "@confirmButton": {
+    "description": "Button label for confirming a ledger entry."
+  },
+
+  "flagButton": "Something's wrong",
+  "@flagButton": {
+    "description": "Button label for flagging a ledger entry as wrong."
+  },
+
+  "flagDialogTitle": "What's wrong?",
+  "@flagDialogTitle": {
+    "description": "Title of the dialog asking why an entry is being flagged."
+  },
+
+  "flagCommentLabel": "Explain what looks wrong",
+  "@flagCommentLabel": {
+    "description": "Text field label inside the flag comment dialog."
+  },
+
+  "flagCommentHint": "e.g. Scale showed 49.500 g",
+  "@flagCommentHint": {
+    "description": "Example hint inside the flag comment dialog."
+  },
+
+  "flagCommentRequired": "Please write what is wrong.",
+  "@flagCommentRequired": {
+    "description": "Validation error when submitting a flag without a comment."
+  },
+
+  "cancelButton": "Cancel",
+  "@cancelButton": {
+    "description": "Cancel button in dialogs."
+  },
+
+  "sendFlagButton": "Send flag",
+  "@sendFlagButton": {
+    "description": "Submit button in the flag comment dialog."
+  },
+
+  "entryConfirmedMessage": "Confirmed.",
+  "@entryConfirmedMessage": {
+    "description": "Snackbar shown after confirming an entry."
+  },
+
+  "entryFlaggedMessage": "Flagged for correction.",
+  "@entryFlaggedMessage": {
+    "description": "Snackbar shown after flagging an entry."
+  },
+
+  "entryActionFailed": "Could not save your decision. Please try again.",
+  "@entryActionFailed": {
+    "description": "Snackbar shown when confirming or flagging an entry fails."
   }
 }
