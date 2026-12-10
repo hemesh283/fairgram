@@ -3,7 +3,9 @@
   "permissions": {
     "deny": [
       "Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)",
-      "Bash(git reset:*)", "Bash(git rebase:*)", "Bash(git filter-branch:*)"
+      "Bash(git reset:*)", "Bash(git rebase:*)", "Bash(git filter-branch:*)",
+      "Read(**/env.json)", "Edit(**/env.json)",
+      "Read(**/.env*)", "Edit(**/.env*)"
     ]
   }
 }
