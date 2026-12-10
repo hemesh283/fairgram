@@ -6,6 +6,19 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-09 20:55 · Hemesh · H2.1 · env.json config and Supabase start-up
+**What:** The app now reads the Supabase URL, the publishable (anon) key and the two demo logins from `app/env.json` at build time (`--dart-define-from-file=env.json`). `main.dart` starts Supabase when those values are present. Without them it skips Supabase and runs on the fake repositories as before.
+**Why:** Values given with `--dart-define` don't have to sit in any committed file. `env.json` was already git-ignored in `app/.gitignore`. `env.example.json` shows its shape with placeholders. Skipping Supabase when nothing is configured keeps CI, the tests and Karthik's `flutter run -d chrome` working with no keys. Rejected: a `.env` file loaded at runtime (needs a new package, and the file would be bundled as an asset).
+**Files:**
+- `app/lib/data/app_config.dart`: `AppConfig` reads the six values; `hasSupabase` says whether Supabase is configured
+- `app/env.example.json`: placeholder copy of `env.json` to fill in
+- `app/lib/main.dart`: `Supabase.initialize` (with `publishableKey`, as `anonKey` is deprecated in supabase_flutter 2.18) when configured
+- `app/test/data/app_config_test.dart`: with no env.json, nothing is configured
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (122 = 121 + 1 new). `git check-ignore -v env.json`: `app/.gitignore:51:env.json`.
+**Learned:** `String.fromEnvironment('X')` is a constant filled in when the app is built, from `--dart-define=X=...` or a JSON file passed with `--dart-define-from-file`. A missing value is an empty string. These values end up inside the built app, where anyone can read them, so only non-secret keys go there. `WidgetsFlutterBinding.ensureInitialized()` must run before `await`ing plugin code in `main`.
+**Problems:** —
+
 ### 2026-12-09 20:42 · Hemesh · H0 · Supabase project live with demo data
 **What:** Hemesh created the Supabase project in the dashboard (region Mumbai), created the two demo logins (`jeweller@demo.fairgram.test`, `karigar@demo.fairgram.test`) under Authentication → Users, then ran `supabase/migrations/20261208120000_init.sql` and `supabase/seed.sql` in the SQL Editor. No code files changed. H0 and H1 are marked ✅ in `docs/TEAM_PLAN.md`.
 **Why:** The real repositories (H2) and the Edge Functions (H3–H5) need a live database with the demo data. Done by hand in the dashboard rather than with the Supabase CLI, to avoid installing and linking the CLI under time pressure; the SQL files in Git stay the single source of truth.
