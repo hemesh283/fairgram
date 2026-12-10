@@ -31,7 +31,10 @@ void main() {
     await tester.tap(find.text('Try as Jeweller'));
     await tester.pumpAndSettle();
     expect(find.text('Jeweller'), findsOneWidget);
-    expect(find.text('Jobs will appear here soon.'), findsOneWidget);
+    // The fake demo data has job A-214 (Bridal necklace).
+    expect(find.text('A-214'), findsOneWidget);
+    expect(find.text('Bridal necklace'), findsOneWidget);
+    expect(find.text('Jobs will appear here soon.'), findsNothing);
 
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
@@ -53,6 +56,10 @@ void main() {
     await tester.tap(find.text('Try as Karigar'));
     await tester.pumpAndSettle();
     expect(find.text('Karigar'), findsOneWidget);
-    expect(find.text('Jobs will appear here soon.'), findsOneWidget);
+    // A-214's issue entry is confirmed by the jeweller only, so it waits
+    // for the karigar with a Confirm button.
+    expect(find.text('A-214 · Entry #1'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
+    expect(find.text('Jobs will appear here soon.'), findsNothing);
   });
 }

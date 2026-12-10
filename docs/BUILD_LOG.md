@@ -6,6 +6,15 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-10 11:39 · Hemesh · merge K1–K6 · App tests check the real home screens
+**What:** After merging Karthik's K1–K6, two tests in `app/test/app_test.dart` still expected the old placeholder "Jobs will appear here soon." They now check the real screens using the fake demo data. The jeweller home shows job A-214 "Bridal necklace", and the karigar home shows "A-214 · Entry #1" with a Confirm button. Both also check that the placeholder is gone.
+**Why:** The placeholder was replaced by Karthik's real home screens, so the old checks were out of date. The tests check data the screens show rather than layout details, so Karthik can restyle the cards without breaking them. No test was weakened.
+**Files:**
+- `app/test/app_test.dart`: the jeweller and karigar home tests check A-214 instead of the placeholder
+**How to check:** `flutter analyze`: "No issues found!". `flutter test test/app_test.dart`: "All tests passed!" (6 tests). Full `flutter test`: 218 passed, **12 failed**, all in `test/features/k6_polish_test.dart` (6 screens × kn/hi at 360 × 640 px, text scale 1.15), each with "A RenderFlex overflowed by 8.0 / 23 pixels on the bottom". A temporary diagnostic test (since deleted) showed the overflow is in the login screen's `Column` (`app/lib/features/login/login_screen.dart:45`). Those tests open the app on the login screen first, and the Switch role button added in H2.3 makes it taller than a small phone. Not fixed in this step: it needs a change to `login_screen.dart`.
+**Learned:** A widget test fails if any frame overflows, even a frame of a screen the test isn't about. `tester.takeException()` returns the first error from earlier frames, so the failing line can be far from the cause. Running the same setup without `takeException` prints the full overflow report with the widget's file and line.
+**Problems:** The 12 overflow failures above are still open.
+
 ### 2026-12-10 11:10 · Hemesh · H2.3 · Real login switched on, "Switch role"
 **What:** With a filled-in `env.json`, the providers now give screens the real Supabase repositories for login, jobs and the ledger. Without it they stay fake, so tests, CI and Karthik's Chrome runs need no keys. AI and Reset demo stay fake until H3/H4. The login screen disables its buttons and shows a spinner while signing in, and shows the error if sign-in fails. While someone is still signed in, it also shows a "Switch role" button that signs out and back in as the other role.
 **Why:** The switch is decided by whether Supabase is configured. Rejected: flipping a hand-edited `true`/`false`, which is easy to forget before a demo build.
