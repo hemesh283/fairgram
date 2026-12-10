@@ -6,6 +6,25 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-10 11:04 · Hemesh · H2.2 · Real Supabase repositories
+**What:** Added `SupabaseAuthRepository`, `SupabaseJobsRepository` and `SupabaseLedgerRepository`. They follow the same contract and behave the same way as the fakes, but read and write the real database. They aren't switched on yet; that happens in H2.3. 24 unit tests turn sample database rows (copied from the A-214 seed) into models.
+**Why:** Screens keep using the same contract, so nothing in Karthik's code changes. How they map onto the database:
+- **Reads:** the tables, plus `entry_status` for both decisions and `job_balances` for the numbers.
+- **Writes:** inserts only. The trigger sets `entry_no`, `created_at`, `prev_hash` and `hash`, so the app never sends them.
+- **Tamper check:** `tamperedEntryNumbers` calls `verify_job_chain`.
+- **Same rules as the fakes:** whoever records an entry also confirms it. "Waiting for me" and the job's status come from `entry_status`; `jobs.status` is never written. The settlement choice is stored at the start of its note.
+- **No gold maths in the app:** fine gold comes from the database's `fine_mg` column and balances from `job_balances`. The weight engine is used only to reject bad weights before saving, as in the fakes.
+
+Rejected: PostgREST "embedded" joins (`jobs` with `relationships(profiles!…)`). They depend on foreign-key names and are harder to read. Instead, a few small queries are joined in Dart, which is fast enough at demo size.
+**Decision:** Creating a job is two inserts (the job, then its issue entry), not one transaction. If the second fails, an empty job is left behind. A database function would fix this but needs a new migration, which is outside H2.
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: row-to-model functions, shared read helpers, the three real repositories
+- `app/test/data/supabase_repositories_test.dart`: kinds, profiles, job summary as jeweller and as karigar, job status, waiting-for-me, entry views (weighed, agreed, flagged, money), A-214 balance row, `verify_job_chain` rows, settlement note matches the fakes
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (146 = 122 + 24 new). A grep confirms no insert sends `entry_no`, `created_at`, `prev_hash` or `hash`, and there is no `update`, `delete` or `upsert`.
+**Learned:** Supabase returns rows as JSON maps with the database's snake_case column names. `select()` returns a list, `.single()` returns exactly one row (an error otherwise), and `.maybeSingle()` returns null when there is no row. `rpc('verify_job_chain', params: {...})` calls a database function. Row level security applies to all of these, so a query for someone else's job just finds nothing.
+**Problems:** The first `createdAt` test compared a local time with a UTC time using `==`. Dart's `==` also checks whether a `DateTime` is UTC, so the test failed even though both were the same moment. Fixed by comparing with `isAtSameMomentAs`. The analyzer asked for the newer `'comment': ?comment` map syntax instead of `if (comment != null)`; changed, with a comment explaining it.
+
 ### 2026-12-09 20:55 · Hemesh · H2.1 · env.json config and Supabase start-up
 **What:** The app now reads the Supabase URL, the publishable (anon) key and the two demo logins from `app/env.json` at build time (`--dart-define-from-file=env.json`). `main.dart` starts Supabase when those values are present. Without them it skips Supabase and runs on the fake repositories as before.
 **Why:** Values given with `--dart-define` don't have to sit in any committed file. `env.json` was already git-ignored in `app/.gitignore`. `env.example.json` shows its shape with placeholders. Skipping Supabase when nothing is configured keeps CI, the tests and Karthik's `flutter run -d chrome` working with no keys. Rejected: a `.env` file loaded at runtime (needs a new package, and the file would be bundled as an asset).
