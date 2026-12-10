@@ -6,6 +6,24 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-10 11:10 · Hemesh · H2.3 · Real login switched on, "Switch role"
+**What:** With a filled-in `env.json`, the providers now give screens the real Supabase repositories for login, jobs and the ledger. Without it they stay fake, so tests, CI and Karthik's Chrome runs need no keys. AI and Reset demo stay fake until H3/H4. The login screen disables its buttons and shows a spinner while signing in, and shows the error if sign-in fails. While someone is still signed in, it also shows a "Switch role" button that signs out and back in as the other role.
+**Why:** The switch is decided by whether Supabase is configured. Rejected: flipping a hand-edited `true`/`false`, which is easy to forget before a demo build.
+- **Fake AI with real ids:** the fake AI used to look up the job in the fake store, which would throw for real Supabase job ids. It now answers without that check when it has no store.
+- **Reusable button:** "Switch role" is a widget in my login folder (`SwitchRoleButton`), so Karthik can also put it in his home screens' app bars.
+- **Temporary label:** it reuses the other role's "Try as …" text until a "Switch role" string is in the `.arb` files (Karthik's).
+**Files:**
+- `app/lib/data/providers.dart`: real when `AppConfig.hasSupabase`; `supabaseClientProvider`; AI and demo always fake
+- `app/lib/data/fake_repositories.dart`: `FakeAiRepository`'s store is optional
+- `app/lib/features/login/switch_role_button.dart`: `SwitchRoleButton`, `signInAndGoHome` (shows errors), `otherRole`, `homeOf`
+- `app/lib/features/login/login_screen.dart`: busy state, error message, Switch role
+- `app/test/data/fake_repositories_test.dart`: "real data is not wired in yet" replaced by a test that real data gives the Supabase repositories, fake AI and demo, and that the fake AI answers for a Supabase job id
+- `app/test/login_screen_test.dart`: no switch button when signed out; jeweller → karigar → jeweller; failed sign-in shows the error and re-enables the buttons; button at least 56 px
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (150 = 146 − 1 replaced + 5 new). The phone test against the real database is in the handover message; result to be added by Hemesh.
+**Learned:** Riverpod's `overrideWithValue` swaps in a different value for one provider in tests, here a Supabase client that never connects, so the wiring can be checked without a network. In Riverpod 3, `Override` (the type of an override list) is imported from `package:flutter_riverpod/misc.dart`. A `StatefulWidget`'s `setState` must check `mounted` after an `await`, because the screen may have closed meanwhile.
+**Problems:** The first version swapped the switch button for the spinner while busy. That removed the button from the screen, so it could never navigate after signing in. Fixed by keeping it on screen, disabled. Running `dart format` on the whole `lib/data` folder also reformatted two already-committed files; they were restored from the last commit with `git show` and only the intended change was reapplied.
+
 ### 2026-12-10 11:04 · Hemesh · H2.2 · Real Supabase repositories
 **What:** Added `SupabaseAuthRepository`, `SupabaseJobsRepository` and `SupabaseLedgerRepository`. They follow the same contract and behave the same way as the fakes, but read and write the real database. They aren't switched on yet; that happens in H2.3. 24 unit tests turn sample database rows (copied from the A-214 seed) into models.
 **Why:** Screens keep using the same contract, so nothing in Karthik's code changes. How they map onto the database:

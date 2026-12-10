@@ -512,13 +512,17 @@ class FakeLedgerRepository implements LedgerRepository {
 }
 
 /// Fixed sample answers; the real ones come from Lyzr and Sarvam (H4, H5).
+///
+/// With a [store], it checks that the job or entry exists for the logged-in
+/// person, like the other fakes. Without one (real data, before H4/H5) the
+/// ids come from Supabase, so it answers without checking them.
 class FakeAiRepository implements AiRepository {
-  FakeAiRepository(this.store);
-  final FakeStore store;
+  FakeAiRepository([this.store]);
+  final FakeStore? store;
 
   @override
   Future<String> explainBalance(String jobId, String language) async {
-    store.jobById(jobId);
+    store?.jobById(jobId);
     return 'Sample explanation: FairGram compared the fine gold that came '
         'back with the gold issued and the agreed wastage. The real '
         'explanation will come from the AI assistant.';
@@ -526,7 +530,7 @@ class FakeAiRepository implements AiRepository {
 
   @override
   Future<DisputeHelp> disputeHelp(String jobId, String language) async {
-    store.jobById(jobId);
+    store?.jobById(jobId);
     return const DisputeHelp(
       positions: [
         'Jeweller: more gold was lost than the agreed wastage allows.',
@@ -552,7 +556,7 @@ class FakeAiRepository implements AiRepository {
 
   @override
   Future<Uri> readAloud(String entryId, String language) async {
-    store.entryById(entryId);
+    store?.entryById(entryId);
     return Uri.parse('https://fairgram.test/audio/sample.mp3');
   }
 }
