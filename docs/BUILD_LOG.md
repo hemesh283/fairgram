@@ -6,6 +6,15 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-10 11:50 · Hemesh · H2.3 fix · Login screen scrolls on small phones
+**What:** The login screen's content is now inside a `SingleChildScrollView`. It stays centred when it fits and scrolls when it doesn't. This fixes the 12 overflow failures in `k6_polish_test.dart` recorded in the entry below.
+**Why:** The Switch role button from H2.3 made the screen taller than a 360 × 640 phone at text scale 1.15 in Kannada and Hindi. Rejected: shrinking the gaps or the icon, which would break again with the next button or bigger text.
+**Files:**
+- `app/lib/features/login/login_screen.dart`: scroll view around the column; the column takes only the height it needs (`MainAxisSize.min`)
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (230 tests).
+**Learned:** A `Column` can't be taller than its screen, so it overflows (the yellow-and-black stripe). `SingleChildScrollView` lets it be as tall as it needs and scroll. Inside a scroll view the column must use `MainAxisSize.min`, and the outer `Center` does the centring.
+**Problems:** —
+
 ### 2026-12-10 11:39 · Hemesh · merge K1–K6 · App tests check the real home screens
 **What:** After merging Karthik's K1–K6, two tests in `app/test/app_test.dart` still expected the old placeholder "Jobs will appear here soon." They now check the real screens using the fake demo data. The jeweller home shows job A-214 "Bridal necklace", and the karigar home shows "A-214 · Entry #1" with a Confirm button. Both also check that the placeholder is gone.
 **Why:** The placeholder was replaced by Karthik's real home screens, so the old checks were out of date. The tests check data the screens show rather than layout details, so Karthik can restyle the cards without breaking them. No test was weakened.
