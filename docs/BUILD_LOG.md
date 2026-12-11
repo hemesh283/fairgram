@@ -6,6 +6,15 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 12:46 · Hemesh · H3 check · Reset demo works on the phone
+**What:** H3 checked end to end on the real project. Hemesh ran `flutter run --dart-define-from-file=env.json` on his phone, moved the demo on, then used Reset demo on the login screen. It reset, and a fresh A-214 was ready. This closes the "[to be added by Hemesh]" line in the H3.3 entry below, which stays as it was, because old entries are never edited.
+**Why:** H3's done-when ("Reset gives a fresh A-214") needed the real app, Edge Function and database together, not just tests.
+**Files:**
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** As above: on the phone, Reset demo → Confirm → tick, and a fresh A-214 waiting for the karigar (reported by Hemesh).
+**Learned:** —
+**Problems:** `flutter run` regenerated `app/lib/l10n/app_localizations.dart` (Karthik's generated file) in a slightly different form, importing `flutter_localizations` directly instead of through `material_ui`. Most likely a different Flutter/tool version from the one that generated the committed copy. It wasn't committed; Karthik has been told.
+
 ### 2026-12-11 12:21 · Hemesh · H3.3 · "Reset demo" button on the login screen
 **What:** The login screen has a Reset demo button below the demo buttons. It asks for a yes in a dialog (Cancel / Confirm), then calls `DemoRepository.resetDemo()`. A tick in a snackbar means it worked; on failure the snackbar shows the reason. While it runs, a spinner shows and every login button is disabled, so a second tap can't start a second reset.
 **Why:** Before each judge or each demo run, one tap brings back a fresh A-214 waiting for the karigar. Nothing is deleted. The button is its own widget (`ResetDemoButton`), so Karthik can also put it on a home screen.
