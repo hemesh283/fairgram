@@ -606,4 +606,23 @@ class AppLocalizationsKn extends AppLocalizations {
   String jobStageStep(int step, String stage) {
     return 'ಹಂತ $step/4 · $stage';
   }
+
+  @override
+  String get timelineOverviewTitle => 'ಅವಲೋಕನ';
+
+  @override
+  String get timelineEntriesTitle => 'ನಮೂದುಗಳ ಕ್ರಮ';
+
+  @override
+  String get partyJeweller => 'ಜ್ಯುವೆಲರ್';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party ದೃಢೀಕರಿಸಿದ್ದಾರೆ';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: ಇನ್ನೂ ಇಲ್ಲ';
+  }
 }

@@ -287,6 +287,13 @@ void main() {
     );
 
     expect(find.text('Record tampered'), findsOneWidget);
+    // P2.3(c): the Overview (banner, job card with stepper) now comes
+    // first, so on a 640 px tall phone the first entry is below the fold.
+    await tester.scrollUntilVisible(
+      find.text('Entry #1'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Entry #1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

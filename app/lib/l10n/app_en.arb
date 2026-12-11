@@ -969,5 +969,35 @@
       "step": {"type": "int"},
       "stage": {"type": "String"}
     }
+  },
+  "timelineOverviewTitle": "Overview",
+  "@timelineOverviewTitle": {
+    "description": "Section heading on the job timeline: the job at a glance."
+  },
+  "timelineEntriesTitle": "Timeline",
+  "@timelineEntriesTitle": {
+    "description": "Section heading on the job timeline: the list of entries in order."
+  },
+  "partyJeweller": "Jeweller",
+  "@partyJeweller": {
+    "description": "The jeweller, in the who-confirmed line of an entry."
+  },
+  "partyConfirmed": "{party} confirmed",
+  "@partyConfirmed": {
+    "description": "On an entry: this person has confirmed it.",
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNotYet": "{party}: not yet",
+  "@partyNotYet": {
+    "description": "On an entry: this person has not confirmed it yet.",
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
   }
 }

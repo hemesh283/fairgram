@@ -602,4 +602,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String jobStageStep(int step, String stage) {
     return 'चरण $step/4 · $stage';
   }
+
+  @override
+  String get timelineOverviewTitle => 'सारांश';
+
+  @override
+  String get timelineEntriesTitle => 'समयरेखा';
+
+  @override
+  String get partyJeweller => 'ज्वैलर';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party ने पुष्टि की';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: अभी नहीं';
+  }
 }

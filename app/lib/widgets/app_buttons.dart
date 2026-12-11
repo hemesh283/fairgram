@@ -15,12 +15,17 @@ class GoldButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.busy = false,
+    this.dense = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
   final bool busy;
+
+  /// Smaller text and padding, for two buttons side by side on a phone.
+  /// Still at least 56 px tall.
+  final bool dense;
 
   /// The two ends of the gold gradient for [scheme]. Both keep
   /// `onPrimary` text readable (checked in the widget test).
@@ -41,9 +46,14 @@ class GoldButton extends StatelessWidget {
       onPressed: enabled ? onPressed : null,
       style: FilledButton.styleFrom(
         minimumSize: const Size(minTouchTarget, minTouchTarget),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        iconSize: 26,
+        padding: dense
+            ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        textStyle: TextStyle(
+          fontSize: dense ? 16 : 20,
+          fontWeight: FontWeight.w600,
+        ),
+        iconSize: dense ? 22 : 26,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         backgroundBuilder: (context, states, child) => DecoratedBox(
           decoration: BoxDecoration(
@@ -84,12 +94,17 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.destructive = false,
+    this.dense = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
   final bool destructive;
+
+  /// Smaller text and padding, for two buttons side by side on a phone.
+  /// Still at least 56 px tall.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -100,14 +115,19 @@ class SecondaryButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(minTouchTarget, minTouchTarget),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: dense
+            ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         foregroundColor: color,
         side: BorderSide(
           color: destructive ? scheme.error : scheme.outline,
           width: destructive ? 1.5 : 1,
         ),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        iconSize: 26,
+        textStyle: TextStyle(
+          fontSize: dense ? 16 : 20,
+          fontWeight: FontWeight.w600,
+        ),
+        iconSize: dense ? 22 : 26,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       icon: Icon(icon),

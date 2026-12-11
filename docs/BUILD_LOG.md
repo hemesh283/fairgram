@@ -6,6 +6,52 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 22:18 · Hemesh · P2.3(c) · Job timeline: Overview and Timeline sections, stepper, who-confirmed entry cards
+**What:** The job timeline is redesigned into two sections.
+- **Overview:** the heading with the green "Record verified" badge on the same line (or the full red tamper banner below it), then the job card: description, status chip, the four-step `ProgressStepper` (Issued → Returned → Both confirmed → Settled, red ⚑ if something is flagged), karigar/jeweller, purity, wastage and due date.
+- **Timeline:** entries as cards on a vertical rail whose dots are green / amber / red by status.
+  - Each card shows its number, a kind chip with an icon, a status chip, who entered it and when, the weight (larger now), and any note or flag reason.
+  - A new line at the bottom of each card says who has confirmed: "✓ Jeweller confirmed · ○ Karigar: not yet".
+  - A card waiting for you gets a gold border, with Confirm as the gold button and "Something's wrong" as a red-outlined button (stacked on phones, side by side from 420 px).
+- **Bottom bar:** Return (outlined) and Reconcile (gold).
+**Why:**
+- **Sections instead of tabs:** tabs would hide the entries behind a tap and only build the visible tab. Reconcile is already its own screen (fixed route), so it stays the gold button in the bottom bar instead of becoming a tab.
+- **The stepper's stage** comes from `jobStageOf` on the job's status and the entries' statuses (P2.2), so no maths in the screen.
+- **"Who confirmed" is always visible** because product rule 3 (an entry counts only when both confirm) is the heart of FairGram. Judges should see both sides on every entry.
+- **One main action per card** for karigar screens: Confirm is gold, the flag is secondary.
+- **Phone height:** the "verified" badge moved onto the heading's line and the details text is a little smaller, so the overview takes less of a phone screen.
+**Files:**
+- `app/lib/features/jobs/job_timeline_screen.dart`: `_SectionTitle`, `_JobHeaderCard` (now `AppCard` + `JobStatusChip` + `ProgressStepper`), `_TimelineRail`, `_TimelineEntryCard` (now `AppCard`), `_WhoConfirmed` / `_PartyConfirmation`, `_EntryActions` (Confirm / flag, stacked or side by side), `_EntryStatusBadge` now returns a `StatusChip`, bottom bar on `SecondaryButton` / `GoldButton`; `_JobStatusBadge` and `_PillBadge` removed
+- `app/lib/widgets/app_buttons.dart`: `dense: true` on both buttons (16 pt text, tighter padding, still ≥ 56 px) for two buttons side by side on a phone
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 5 new strings
+- `app/test/features/jobs/job_timeline_redesign_test.dart` (new, 11 tests):
+  - sections; stepper at Issued for a new A-214; stepper at Both confirmed after the returns; a flag marks the stepper for attention
+  - who-confirmed line before and after the karigar confirms, and in Kannada
+  - waiting card: gold border, gold Confirm, red-outlined flag; a card not waiting for me has neither
+  - phone: Confirm above the flag button, both ≥ 56 px; wide: side by side
+  - bottom bar: Return outlined, Reconcile gold
+- `app/test/widgets/app_buttons_test.dart`: dense buttons side by side at 344 px stay ≥ 56 px
+- `app/test/features/jobs/job_timeline_screen_test.dart`: **one test changed** (see Problems)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (391 = 379 + 12 new).
+**To check (Hemesh):** new Kannada strings:
+- `timelineOverviewTitle` "Overview": ಅವಲೋಕನ
+- `timelineEntriesTitle` "Timeline": ನಮೂದುಗಳ ಕ್ರಮ
+- `partyJeweller` "Jeweller": ಜ್ಯುವೆಲರ್
+- `partyConfirmed` "{party} confirmed": {party} ದೃಢೀಕರಿಸಿದ್ದಾರೆ
+- `partyNotYet` "{party}: not yet": {party}: ಇನ್ನೂ ಇಲ್ಲ
+
+The karigar's name in that line reuses the existing `karigarLabel` (ಕಾರಿಗರ್).
+
+Hindi (best effort): सारांश · समयरेखा · ज्वैलर · {party} ने पुष्टि की · {party}: अभी नहीं
+**Learned:**
+- `IntrinsicHeight` asks its children how tall they would like to be before laying them out, and `LayoutBuilder` can't answer that (it only decides once it knows its width). So the timeline rail is drawn with a `Stack` instead: the card sets the height, and the line and dot are `Positioned` beside it.
+- `Semantics(header: true)` tells screen readers a text is a heading, so they can jump between sections.
+**Problems:**
+- The first rail used `IntrinsicHeight` and crashed with "LayoutBuilder does not support returning intrinsic dimensions"; switched to a `Stack`.
+- **Changed test:** `job_timeline_screen_test.dart`, "renders cleanly on a 360 px wide screen". On a 360 × 640 phone with the tamper banner, the new Overview section fills the first screen, so entry #1 is below the fold and not built until scrolled to. This is an intended layout change: the test now scrolls to "Entry #1" before checking it, and still checks the entry renders without errors.
+- Joining purity and wastage on one line broke the test that expects "22K (916)" in the header; reverted to separate items instead of changing that test.
+
 ### 2026-12-11 21:49 · Hemesh · P2.3(b) · Jeweller home as a dashboard
 **What:** The jeweller home is now a dashboard.
 - **Three stat tiles:** "Gold out with karigars" (fine gold still out on unsettled jobs, agreed entries only), "Open jobs" (jobs not settled) and "Entries flagged" (red when above 0).

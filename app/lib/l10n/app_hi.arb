@@ -176,5 +176,10 @@
   "dashboardFlagged": "गलत बताई गई प्रविष्टियाँ",
   "dashboardFlaggedChip": "गलत बताया",
   "dashboardJobsTitle": "काम",
-  "jobStageStep": "चरण {step}/4 · {stage}"
+  "jobStageStep": "चरण {step}/4 · {stage}",
+  "timelineOverviewTitle": "सारांश",
+  "timelineEntriesTitle": "समयरेखा",
+  "partyJeweller": "ज्वैलर",
+  "partyConfirmed": "{party} ने पुष्टि की",
+  "partyNotYet": "{party}: अभी नहीं"
 }

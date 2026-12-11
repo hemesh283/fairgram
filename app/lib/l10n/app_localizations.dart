@@ -1155,6 +1155,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of 4 · {stage}'**
   String jobStageStep(int step, String stage);
+
+  /// Section heading on the job timeline: the job at a glance.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get timelineOverviewTitle;
+
+  /// Section heading on the job timeline: the list of entries in order.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineEntriesTitle;
+
+  /// The jeweller, in the who-confirmed line of an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeweller'**
+  String get partyJeweller;
+
+  /// On an entry: this person has confirmed it.
+  ///
+  /// In en, this message translates to:
+  /// **'{party} confirmed'**
+  String partyConfirmed(String party);
+
+  /// On an entry: this person has not confirmed it yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}: not yet'**
+  String partyNotYet(String party);
 }
 
 class _AppLocalizationsDelegate

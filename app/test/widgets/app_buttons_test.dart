@@ -125,4 +125,41 @@ void main() {
       expect(style.foregroundColor?.resolve({}), lightColors.error);
     });
   });
+
+  testWidgets('dense buttons are smaller but still at least 56 px', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      Row(
+        children: [
+          Expanded(
+            child: SecondaryButton(
+              icon: Icons.assignment_return_outlined,
+              label: 'Return',
+              dense: true,
+              onPressed: () {},
+            ),
+          ),
+          Expanded(
+            child: GoldButton(
+              icon: Icons.balance_outlined,
+              label: 'Reconcile',
+              dense: true,
+              onPressed: () {},
+            ),
+          ),
+        ],
+      ),
+      width: 344,
+    );
+
+    for (final type in [SecondaryButton, GoldButton]) {
+      expect(
+        tester.getSize(find.byType(type)).height,
+        greaterThanOrEqualTo(minTouchTarget),
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

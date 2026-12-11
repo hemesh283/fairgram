@@ -599,4 +599,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String jobStageStep(int step, String stage) {
     return 'Step $step of 4 · $stage';
   }
+
+  @override
+  String get timelineOverviewTitle => 'Overview';
+
+  @override
+  String get timelineEntriesTitle => 'Timeline';
+
+  @override
+  String get partyJeweller => 'Jeweller';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party confirmed';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: not yet';
+  }
 }

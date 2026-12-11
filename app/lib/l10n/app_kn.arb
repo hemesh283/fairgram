@@ -176,5 +176,10 @@
   "dashboardFlagged": "ತಪ್ಪು ಎಂದು ಗುರುತಿಸಿದ ನಮೂದುಗಳು",
   "dashboardFlaggedChip": "ತಪ್ಪು ಗುರುತಿಸಲಾಗಿದೆ",
   "dashboardJobsTitle": "ಕೆಲಸಗಳು",
-  "jobStageStep": "ಹಂತ {step}/4 · {stage}"
+  "jobStageStep": "ಹಂತ {step}/4 · {stage}",
+  "timelineOverviewTitle": "ಅವಲೋಕನ",
+  "timelineEntriesTitle": "ನಮೂದುಗಳ ಕ್ರಮ",
+  "partyJeweller": "ಜ್ಯುವೆಲರ್",
+  "partyConfirmed": "{party} ದೃಢೀಕರಿಸಿದ್ದಾರೆ",
+  "partyNotYet": "{party}: ಇನ್ನೂ ಇಲ್ಲ"
 }
