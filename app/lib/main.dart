@@ -1,11 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'data/app_config.dart';
 import 'l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
+  // Needed before any plugin (here Supabase's login storage) is used.
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Started only with a filled-in env.json; without one the app runs on the
+  // fake repositories.
+  if (AppConfig.hasSupabase) {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabaseAnonKey,
+    );
+  }
+
   // ProviderScope holds every Riverpod provider's value for the whole app.
   runApp(const ProviderScope(child: FairGramApp()));
 }

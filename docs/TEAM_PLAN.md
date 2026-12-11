@@ -130,8 +130,8 @@ Status: ⬜ to do · 🟨 in progress · ✅ merged into `main`
 
 | ID | Task | Needs | Done when |
 |---|---|---|---|
-| H0 | Push the seed commit; create the Supabase project, the two demo logins, run migration + seed (B1 step 5) | — | Supabase Table Editor shows job A-214 with a 64-character hash |
-| **H1** | **The app contract**: `models.dart`, `repositories.dart`, `fake_repositories.dart`, `providers.dart`; all routes in `router.dart` with placeholder screens; fake-repository tests | — | Merged into `main` by **9 Dec midday**, because Karthik's work starts from it |
+| ✅ H0 | Push the seed commit; create the Supabase project, the two demo logins, run migration + seed (B1 step 5) | — | Supabase Table Editor shows job A-214 with a 64-character hash |
+| ✅ **H1** | **The app contract**: `models.dart`, `repositories.dart`, `fake_repositories.dart`, `providers.dart`; all routes in `router.dart` with placeholder screens; fake-repository tests | — | Merged into `main` by **9 Dec midday**, because Karthik's work starts from it |
 | H2 | Real Supabase repositories, `env.json` config, Supabase start-up in `main.dart`, demo login + "Switch role" on the login screen | H0, H1 | Logging in as jeweller on the phone shows real job A-214 |
 | H3 | Edge Function `reset-demo` (archives demo jobs, re-seeds A-214) | H0 | Reset gives a fresh A-214 |
 | H4 | Lyzr: agents in Lyzr Studio, `agent_notes` table, Edge Functions `agent-reconcile` and `agent-dispute`, real `AiRepository` | H0 | The demo job's balance gets a plain-language explanation in Kannada and English |

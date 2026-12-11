@@ -6,6 +6,84 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-10 11:50 · Hemesh · H2.3 fix · Login screen scrolls on small phones
+**What:** The login screen's content is now inside a `SingleChildScrollView`. It stays centred when it fits and scrolls when it doesn't. This fixes the 12 overflow failures in `k6_polish_test.dart` recorded in the entry below.
+**Why:** The Switch role button from H2.3 made the screen taller than a 360 × 640 phone at text scale 1.15 in Kannada and Hindi. Rejected: shrinking the gaps or the icon, which would break again with the next button or bigger text.
+**Files:**
+- `app/lib/features/login/login_screen.dart`: scroll view around the column; the column takes only the height it needs (`MainAxisSize.min`)
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (230 tests).
+**Learned:** A `Column` can't be taller than its screen, so it overflows (the yellow-and-black stripe). `SingleChildScrollView` lets it be as tall as it needs and scroll. Inside a scroll view the column must use `MainAxisSize.min`, and the outer `Center` does the centring.
+**Problems:** —
+
+### 2026-12-10 11:39 · Hemesh · merge K1–K6 · App tests check the real home screens
+**What:** After merging Karthik's K1–K6, two tests in `app/test/app_test.dart` still expected the old placeholder "Jobs will appear here soon." They now check the real screens using the fake demo data. The jeweller home shows job A-214 "Bridal necklace", and the karigar home shows "A-214 · Entry #1" with a Confirm button. Both also check that the placeholder is gone.
+**Why:** The placeholder was replaced by Karthik's real home screens, so the old checks were out of date. The tests check data the screens show rather than layout details, so Karthik can restyle the cards without breaking them. No test was weakened.
+**Files:**
+- `app/test/app_test.dart`: the jeweller and karigar home tests check A-214 instead of the placeholder
+**How to check:** `flutter analyze`: "No issues found!". `flutter test test/app_test.dart`: "All tests passed!" (6 tests). Full `flutter test`: 218 passed, **12 failed**, all in `test/features/k6_polish_test.dart` (6 screens × kn/hi at 360 × 640 px, text scale 1.15), each with "A RenderFlex overflowed by 8.0 / 23 pixels on the bottom". A temporary diagnostic test (since deleted) showed the overflow is in the login screen's `Column` (`app/lib/features/login/login_screen.dart:45`). Those tests open the app on the login screen first, and the Switch role button added in H2.3 makes it taller than a small phone. Not fixed in this step: it needs a change to `login_screen.dart`.
+**Learned:** A widget test fails if any frame overflows, even a frame of a screen the test isn't about. `tester.takeException()` returns the first error from earlier frames, so the failing line can be far from the cause. Running the same setup without `takeException` prints the full overflow report with the widget's file and line.
+**Problems:** The 12 overflow failures above are still open.
+
+### 2026-12-10 11:10 · Hemesh · H2.3 · Real login switched on, "Switch role"
+**What:** With a filled-in `env.json`, the providers now give screens the real Supabase repositories for login, jobs and the ledger. Without it they stay fake, so tests, CI and Karthik's Chrome runs need no keys. AI and Reset demo stay fake until H3/H4. The login screen disables its buttons and shows a spinner while signing in, and shows the error if sign-in fails. While someone is still signed in, it also shows a "Switch role" button that signs out and back in as the other role.
+**Why:** The switch is decided by whether Supabase is configured. Rejected: flipping a hand-edited `true`/`false`, which is easy to forget before a demo build.
+- **Fake AI with real ids:** the fake AI used to look up the job in the fake store, which would throw for real Supabase job ids. It now answers without that check when it has no store.
+- **Reusable button:** "Switch role" is a widget in my login folder (`SwitchRoleButton`), so Karthik can also put it in his home screens' app bars.
+- **Temporary label:** it reuses the other role's "Try as …" text until a "Switch role" string is in the `.arb` files (Karthik's).
+**Files:**
+- `app/lib/data/providers.dart`: real when `AppConfig.hasSupabase`; `supabaseClientProvider`; AI and demo always fake
+- `app/lib/data/fake_repositories.dart`: `FakeAiRepository`'s store is optional
+- `app/lib/features/login/switch_role_button.dart`: `SwitchRoleButton`, `signInAndGoHome` (shows errors), `otherRole`, `homeOf`
+- `app/lib/features/login/login_screen.dart`: busy state, error message, Switch role
+- `app/test/data/fake_repositories_test.dart`: "real data is not wired in yet" replaced by a test that real data gives the Supabase repositories, fake AI and demo, and that the fake AI answers for a Supabase job id
+- `app/test/login_screen_test.dart`: no switch button when signed out; jeweller → karigar → jeweller; failed sign-in shows the error and re-enables the buttons; button at least 56 px
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (150 = 146 − 1 replaced + 5 new). The phone test against the real database is in the handover message; result to be added by Hemesh.
+**Learned:** Riverpod's `overrideWithValue` swaps in a different value for one provider in tests, here a Supabase client that never connects, so the wiring can be checked without a network. In Riverpod 3, `Override` (the type of an override list) is imported from `package:flutter_riverpod/misc.dart`. A `StatefulWidget`'s `setState` must check `mounted` after an `await`, because the screen may have closed meanwhile.
+**Problems:** The first version swapped the switch button for the spinner while busy. That removed the button from the screen, so it could never navigate after signing in. Fixed by keeping it on screen, disabled. Running `dart format` on the whole `lib/data` folder also reformatted two already-committed files; they were restored from the last commit with `git show` and only the intended change was reapplied.
+
+### 2026-12-10 11:04 · Hemesh · H2.2 · Real Supabase repositories
+**What:** Added `SupabaseAuthRepository`, `SupabaseJobsRepository` and `SupabaseLedgerRepository`. They follow the same contract and behave the same way as the fakes, but read and write the real database. They aren't switched on yet; that happens in H2.3. 24 unit tests turn sample database rows (copied from the A-214 seed) into models.
+**Why:** Screens keep using the same contract, so nothing in Karthik's code changes. How they map onto the database:
+- **Reads:** the tables, plus `entry_status` for both decisions and `job_balances` for the numbers.
+- **Writes:** inserts only. The trigger sets `entry_no`, `created_at`, `prev_hash` and `hash`, so the app never sends them.
+- **Tamper check:** `tamperedEntryNumbers` calls `verify_job_chain`.
+- **Same rules as the fakes:** whoever records an entry also confirms it. "Waiting for me" and the job's status come from `entry_status`; `jobs.status` is never written. The settlement choice is stored at the start of its note.
+- **No gold maths in the app:** fine gold comes from the database's `fine_mg` column and balances from `job_balances`. The weight engine is used only to reject bad weights before saving, as in the fakes.
+
+Rejected: PostgREST "embedded" joins (`jobs` with `relationships(profiles!…)`). They depend on foreign-key names and are harder to read. Instead, a few small queries are joined in Dart, which is fast enough at demo size.
+**Decision:** Creating a job is two inserts (the job, then its issue entry), not one transaction. If the second fails, an empty job is left behind. A database function would fix this but needs a new migration, which is outside H2.
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: row-to-model functions, shared read helpers, the three real repositories
+- `app/test/data/supabase_repositories_test.dart`: kinds, profiles, job summary as jeweller and as karigar, job status, waiting-for-me, entry views (weighed, agreed, flagged, money), A-214 balance row, `verify_job_chain` rows, settlement note matches the fakes
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (146 = 122 + 24 new). A grep confirms no insert sends `entry_no`, `created_at`, `prev_hash` or `hash`, and there is no `update`, `delete` or `upsert`.
+**Learned:** Supabase returns rows as JSON maps with the database's snake_case column names. `select()` returns a list, `.single()` returns exactly one row (an error otherwise), and `.maybeSingle()` returns null when there is no row. `rpc('verify_job_chain', params: {...})` calls a database function. Row level security applies to all of these, so a query for someone else's job just finds nothing.
+**Problems:** The first `createdAt` test compared a local time with a UTC time using `==`. Dart's `==` also checks whether a `DateTime` is UTC, so the test failed even though both were the same moment. Fixed by comparing with `isAtSameMomentAs`. The analyzer asked for the newer `'comment': ?comment` map syntax instead of `if (comment != null)`; changed, with a comment explaining it.
+
+### 2026-12-09 20:55 · Hemesh · H2.1 · env.json config and Supabase start-up
+**What:** The app now reads the Supabase URL, the publishable (anon) key and the two demo logins from `app/env.json` at build time (`--dart-define-from-file=env.json`). `main.dart` starts Supabase when those values are present. Without them it skips Supabase and runs on the fake repositories as before.
+**Why:** Values given with `--dart-define` don't have to sit in any committed file. `env.json` was already git-ignored in `app/.gitignore`. `env.example.json` shows its shape with placeholders. Skipping Supabase when nothing is configured keeps CI, the tests and Karthik's `flutter run -d chrome` working with no keys. Rejected: a `.env` file loaded at runtime (needs a new package, and the file would be bundled as an asset).
+**Files:**
+- `app/lib/data/app_config.dart`: `AppConfig` reads the six values; `hasSupabase` says whether Supabase is configured
+- `app/env.example.json`: placeholder copy of `env.json` to fill in
+- `app/lib/main.dart`: `Supabase.initialize` (with `publishableKey`, as `anonKey` is deprecated in supabase_flutter 2.18) when configured
+- `app/test/data/app_config_test.dart`: with no env.json, nothing is configured
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: No issues found! `flutter test`: All tests passed! (122 = 121 + 1 new). `git check-ignore -v env.json`: `app/.gitignore:51:env.json`.
+**Learned:** `String.fromEnvironment('X')` is a constant filled in when the app is built, from `--dart-define=X=...` or a JSON file passed with `--dart-define-from-file`. A missing value is an empty string. These values end up inside the built app, where anyone can read them, so only non-secret keys go there. `WidgetsFlutterBinding.ensureInitialized()` must run before `await`ing plugin code in `main`.
+**Problems:** —
+
+### 2026-12-09 20:42 · Hemesh · H0 · Supabase project live with demo data
+**What:** Hemesh created the Supabase project in the dashboard (region Mumbai), created the two demo logins (`jeweller@demo.fairgram.test`, `karigar@demo.fairgram.test`) under Authentication → Users, then ran `supabase/migrations/20261208120000_init.sql` and `supabase/seed.sql` in the SQL Editor. No code files changed. H0 and H1 are marked ✅ in `docs/TEAM_PLAN.md`.
+**Why:** The real repositories (H2) and the Edge Functions (H3–H5) need a live database with the demo data. Done by hand in the dashboard rather than with the Supabase CLI, to avoid installing and linking the CLI under time pressure; the SQL files in Git stay the single source of truth.
+**Files:**
+- `docs/TEAM_PLAN.md`: H0 and H1 marked ✅ in the task table
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** Hemesh's check query in the SQL Editor returned: 2 demo logins, 2 profiles, 1 relationship, job A-214, a 64-character hash on entry #1, and entry #1's status `pending` (confirmed by the jeweller, waiting for the karigar).
+**Learned:** Supabase now calls the anon key the "publishable key". It is safe to ship in the app because it gives no rights by itself: row level security decides what each logged-in person can see. The service_role ("secret") key skips row level security and must never leave Supabase.
+**Problems:** —
+
 ### 2026-12-09 11:48 · Hemesh · H1.3 · All routes, placeholder screens, login signs in
 **What:** `AppRoutes` now has every route from the TEAM_PLAN table (`/jeweller/new-job`, `/job/:id`, `/job/:id/return`, `/job/:id/reconcile` added), plus helpers such as `jobTimelinePath(id)` that fill in the job id. Four placeholder screens in Karthik's folders use only existing strings (`appTitle`, `comingSoon`). The login buttons now call `signInAsDemo` before opening the home screen.
 **Why:** The routes are fixed in H1 so Karthik's screens can link to each other from day one, and `router.dart` stays frozen afterwards. The helpers avoid hand-typed paths like `'/job/$id'` in screens. Without the sign-in, every repository call from Karthik's screens would fail with "Nobody is logged in". This is the smallest version of the H2 login; H2 swaps in Supabase behind the same `AuthRepository`.

@@ -6,51 +6,65 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'app_config.dart';
 import 'fake_repositories.dart';
 import 'repositories.dart';
+import 'supabase_repositories.dart';
 
 /// The switch: true = fake demo data in memory, false = Supabase.
-/// Stays true until the real repositories are wired in (tasks H2 and H7).
+/// Real when the app was started with a filled-in `env.json`
+/// (`flutter run --dart-define-from-file=env.json`); fake otherwise, which
+/// is what tests, CI and screen-building in Chrome get.
 /// Tests can override it with `useFakeDataProvider.overrideWithValue(...)`.
-final useFakeDataProvider = Provider<bool>((ref) => true);
+final useFakeDataProvider = Provider<bool>((ref) => !AppConfig.hasSupabase);
 
 /// The fake data shared by all five fake repositories, so a confirmation made
 /// as the karigar shows up for the jeweller. One per `ProviderScope`, so
 /// every test starts from the fresh demo seed.
 final fakeStoreProvider = Provider<FakeStore>((ref) => FakeStore());
 
+/// The Supabase connection started in `main.dart`. Only read when the switch
+/// is on real data; tests can override it.
+final supabaseClientProvider = Provider<SupabaseClient>(
+  (ref) => Supabase.instance.client,
+);
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAuthRepository(ref.watch(fakeStoreProvider));
   }
-  throw UnimplementedError('Real repositories come in task H2');
+  return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
 });
 
 final jobsRepositoryProvider = Provider<JobsRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeJobsRepository(ref.watch(fakeStoreProvider));
   }
-  throw UnimplementedError('Real repositories come in task H2');
+  return SupabaseJobsRepository(ref.watch(supabaseClientProvider));
 });
 
 final ledgerRepositoryProvider = Provider<LedgerRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeLedgerRepository(ref.watch(fakeStoreProvider));
   }
-  throw UnimplementedError('Real repositories come in task H2');
+  return SupabaseLedgerRepository(ref.watch(supabaseClientProvider));
 });
 
+/// Fake until Lyzr and Sarvam are wired in (H4, H5), even on real data.
+/// With real data the job ids come from Supabase, which the fake store
+/// doesn't know, so the fake then answers without looking them up.
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAiRepository(ref.watch(fakeStoreProvider));
   }
-  throw UnimplementedError('Real repositories come in task H4');
+  return FakeAiRepository();
 });
 
+/// Fake until the reset-demo Edge Function exists (H3), even on real data.
+/// On real data it only resets the in-memory store, so it changes nothing
+/// in Supabase.
 final demoRepositoryProvider = Provider<DemoRepository>((ref) {
-  if (ref.watch(useFakeDataProvider)) {
-    return FakeDemoRepository(ref.watch(fakeStoreProvider));
-  }
-  throw UnimplementedError('Real repositories come in task H3');
+  return FakeDemoRepository(ref.watch(fakeStoreProvider));
 });

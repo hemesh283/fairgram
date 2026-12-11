@@ -1,32 +1,50 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/router.dart';
 import '../../data/models.dart';
-import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'switch_role_button.dart';
 
-/// First screen: pick a demo role. Signs in through [AuthRepository] (fake
-/// data for now; the real Supabase login comes in task H2).
-class LoginScreen extends ConsumerWidget {
+/// First screen: pick a demo role. Signs in through [AuthRepository]: the
+/// demo logins in Supabase with env.json, the fake data without it.
+/// While someone is still signed in, "Switch role" signs in as the other one.
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  /// True while signing in, so a second tap can't start a second login.
+  bool _busy = false;
+
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+  }
+
+  Future<void> _signIn(Role role) async {
+    _setBusy(true);
+    await signInAndGoHome(context, ref, role);
+    _setBusy(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: ConstrainedBox(
-            // Keeps the buttons a sensible width in a wide web browser.
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+          // Scrolls on small phones or large text instead of overflowing.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              // Keeps the buttons a sensible width in a wide web browser.
+              constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Icon(
@@ -48,26 +66,23 @@ class LoginScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 48),
                   FilledButton.icon(
-                    onPressed: () => _signIn(
-                      context,
-                      ref,
-                      Role.jeweller,
-                      AppRoutes.jewellerHome,
-                    ),
+                    onPressed: _busy ? null : () => _signIn(Role.jeweller),
                     icon: const Icon(Icons.storefront),
                     label: Text(strings.tryAsJeweller),
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: () => _signIn(
-                      context,
-                      ref,
-                      Role.karigar,
-                      AppRoutes.karigarHome,
-                    ),
+                    onPressed: _busy ? null : () => _signIn(Role.karigar),
                     icon: const Icon(Icons.handyman),
                     label: Text(strings.tryAsKarigar),
                   ),
+                  const SizedBox(height: 16),
+                  // Stays on screen while busy: it finishes the switch.
+                  SwitchRoleButton(enabled: !_busy, onBusy: _setBusy),
+                  if (_busy) ...[
+                    const SizedBox(height: 16),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
                 ],
               ),
             ),
@@ -75,15 +90,5 @@ class LoginScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _signIn(
-    BuildContext context,
-    WidgetRef ref,
-    Role role,
-    String home,
-  ) async {
-    await ref.read(authRepositoryProvider).signInAsDemo(role);
-    if (context.mounted) context.go(home);
   }
 }

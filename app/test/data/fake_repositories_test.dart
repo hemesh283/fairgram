@@ -3,8 +3,10 @@ import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/data/repositories.dart';
+import 'package:fairgram/data/supabase_repositories.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The repositories exactly as screens get them: through the providers.
 class Repos {
@@ -62,12 +64,27 @@ void main() {
       expect(r.demo, isA<FakeDemoRepository>());
     });
 
-    test('real data is not wired in yet', () {
-      final container = ProviderContainer(
-          overrides: [useFakeDataProvider.overrideWithValue(false)]);
+    test('real data: Supabase for auth, jobs and ledger; AI and demo fake',
+        () async {
+      // A client that is never used to connect: only the wiring is checked.
+      final client = SupabaseClient('http://localhost:54321', 'test-key');
+      addTearDown(client.dispose);
+      final container = ProviderContainer(overrides: [
+        useFakeDataProvider.overrideWithValue(false),
+        supabaseClientProvider.overrideWithValue(client),
+      ]);
       addTearDown(container.dispose);
-      expect(() => container.read(ledgerRepositoryProvider),
-          throwsA(anything));
+      final r = Repos(container);
+      expect(r.auth, isA<SupabaseAuthRepository>());
+      expect(r.jobs, isA<SupabaseJobsRepository>());
+      expect(r.ledger, isA<SupabaseLedgerRepository>());
+      expect(r.ai, isA<FakeAiRepository>());
+      expect(r.demo, isA<FakeDemoRepository>());
+      // The fake AI answers for a Supabase job id it has never seen.
+      const realJobId = '44444444-4444-4444-4444-444444444444';
+      expect(await r.ai.explainBalance(realJobId, 'kn'), isNotEmpty);
+      expect(await r.ai.disputeHelp(realJobId, 'en'), isA<DisputeHelp>());
+      expect((await r.ai.readAloud('any-entry', 'kn')).path, endsWith('.mp3'));
     });
   });
 
