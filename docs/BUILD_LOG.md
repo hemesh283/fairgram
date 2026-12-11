@@ -6,6 +6,30 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 13:55 · Hemesh · H4.2 · Edge Function agent-reconcile and the shared Lyzr code
+**What:** Added the Edge Function `agent-reconcile`. It takes `{ jobId, language }` from a logged-in user, reads the job's numbers from `job_balances` and asks the Lyzr reconcile explainer agent to explain them. It checks the reply and saves it to `agent_notes`, then returns `{ ok, content: { text }, cached, createdAt }`. On any failure it returns `{ error }` with a plain message and never makes up text. It isn't deployed or used by the app yet (H4.4, H4.5).
+**Why:** The steps `agent-dispute` will share are in `supabase/functions/_shared/`. Each function only says what its agent gets and what a good reply looks like.
+- **Reads use the caller's own login:** the function reads the job with the caller's token, so row level security decides whose job it is, exactly as in the app. Someone else's job looks like "Job not found" (404). Only saving the note uses the service role key.
+- **Numbers come from the database, never from the app:** the app sends only the job id and language. The grams are written exactly like the app's `formatMg` ("45.800 g"), and the tests use the same examples as the Dart tests.
+- **"AI never calculates" is checked, not just asked for:** every decimal number in the reply must be one that was in the input (Kannada and Hindi digits are read too). If the agent works out a number itself, for example "0.25 g of 22K" from 0.229 g fine, the reply is refused with a 502 and nothing is saved.
+- **Reuse:** the fingerprint is the SHA-256 of the agent id plus the exact input. The input also includes how many entries are waiting or flagged, so a flag asks Lyzr again, as does a change of agent in Lyzr Studio.
+- **Only fine gold:** the 22K figure (0.250 g) isn't sent. It's worked out with `fineToGrossMg`, which exists only in the app's weight engine, and copying it here would break the "one place for gold maths" rule. The reconcile screen already shows it.
+- **Rejected:** sending the screen's numbers from the app (a modified app could send any numbers), and a Lyzr SDK (a plain `fetch` is all the API needs).
+**Files:**
+- `supabase/functions/_shared/format.ts`: `formatMg` (same as the app), `formatBp`, `purityLabel`, the language list, and the number guard (`numbersNotGiven`)
+- `supabase/functions/_shared/lyzr.ts`: `askLyzr` (the documented endpoint and headers, a new session each call, 25-second limit) and `parseAgentReply` (JSON text, fenced JSON or an object; anything else is a 502)
+- `supabase/functions/_shared/agent.ts`: `runAgent`, the shared order of steps (401/400/503/404, build input, reuse, Lyzr, check, save), `bearerToken`, `sha256Hex`, CORS
+- `supabase/functions/_shared/supabase_db.ts`: the real database reads (as the caller) and the note insert (service role)
+- `supabase/functions/_shared/test_helpers.ts`: a fake database with A-214's demo numbers and a fake Lyzr
+- `supabase/functions/_shared/format_test.ts`, `supabase/functions/_shared/lyzr_test.ts`: tests for the two files above
+- `supabase/functions/agent-reconcile/reconcile.ts`: the explainer's input and the reply check (`{ "text": ... }`, as in the agent's `reconcile_explanation` schema)
+- `supabase/functions/agent-reconcile/index.ts`: the HTTP wrapper; reads `LYZR_API_KEY` and `LYZR_RECONCILE_AGENT_ID` from the environment
+- `supabase/functions/agent-reconcile/reconcile_test.ts`: 10 tests with a mocked Lyzr reply: the demo numbers sent as "45.800 g" … "0.229 g"; a second call reuses the answer without asking Lyzr; another language, a flag or new numbers ask again; a worked-out number, the wrong shape and Lyzr being down are all refused with nothing saved; 401/400/404/503/500 cases
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `npx deno test supabase/functions/`: "ok | 35 passed | 0 failed" (27 new plus the 8 from reset-demo). `npx deno check supabase/functions/agent-reconcile/index.ts`: no errors. `npx deno lint` on the new folders: clean. `npx deno fmt` applied to the new files. Mutation check: with the number guard switched off, "a reply with a worked-out number is refused" fails. No app or database files changed in this step.
+**Learned:** Folders whose name starts with `_` (like `_shared`) aren't deployed as functions. Supabase bundles their files into each function that imports them. Supabase also gives every function `SUPABASE_ANON_KEY`, so a function can act *as the caller* by sending the caller's token with it, and row level security then applies as in the app. Lyzr's chat API returns `{ "response": "<text>" }`, so JSON output from an agent arrives as text and must be parsed and checked.
+**Problems:** One test failed at first: it changed the excess to 0 but kept a mocked reply that said "0.229 g", and the number guard correctly refused it. The test is about asking Lyzr again, so its mocked reply now has no numbers. `deno fmt --check` also reports that `reset-demo` has one file that isn't formatted; that's left as it is, since it's outside this step.
+
 ### 2026-12-11 13:25 · Hemesh · H4.1 · agent_notes table for the Lyzr answers
 **What:** A new migration adds `agent_notes`, where the Edge Functions `agent-reconcile` and `agent-dispute` (next steps) will save each Lyzr answer. Its columns are `job_id`, `kind` (`reconcile`/`dispute`), `language` (`en`/`kn`/`hi`), `input_hash`, `content` (jsonb object) and `created_at`. It's append-only like the ledger. Only the job's jeweller and karigar can read it, and only the functions (`service_role`) can add to it.
 **Why:** Saving answers lets both parties see the same explanation, and lets the functions reuse an answer instead of paying Lyzr again.
