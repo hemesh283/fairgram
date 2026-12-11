@@ -28,6 +28,12 @@ class AppConfig {
   static const demoKarigarPassword =
       String.fromEnvironment('DEMO_KARIGAR_PASSWORD');
 
+  /// The voice switch: shows or hides the karigar's "Listen" button.
+  /// Off until Sarvam text-to-speech (H5) is wired in; the button's code
+  /// and tests stay. Tests flip it with
+  /// `voiceEnabledProvider.overrideWithValue(true)`.
+  static const voiceEnabled = false;
+
   /// True when the app was started with a filled-in `env.json`.
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

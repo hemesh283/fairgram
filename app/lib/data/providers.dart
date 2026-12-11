@@ -20,6 +20,10 @@ import 'supabase_repositories.dart';
 /// Tests can override it with `useFakeDataProvider.overrideWithValue(...)`.
 final useFakeDataProvider = Provider<bool>((ref) => !AppConfig.hasSupabase);
 
+/// Whether the karigar sees the "Listen" (read aloud) button.
+/// Comes from [AppConfig.voiceEnabled]; tests override it to try both states.
+final voiceEnabledProvider = Provider<bool>((ref) => AppConfig.voiceEnabled);
+
 /// The fake data shared by all five fake repositories, so a confirmation made
 /// as the karigar shows up for the jeweller. One per `ProviderScope`, so
 /// every test starts from the fresh demo seed.

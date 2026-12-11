@@ -65,6 +65,7 @@ Future<ProviderContainer> _pumpRoute(
   required String localeCode,
   required String route,
   double textScale = 1.0,
+  bool? voiceEnabled,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1.0;
@@ -82,6 +83,8 @@ Future<ProviderContainer> _pumpRoute(
         jobsRepositoryProvider.overrideWithValue(FakeJobsRepository(store)),
         ledgerRepositoryProvider.overrideWithValue(FakeLedgerRepository(store)),
         aiRepositoryProvider.overrideWithValue(FakeAiRepository(store)),
+        if (voiceEnabled != null)
+          voiceEnabledProvider.overrideWithValue(voiceEnabled),
       ],
       child: const FairGramApp(),
     ),
@@ -242,6 +245,8 @@ void main() {
           localeCode: code,
           route: AppRoutes.karigarHome,
           textScale: 1.15,
+          // Voice on, so the Listen button's long kn/hi label is checked too.
+          voiceEnabled: true,
         );
 
         final strings = lookupAppLocalizations(Locale(code));

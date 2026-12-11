@@ -1,4 +1,5 @@
 import 'package:fairgram/core/router.dart';
+import 'package:fairgram/data/app_config.dart';
 import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
@@ -32,6 +33,7 @@ Future<ProviderContainer> _openKarigarHome(
   FakeStore? store,
   bool signIn = true,
   AiRepository? aiRepository,
+  bool? voiceEnabled,
 }) async {
   final fakeStore = store ?? FakeStore(clock: () => DateTime(2026, 12, 9));
   await tester.pumpWidget(
@@ -40,6 +42,8 @@ Future<ProviderContainer> _openKarigarHome(
         fakeStoreProvider.overrideWithValue(fakeStore),
         if (aiRepository != null)
           aiRepositoryProvider.overrideWithValue(aiRepository),
+        if (voiceEnabled != null)
+          voiceEnabledProvider.overrideWithValue(voiceEnabled),
       ],
       child: const FairGramApp(),
     ),
@@ -82,7 +86,7 @@ void main() {
 
   testWidgets('karigar action buttons are at least 56 px tall with icons',
       (tester) async {
-    await _openKarigarHome(tester);
+    await _openKarigarHome(tester, voiceEnabled: true);
 
     for (final label in ['Listen', 'Confirm', "Something's wrong"]) {
       final buttonFinder = find.ancestor(
@@ -102,6 +106,32 @@ void main() {
     expect(find.byIcon(Icons.play_arrow), findsOneWidget);
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+  });
+
+  test('voice is off by default (AppConfig.voiceEnabled)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(AppConfig.voiceEnabled, isFalse);
+    expect(container.read(voiceEnabledProvider), isFalse);
+  });
+
+  testWidgets('voice off: no Listen button, Confirm and flag still there',
+      (tester) async {
+    await _openKarigarHome(tester, voiceEnabled: false);
+
+    expect(find.text('Listen'), findsNothing);
+    expect(find.byIcon(Icons.play_arrow), findsNothing);
+    expect(find.text('Confirm'), findsOneWidget);
+    expect(find.text("Something's wrong"), findsOneWidget);
+  });
+
+  testWidgets('voice on: Listen button shown with its play icon',
+      (tester) async {
+    await _openKarigarHome(tester, voiceEnabled: true);
+
+    expect(find.text('Listen'), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
   });
 
   testWidgets('confirming A-214 issue makes it disappear from his list',
@@ -159,7 +189,12 @@ void main() {
     final spyAi = _SpyAiRepository(store);
     final expectedEntryId = store.entries.single.id;
 
-    await _openKarigarHome(tester, store: store, aiRepository: spyAi);
+    await _openKarigarHome(
+      tester,
+      store: store,
+      aiRepository: spyAi,
+      voiceEnabled: true,
+    );
 
     await tester.ensureVisible(find.text('Listen'));
     await tester.tap(find.text('Listen'));
@@ -174,7 +209,12 @@ void main() {
     final store = FakeStore(clock: () => DateTime(2026, 12, 9));
     final failingAi = _SpyAiRepository(store, shouldFail: true);
 
-    await _openKarigarHome(tester, store: store, aiRepository: failingAi);
+    await _openKarigarHome(
+      tester,
+      store: store,
+      aiRepository: failingAi,
+      voiceEnabled: true,
+    );
 
     await tester.ensureVisible(find.text('Listen'));
     await tester.tap(find.text('Listen'));

@@ -6,6 +6,21 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 16:46 · Hemesh · P1.0 · Ownership change and a voice on/off switch
+**What:** AGENTS.md now records that on 11 Dec Hemesh took over K7 and the UI, so Karthik's files are edited on the `hemesh` branch until further notice (`router.dart` stays frozen). A new switch, `AppConfig.voiceEnabled` (`false` for now), hides the karigar's Listen button. The button's code and tests stay, ready for Sarvam (H5).
+**Why:** Karthik is unavailable today and the flow and redesign must be finished before the mentor call and the 13 Dec deadline. The Listen button only plays a sample until H5, so showing it in a demo would promise something that doesn't work yet; the cut list already says "keep the ▶ button hidden". The screen reads the switch through `voiceEnabledProvider`, not the constant directly, because a `const` can't be changed inside a test; the provider can be overridden, so both states are tested. Rejected: deleting the button (it comes back with H5).
+**Files:**
+- `AGENTS.md`: the ownership-change note under the "Who you are working for" table
+- `app/lib/data/app_config.dart`: `AppConfig.voiceEnabled = false`
+- `app/lib/data/providers.dart`: `voiceEnabledProvider`, read from `AppConfig.voiceEnabled`
+- `app/lib/features/karigar/karigar_home_screen.dart`: the Listen button is shown only when the switch is on (`dart format` also re-wrapped a few long lines in this file)
+- `app/test/features/karigar/karigar_home_screen_test.dart`: new tests: the switch is off by default; voice off shows no Listen button but Confirm and "Something's wrong" stay; voice on shows Listen with its ▶ icon. The 56 px button test and the two Listen tests now turn voice on, because they test the Listen button itself.
+- `app/test/features/k6_polish_test.dart`: the 360 px kn/hi karigar test turns voice on, so the long Kannada/Hindi Listen label is still checked for size. It failed without this, because the button it measures was (rightly) hidden.
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (254 = 251 + 3 new).
+**Learned:** A Riverpod `Provider` that just returns a constant looks pointless, but it gives tests a handle: `voiceEnabledProvider.overrideWithValue(true)` turns the feature on for one test without changing the app.
+**Problems:** The first test run had 2 failures in `k6_polish_test.dart` (see Files); fixed by turning voice on in that test, not by loosening it.
+
 ### 2026-12-11 15:05 · Hemesh · H4.5 · Ready to deploy the Lyzr functions and try them by hand
 **What:** The last H4 step before trying it on the real project. The functions now say their replies are UTF-8. A PowerShell script, `try-agents.ps1`, calls both functions as the demo jeweller. Hemesh puts the three Lyzr secrets into Supabase himself, from a git-ignored `supabase/.env`, and deploys both functions.
 **Why:**

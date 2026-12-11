@@ -132,6 +132,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final voiceEnabled = ref.watch(voiceEnabledProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -184,7 +185,9 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
                             entry: entry,
                             busy: _busyEntryIds.contains(entry.id),
                             listening: _listeningEntryIds.contains(entry.id),
-                            onListen: () => _listen(entry),
+                            onListen: voiceEnabled
+                                ? () => _listen(entry)
+                                : null,
                             onConfirm: () => _confirm(entry),
                             onFlag: () => _flag(entry),
                           );
@@ -212,7 +215,9 @@ class _WaitingEntryCard extends StatelessWidget {
   final LedgerEntryView entry;
   final bool busy;
   final bool listening;
-  final VoidCallback onListen;
+
+  /// Null when the voice switch is off: the Listen button is not shown.
+  final VoidCallback? onListen;
   final VoidCallback onConfirm;
   final VoidCallback onFlag;
 
@@ -222,7 +227,8 @@ class _WaitingEntryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final kindLabel = _entryKindLabel(strings, entry.kind);
-    final dateText = DateFormat.yMMMd(strings.localeName).format(entry.createdAt);
+    final dateText = DateFormat.yMMMd(strings.localeName)
+        .format(entry.createdAt);
 
     return Card(
       elevation: 2,
@@ -306,32 +312,31 @@ class _WaitingEntryCard extends StatelessWidget {
             ],
             if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
-                entry.note!,
-                style: theme.textTheme.bodyMedium,
-              ),
+              Text(entry.note!, style: theme.textTheme.bodyMedium),
             ],
             const SizedBox(height: 14),
-            FilledButton.tonalIcon(
-              onPressed: busy || listening ? null : onListen,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(minTouchTarget, minTouchTarget),
-                textStyle: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+            if (onListen != null) ...[
+              FilledButton.tonalIcon(
+                onPressed: busy || listening ? null : onListen,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(minTouchTarget, minTouchTarget),
+                  textStyle: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  iconSize: 28,
                 ),
-                iconSize: 28,
+                icon: listening
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : const Icon(Icons.play_arrow),
+                label: Text(strings.listenButton),
               ),
-              icon: listening
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    )
-                  : const Icon(Icons.play_arrow),
-              label: Text(strings.listenButton),
-            ),
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
+            ],
             FilledButton.icon(
               onPressed: busy ? null : onConfirm,
               style: FilledButton.styleFrom(
@@ -413,7 +418,9 @@ class _AmountOrWeightPanel extends StatelessWidget {
                     ),
                   if (entry.stoneMg > 0)
                     Text(
-                      strings.stoneWeightPreview(engine.formatMg(entry.stoneMg)),
+                      strings.stoneWeightPreview(
+                        engine.formatMg(entry.stoneMg),
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -517,10 +524,7 @@ class _FlagCommentDialogState extends State<_FlagCommentDialog> {
 }
 
 class _EmptyWaitingView extends StatelessWidget {
-  const _EmptyWaitingView({
-    required this.title,
-    required this.subtitle,
-  });
+  const _EmptyWaitingView({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
