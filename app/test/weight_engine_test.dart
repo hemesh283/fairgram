@@ -322,4 +322,45 @@ void main() {
           throwsArgumentError);
     });
   });
+
+  group('goldOutMg (jeweller dashboard)', () {
+    test('A-214 with only the issue agreed: all 45.800 g fine is out', () {
+      expect(goldOutMg([(issuedFineMg: 45800, returnedFineMg: 0)]), 45800);
+    });
+
+    test('A-214 after both returns: 1.603 g fine still out', () {
+      expect(goldOutMg([(issuedFineMg: 45800, returnedFineMg: 44197)]), 1603);
+    });
+
+    test('jobs are added up', () {
+      expect(
+        goldOutMg([
+          (issuedFineMg: 45800, returnedFineMg: 44197),
+          (issuedFineMg: 18320, returnedFineMg: 0),
+        ]),
+        1603 + 18320,
+      );
+    });
+
+    test('more back than out counts as 0, not minus', () {
+      expect(
+        goldOutMg([
+          (issuedFineMg: 1000, returnedFineMg: 1500),
+          (issuedFineMg: 45800, returnedFineMg: 0),
+        ]),
+        45800,
+      );
+    });
+
+    test('no jobs: 0', () {
+      expect(goldOutMg(const []), 0);
+    });
+
+    test('negative weights are refused', () {
+      expect(
+        () => goldOutMg([(issuedFineMg: -1, returnedFineMg: 0)]),
+        throwsArgumentError,
+      );
+    });
+  });
 }

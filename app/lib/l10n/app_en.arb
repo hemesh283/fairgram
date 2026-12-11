@@ -937,5 +937,37 @@
   "stepNeedsAttention": "needs attention",
   "@stepNeedsAttention": {
     "description": "Read by screen readers after the current progress step when an entry is flagged."
+  },
+  "dashboardOpenJobs": "Open jobs",
+  "@dashboardOpenJobs": {
+    "description": "Dashboard tile: number of jobs not settled yet."
+  },
+  "dashboardGoldOut": "Gold out with karigars",
+  "@dashboardGoldOut": {
+    "description": "Dashboard tile: fine gold issued and not yet returned, across unsettled jobs."
+  },
+  "dashboardGoldOutCaption": "fine gold, agreed entries",
+  "@dashboardGoldOutCaption": {
+    "description": "Caption under the gold-out number: it is pure gold and counts only entries both confirmed."
+  },
+  "dashboardFlagged": "Entries flagged",
+  "@dashboardFlagged": {
+    "description": "Dashboard tile: number of entries someone marked as wrong."
+  },
+  "dashboardFlaggedChip": "Flagged",
+  "@dashboardFlaggedChip": {
+    "description": "Chip on a job card when one of its entries is marked as wrong."
+  },
+  "dashboardJobsTitle": "Jobs",
+  "@dashboardJobsTitle": {
+    "description": "Heading above the list of job cards on the jeweller dashboard."
+  },
+  "jobStageStep": "Step {step} of 4 · {stage}",
+  "@jobStageStep": {
+    "description": "Line under the progress bar on a job card, e.g. Step 2 of 4 · Returned.",
+    "placeholders": {
+      "step": {"type": "int"},
+      "stage": {"type": "String"}
+    }
   }
 }

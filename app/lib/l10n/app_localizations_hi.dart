@@ -579,4 +579,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepNeedsAttention => 'ध्यान दें';
+
+  @override
+  String get dashboardOpenJobs => 'खुले काम';
+
+  @override
+  String get dashboardGoldOut => 'कारीगरों के पास सोना';
+
+  @override
+  String get dashboardGoldOutCaption => 'शुद्ध सोना, सहमत प्रविष्टियाँ';
+
+  @override
+  String get dashboardFlagged => 'गलत बताई गई प्रविष्टियाँ';
+
+  @override
+  String get dashboardFlaggedChip => 'गलत बताया';
+
+  @override
+  String get dashboardJobsTitle => 'काम';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'चरण $step/4 · $stage';
+  }
 }

@@ -169,5 +169,12 @@
   "stepSettled": "ಇತ್ಯರ್ಥವಾಗಿದೆ",
   "stepDone": "ಮುಗಿದಿದೆ",
   "stepNow": "ಈಗ",
-  "stepNeedsAttention": "ಗಮನ ಬೇಕು"
+  "stepNeedsAttention": "ಗಮನ ಬೇಕು",
+  "dashboardOpenJobs": "ತೆರೆದ ಕೆಲಸಗಳು",
+  "dashboardGoldOut": "ಕಾರಿಗರ ಬಳಿ ಇರುವ ಚಿನ್ನ",
+  "dashboardGoldOutCaption": "ಶುದ್ಧ ಚಿನ್ನ, ಒಪ್ಪಿದ ನಮೂದುಗಳು",
+  "dashboardFlagged": "ತಪ್ಪು ಎಂದು ಗುರುತಿಸಿದ ನಮೂದುಗಳು",
+  "dashboardFlaggedChip": "ತಪ್ಪು ಗುರುತಿಸಲಾಗಿದೆ",
+  "dashboardJobsTitle": "ಕೆಲಸಗಳು",
+  "jobStageStep": "ಹಂತ {step}/4 · {stage}"
 }

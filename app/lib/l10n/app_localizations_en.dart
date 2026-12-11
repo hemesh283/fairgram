@@ -576,4 +576,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepNeedsAttention => 'needs attention';
+
+  @override
+  String get dashboardOpenJobs => 'Open jobs';
+
+  @override
+  String get dashboardGoldOut => 'Gold out with karigars';
+
+  @override
+  String get dashboardGoldOutCaption => 'fine gold, agreed entries';
+
+  @override
+  String get dashboardFlagged => 'Entries flagged';
+
+  @override
+  String get dashboardFlaggedChip => 'Flagged';
+
+  @override
+  String get dashboardJobsTitle => 'Jobs';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'Step $step of 4 · $stage';
+  }
 }

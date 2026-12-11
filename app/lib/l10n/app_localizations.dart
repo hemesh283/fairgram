@@ -1113,6 +1113,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'needs attention'**
   String get stepNeedsAttention;
+
+  /// Dashboard tile: number of jobs not settled yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open jobs'**
+  String get dashboardOpenJobs;
+
+  /// Dashboard tile: fine gold issued and not yet returned, across unsettled jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold out with karigars'**
+  String get dashboardGoldOut;
+
+  /// Caption under the gold-out number: it is pure gold and counts only entries both confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'fine gold, agreed entries'**
+  String get dashboardGoldOutCaption;
+
+  /// Dashboard tile: number of entries someone marked as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries flagged'**
+  String get dashboardFlagged;
+
+  /// Chip on a job card when one of its entries is marked as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged'**
+  String get dashboardFlaggedChip;
+
+  /// Heading above the list of job cards on the jeweller dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get dashboardJobsTitle;
+
+  /// Line under the progress bar on a job card, e.g. Step 2 of 4 · Returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4 · {stage}'**
+  String jobStageStep(int step, String stage);
 }
 
 class _AppLocalizationsDelegate

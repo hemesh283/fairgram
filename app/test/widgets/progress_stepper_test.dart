@@ -151,6 +151,27 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('compact: a slim bar, no labels, same spoken sentence', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpInApp(
+        tester,
+        const ProgressStepper(current: JobStage.returned, compact: true),
+      );
+
+      expect(find.text(en.stepIssued), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
+      expect(tester.getSize(find.byType(ProgressStepper)).height, 6);
+      expect(
+        find.bySemanticsLabel(
+          'Issued, done. Returned, now. Both confirmed. Settled.',
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
     for (final code in ['kn', 'hi']) {
       testWidgets('fits 360 px in "$code" without overflow', (tester) async {
         await pumpInApp(

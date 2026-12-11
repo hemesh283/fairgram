@@ -583,4 +583,27 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get stepNeedsAttention => 'ಗಮನ ಬೇಕು';
+
+  @override
+  String get dashboardOpenJobs => 'ತೆರೆದ ಕೆಲಸಗಳು';
+
+  @override
+  String get dashboardGoldOut => 'ಕಾರಿಗರ ಬಳಿ ಇರುವ ಚಿನ್ನ';
+
+  @override
+  String get dashboardGoldOutCaption => 'ಶುದ್ಧ ಚಿನ್ನ, ಒಪ್ಪಿದ ನಮೂದುಗಳು';
+
+  @override
+  String get dashboardFlagged => 'ತಪ್ಪು ಎಂದು ಗುರುತಿಸಿದ ನಮೂದುಗಳು';
+
+  @override
+  String get dashboardFlaggedChip => 'ತಪ್ಪು ಗುರುತಿಸಲಾಗಿದೆ';
+
+  @override
+  String get dashboardJobsTitle => 'ಕೆಲಸಗಳು';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'ಹಂತ $step/4 · $stage';
+  }
 }

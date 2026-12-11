@@ -45,10 +45,15 @@ class ProgressStepper extends StatelessWidget {
     super.key,
     required this.current,
     this.needsAttention = false,
+    this.compact = false,
   });
 
   final JobStage current;
   final bool needsAttention;
+
+  /// A slim bar of four segments with no labels, for job cards in a list.
+  /// Screen readers hear the same sentence as the full stepper.
+  final bool compact;
 
   bool _isDone(JobStage stage) =>
       stage.index < current.index || current == JobStage.settled;
@@ -71,25 +76,53 @@ class ProgressStepper extends StatelessWidget {
       container: true,
       label: '$spoken.',
       excludeSemantics: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final stage in JobStage.values)
-            Expanded(
-              child: _Step(
-                label: jobStageLabel(strings, stage),
-                number: stage.index + 1,
-                done: _isDone(stage),
-                isCurrent: stage == current && !_isDone(stage),
-                attention: needsAttention && stage == current,
-                lineBefore: stage != JobStage.values.first,
-                lineAfter: stage != JobStage.values.last,
-                lineBeforeDone: stage.index <= current.index,
-                lineAfterDone: _isDone(stage),
+      child: compact
+          ? _compactBar(context)
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final stage in JobStage.values)
+                  Expanded(
+                    child: _Step(
+                      label: jobStageLabel(strings, stage),
+                      number: stage.index + 1,
+                      done: _isDone(stage),
+                      isCurrent: stage == current && !_isDone(stage),
+                      attention: needsAttention && stage == current,
+                      lineBefore: stage != JobStage.values.first,
+                      lineAfter: stage != JobStage.values.last,
+                      lineBeforeDone: stage.index <= current.index,
+                      lineAfterDone: _isDone(stage),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _compactBar(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        for (final stage in JobStage.values) ...[
+          if (stage != JobStage.values.first) const SizedBox(width: 4),
+          Expanded(
+            child: Container(
+              height: 6,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(3),
+                color: _isDone(stage)
+                    ? scheme.primary
+                    : stage == current
+                    ? (needsAttention
+                          ? scheme.error
+                          : scheme.primary.withValues(alpha: 0.45))
+                    : scheme.outlineVariant,
               ),
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

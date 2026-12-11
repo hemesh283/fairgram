@@ -4,13 +4,22 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router.dart';
+import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/progress_stepper.dart';
+import '../../widgets/stat_tile.dart';
+import '../../widgets/status_chip.dart';
 import '../login/home_account_actions.dart';
 
-/// Jeweller's home screen: lists all active jobs with status, due date,
-/// karigar name, and a "waiting" badge when entries need confirmation.
+/// Jeweller's home screen, a dashboard (P2.3b):
+/// - three stat tiles: open jobs, fine gold still out with karigars (from
+///   the weight engine's `goldOutMg`), and entries flagged;
+/// - a card per job with its status chip, a "waiting" chip when entries
+///   need the jeweller's confirmation, a slim progress bar, the karigar
+///   and the due date.
 class JewellerHomeScreen extends ConsumerStatefulWidget {
   const JewellerHomeScreen({super.key});
 
@@ -18,19 +27,67 @@ class JewellerHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<JewellerHomeScreen> createState() => _JewellerHomeScreenState();
 }
 
+/// One job on the dashboard with what its card needs.
+typedef _JobRow = ({
+  JobSummary job,
+  JobStage stage,
+  bool hasFlag,
+  JobBalance balance,
+});
+
+/// Everything the dashboard shows, loaded together.
+typedef _Dashboard = ({List<_JobRow> jobs, int goldOutMg, int flaggedCount});
+
 class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
-  late Future<List<JobSummary>> _jobsFuture;
+  late Future<_Dashboard> _dashboardFuture;
 
   @override
   void initState() {
     super.initState();
-    _jobsFuture = ref.read(jobsRepositoryProvider).myJobs();
+    _dashboardFuture = _load();
+  }
+
+  /// Loads the jobs, then each job's entries and agreed balance at once.
+  Future<_Dashboard> _load() async {
+    final ledger = ref.read(ledgerRepositoryProvider);
+    final jobs = await ref.read(jobsRepositoryProvider).myJobs();
+    final rows = await Future.wait(
+      jobs.map((job) async {
+        final (entries, balance) = await (
+          ledger.timeline(job.id),
+          ledger.balance(job.id),
+        ).wait;
+        final statuses = entries.map((e) => e.status);
+        return (
+          job: job,
+          stage: jobStageOf(job.status, statuses),
+          hasFlag: statuses.contains(EntryStatus.flagged),
+          balance: balance,
+          flagged: statuses.where((s) => s == EntryStatus.flagged).length,
+        );
+      }),
+    );
+    return (
+      jobs: [
+        for (final r in rows)
+          (job: r.job, stage: r.stage, hasFlag: r.hasFlag, balance: r.balance),
+      ],
+      goldOutMg: engine.goldOutMg([
+        for (final r in rows)
+          if (r.job.status != JobStatus.settled)
+            (
+              issuedFineMg: r.balance.issuedFineMg,
+              returnedFineMg: r.balance.returnedFineMg,
+            ),
+      ]),
+      flaggedCount: rows.fold(0, (sum, r) => sum + r.flagged),
+    );
   }
 
   Future<void> _refresh() async {
-    final future = ref.read(jobsRepositoryProvider).myJobs();
+    final future = _load();
     setState(() {
-      _jobsFuture = future;
+      _dashboardFuture = future;
     });
     try {
       await future;
@@ -46,17 +103,18 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
 
-    return FutureBuilder<List<JobSummary>>(
-      future: _jobsFuture,
+    return FutureBuilder<_Dashboard>(
+      future: _dashboardFuture,
       builder: (context, snapshot) {
-        final jobs = snapshot.data;
+        final data = snapshot.data;
         final showFab =
-            snapshot.hasData && !snapshot.hasError && (jobs?.isNotEmpty ?? false);
+            snapshot.hasData &&
+            !snapshot.hasError &&
+            (data?.jobs.isNotEmpty ?? false);
 
         return Scaffold(
           appBar: AppBar(
@@ -79,7 +137,7 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
   Widget _buildBody(
     BuildContext context,
     AppLocalizations strings,
-    AsyncSnapshot<List<JobSummary>> snapshot,
+    AsyncSnapshot<_Dashboard> snapshot,
   ) {
     if (snapshot.connectionState == ConnectionState.waiting &&
         !snapshot.hasData &&
@@ -95,11 +153,12 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
       );
     }
 
-    final jobs = snapshot.data ?? const <JobSummary>[];
+    final data = snapshot.data!;
+    final theme = Theme.of(context);
 
     return RefreshIndicator(
       onRefresh: _refresh,
-      child: jobs.isEmpty
+      child: data.jobs.isEmpty
           ? _EmptyJobsView(
               title: strings.noJobsYet,
               subtitle: strings.noJobsSubtitle,
@@ -109,19 +168,29 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView.separated(
+                child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                  itemCount: jobs.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final job = jobs[index];
-                    return _JobCard(
-                      job: job,
-                      onTap: () =>
-                          _openAndRefresh(AppRoutes.jobTimelinePath(job.id)),
-                    );
-                  },
+                  children: [
+                    _StatTiles(data: data),
+                    const SizedBox(height: 24),
+                    Text(
+                      strings.dashboardJobsTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final (index, row) in data.jobs.indexed) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      _JobCard(
+                        row: row,
+                        onTap: () => _openAndRefresh(
+                          AppRoutes.jobTimelinePath(row.job.id),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -129,156 +198,178 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
   }
 }
 
-class _JobCard extends StatelessWidget {
-  const _JobCard({required this.job, required this.onTap});
+/// The three numbers at the top. On a phone, gold out gets the full width
+/// (its number is the longest) and the two counts share a row below,
+/// without icons so their labels have room; from 600 px, all three sit in
+/// one row with icons.
+class _StatTiles extends StatelessWidget {
+  const _StatTiles({required this.data});
 
-  final JobSummary job;
+  final _Dashboard data;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final openJobs = data.jobs
+        .where((r) => r.job.status != JobStatus.settled)
+        .length;
+
+    final goldOut = StatTile(
+      key: const ValueKey('stat-gold-out'),
+      icon: Icons.scale_outlined,
+      label: strings.dashboardGoldOut,
+      value: engine.formatMg(data.goldOutMg),
+      caption: strings.dashboardGoldOutCaption,
+      tone: StatusKind.info,
+    );
+    StatTile open({required bool wide}) => StatTile(
+      key: const ValueKey('stat-open-jobs'),
+      icon: wide ? Icons.work_outline : null,
+      label: strings.dashboardOpenJobs,
+      value: '$openJobs',
+    );
+    StatTile flagged({required bool wide}) => StatTile(
+      key: const ValueKey('stat-flagged'),
+      icon: wide ? Icons.flag_outlined : null,
+      label: strings.dashboardFlagged,
+      value: '${data.flaggedCount}',
+      tone: data.flaggedCount > 0 ? StatusKind.flagged : null,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 600) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 3, child: goldOut),
+                const SizedBox(width: 12),
+                Expanded(flex: 2, child: open(wide: true)),
+                const SizedBox(width: 12),
+                Expanded(flex: 2, child: flagged(wide: true)),
+              ],
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            goldOut,
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: open(wide: false)),
+                  const SizedBox(width: 12),
+                  Expanded(child: flagged(wide: false)),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _JobCard extends StatelessWidget {
+  const _JobCard({required this.row, required this.onTap});
+
+  final _JobRow row;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final job = row.job;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    job.code,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      if (job.waitingForMe > 0)
-                        _Badge(
-                          label: strings.waitingBadge(job.waitingForMe),
-                          backgroundColor: scheme.errorContainer,
-                          foregroundColor: scheme.onErrorContainer,
-                          icon: Icons.hourglass_top,
-                        ),
-                      _StatusBadge(status: job.status),
-                    ],
-                  ),
-                ],
-              ),
-              if (job.description.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(job.description, style: theme.textTheme.bodyLarge),
-              ],
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 16,
-                runSpacing: 6,
-                children: [
-                  _MetaItem(
-                    icon: Icons.handyman_outlined,
-                    text: job.counterpartName,
-                  ),
-                  if (job.dueDate != null)
-                    _MetaItem(
-                      icon: Icons.event_outlined,
-                      text: strings.dueDateLabel(
-                        DateFormat.yMMMd(strings.localeName)
-                            .format(job.dueDate!),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      job.code,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                ],
+                    if (job.description.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(job.description, style: theme.textTheme.bodyLarge),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final JobStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    final (label, bg, fg) = switch (status) {
-      JobStatus.open => (
-        strings.jobStatusOpen,
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
-      ),
-      JobStatus.returned => (
-        strings.jobStatusReturned,
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
-      JobStatus.settled => (
-        strings.jobStatusSettled,
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-      ),
-    };
-
-    return _Badge(label: label, backgroundColor: bg, foregroundColor: fg);
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.label,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    this.icon,
-  });
-
-  final String label;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: foregroundColor),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: foregroundColor,
-                fontWeight: FontWeight.w600,
-              ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              JobStatusChip(status: job.status),
+              if (job.waitingForMe > 0)
+                StatusChip(
+                  label: strings.waitingBadge(job.waitingForMe),
+                  kind: StatusKind.pending,
+                ),
+              if (row.hasFlag)
+                StatusChip(
+                  label: strings.dashboardFlaggedChip,
+                  kind: StatusKind.flagged,
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ProgressStepper(
+            current: row.stage,
+            needsAttention: row.hasFlag,
+            compact: true,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            strings.jobStageStep(
+              row.stage.index + 1,
+              jobStageLabel(strings, row.stage),
             ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 14,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              _MetaItem(
+                icon: Icons.handyman_outlined,
+                text: job.counterpartName,
+              ),
+              if (job.dueDate != null)
+                _MetaItem(
+                  icon: Icons.event_outlined,
+                  text: strings.dueDateLabel(
+                    DateFormat.yMMMd(strings.localeName).format(job.dueDate!),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

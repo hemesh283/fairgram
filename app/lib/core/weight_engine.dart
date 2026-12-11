@@ -185,6 +185,27 @@ Reconciliation reconcile(List<WeightLine> lines, int wastageBp) {
   );
 }
 
+/// Fine gold still out with karigars, in milligrams, for the jeweller's
+/// dashboard: for each job, agreed fine gold issued minus agreed fine gold
+/// returned, never below 0, added up.
+///
+/// Pass only jobs that are not settled yet (a settled job's gold is
+/// accounted for). A job where more came back than went out (a typing
+/// mistake, `looksWrong`) counts as 0, so it can't hide gold out on
+/// another job. Display only: the database has no total like this.
+///
+/// A-214 with only the issue agreed: 45800. After both returns: 1603.
+int goldOutMg(Iterable<({int issuedFineMg, int returnedFineMg})> jobs) {
+  var total = 0;
+  for (final job in jobs) {
+    _checkNotNegative(job.issuedFineMg, 'issuedFineMg');
+    _checkNotNegative(job.returnedFineMg, 'returnedFineMg');
+    final out = job.issuedFineMg - job.returnedFineMg;
+    if (out > 0) total += out;
+  }
+  return total;
+}
+
 void _checkNotNegative(int value, String name) {
   if (value < 0) throw ArgumentError.value(value, name, 'must not be negative');
 }
