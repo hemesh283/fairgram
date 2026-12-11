@@ -6,6 +6,27 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 18:01 · Hemesh · P1.3 · Screen language follows the logged-in profile
+**What:** After login, every screen is in the logged-in person's own language (`Profile.language`): the demo karigar sees Kannada even on an English phone. Before login, and after Log out, the device's language is used (English if the device's language isn't en/kn/hi). Switch role changes the language with the person.
+**Why:**
+- **Why it matters:** a karigar's phone is often set to English while he reads Kannada. The AI text already followed the profile (H4.5); the buttons and labels didn't.
+- **How it works:** `appLocaleFor(profile)` picks the language, and `FairGramApp` passes it to `MaterialApp.router(locale: …)`. Every log in, log out and Switch role ends with a screen change, so the app listens to the router and checks the profile on each change. It switches just after the frame, and only when the language really changes.
+- **No contract change:** `AuthRepository` has no "login changed" event, and adding one would change the app contract. Rejected: rebuilding the whole app straight from the router's notice. Tried first, it failed with "setState() called during build", because the router announces the first screen while Flutter is still building.
+**Files:**
+- `app/lib/main.dart`: `appLocaleFor`, and `FairGramApp` is now stateful and follows the router to update `locale`
+- `app/test/app_locale_test.dart` (new, 8 tests): `appLocaleFor` for nobody / en / kn / hi / an unknown language; before login the device's Hindi is used; an unknown device language falls back to English; the karigar on an English phone sees Kannada, and Switch role to the jeweller goes back to English; Log out returns to the device's language; the profile's language wins over the device's
+- `app/test/helpers/profile_language.dart` (new): `speakDeviceLanguage(store)` gives both demo profiles the test device's language
+- **Changed tests:** `app_test.dart`, `login_screen_test.dart`, `home_account_actions_test.dart`, and in `app/test/features/` `issue/new_job_screen_test.dart`, `jobs/job_timeline_screen_test.dart`, `k6_polish_test.dart`, `karigar/karigar_home_screen_test.dart`, `reconcile/reconcile_screen_test.dart`, `returns/return_screen_test.dart`, `settlement_labels_screens_test.dart`. After this change, 48 screen tests failed. They check English text while signed in as the Kannada karigar, or they check Kannada/Hindi by setting the *device* language, which no longer decides after login. Each setup now calls `speakDeviceLanguage`, so the language a test checks is the one the app shows. No assertion was removed or loosened. The Listen test now gives the karigar's profile Kannada while the screen is English, so it proves `readAloud` gets the *profile's* language, which is stronger than before.
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (285 = 277 + 8 new).
+**To check (Hemesh):** no new strings in this step. In Chrome (English browser), log in as the karigar: the whole karigar home should be in Kannada.
+**Learned:** `MaterialApp(locale: …)` forces a language; `null` means "use the device's". A widget can listen to any `ChangeNotifier` (here the router's `routerDelegate`). If a notice can arrive *during* a build, `addPostFrameCallback` waits until the frame is drawn before calling `setState`.
+**Problems:**
+- "setState() during build" on the first try (see Why).
+- My first round of test fixes ran `dart format test`, which re-wrapped many test files this step doesn't otherwise change. All test files were put back from the last commit and only the setup lines re-applied, so each test file's diff is a few lines.
+- The helper first read `platformDispatcher.locale`, but the tests set `localesTestValue` (the list), so the kn/hi tests stayed English. It now reads `locales.first`.
+- `git status` still lists `new_job_screen.dart`, `return_screen.dart` and `jeweller_home_screen_test.dart` for line endings only (`git diff` shows nothing), so they're left out of the commit.
+
 ### 2026-12-11 17:42 · Hemesh · P1.2 · Translated settlement labels, Reset demo text, Switch role on both homes
 **What:**
 - **Settlement labels:** settlement choices are now always shown as translated labels. The timeline and the karigar's waiting cards used to show the raw note, such as `karigarReturnsGold: by Friday`. The dispute agent's three fixed options are translated too.

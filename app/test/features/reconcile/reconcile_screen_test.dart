@@ -7,6 +7,8 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<FakeStore> _createAgreedDemoStore({
@@ -59,7 +61,7 @@ Future<ProviderContainer> _openReconcile(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [fakeStoreProvider.overrideWithValue(fakeStore)],
+      overrides: [fakeStoreProvider.overrideWithValue(speakDeviceLanguage(fakeStore))],
       child: const FairGramApp(),
     ),
   );

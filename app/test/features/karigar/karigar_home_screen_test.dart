@@ -12,6 +12,8 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _SpyAiRepository extends FakeAiRepository {
@@ -67,7 +69,7 @@ Future<ProviderContainer> _openKarigarHome(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        fakeStoreProvider.overrideWithValue(fakeStore),
+        fakeStoreProvider.overrideWithValue(speakDeviceLanguage(fakeStore)),
         if (aiRepository != null)
           aiRepositoryProvider.overrideWithValue(aiRepository),
         if (voiceEnabled != null)
@@ -232,6 +234,17 @@ void main() {
       store: store,
       aiRepository: spyAi,
       voiceEnabled: true,
+    );
+
+    // The screen is in English (see speakDeviceLanguage). Give his profile
+    // another language without leaving the screen: Listen must send the
+    // profile's language, not the screen's.
+    final karigar = store.profiles[demoKarigarId]!;
+    store.profiles[demoKarigarId] = Profile(
+      id: karigar.id,
+      role: karigar.role,
+      name: karigar.name,
+      language: 'kn',
     );
 
     await tester.ensureVisible(find.text('Listen'));

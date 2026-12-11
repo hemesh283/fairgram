@@ -1,10 +1,21 @@
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fairgram/data/fake_repositories.dart';
+import 'package:fairgram/data/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> startApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: FairGramApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        fakeStoreProvider.overrideWithValue(speakDeviceLanguage(FakeStore())),
+      ],
+      child: const FairGramApp(),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

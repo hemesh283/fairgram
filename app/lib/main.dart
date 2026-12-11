@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'data/app_config.dart';
+import 'data/models.dart';
+import 'data/providers.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -24,19 +28,78 @@ Future<void> main() async {
   runApp(const ProviderScope(child: FairGramApp()));
 }
 
-class FairGramApp extends ConsumerWidget {
+/// The screen language for [profile]: the logged-in person's own language
+/// (`en`, `kn` or `hi`). Null before login, or for a language the app has
+/// no text for; Flutter then uses the device's language, and English when
+/// the device's language isn't one of ours.
+Locale? appLocaleFor(Profile? profile) {
+  if (profile == null) return null;
+  final wanted = Locale(profile.language);
+  final supported = AppLocalizations.supportedLocales.any(
+    (l) => l.languageCode == wanted.languageCode,
+  );
+  return supported ? wanted : null;
+}
+
+class FairGramApp extends ConsumerStatefulWidget {
   const FairGramApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(routerProvider);
+  ConsumerState<FairGramApp> createState() => _FairGramAppState();
+}
 
+/// Keeps the screen language in step with whoever is logged in.
+///
+/// Every log in, log out and Switch role ends by opening another screen, and
+/// the router tells its listeners about every screen change. So on each
+/// change the app looks at the logged-in profile again, with no change to the
+/// repositories. The router can announce a change while Flutter is still
+/// building (the very first screen), so the language is switched just after
+/// that frame, and only when it actually changes.
+class _FairGramAppState extends ConsumerState<FairGramApp> {
+  Locale? _locale;
+  GoRouter? _listenedRouter;
+
+  void _onRouteChanged() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final next = appLocaleFor(
+        ref.read(authRepositoryProvider).currentProfile,
+      );
+      if (next != _locale) setState(() => _locale = next);
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  void _listenTo(GoRouter router) {
+    if (identical(router, _listenedRouter)) return;
+    _listenedRouter?.routerDelegate.removeListener(_onRouteChanged);
+    router.routerDelegate.addListener(_onRouteChanged);
+    _listenedRouter = router;
+  }
+
+  @override
+  void dispose() {
+    _listenedRouter?.routerDelegate.removeListener(_onRouteChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final router = ref.watch(routerProvider);
+    _listenTo(router);
+    return _app(router, _locale);
+  }
+
+  Widget _app(GoRouter router, Locale? locale) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      // The logged-in person's language; null = the device's language.
+      locale: locale,
       theme: buildAppTheme(),
       routerConfig: router,
       // Our strings plus Flutter's own (back-button tooltips, dates) in
-      // English, Kannada and Hindi. The phone's language picks one.
+      // English, Kannada and Hindi.
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,

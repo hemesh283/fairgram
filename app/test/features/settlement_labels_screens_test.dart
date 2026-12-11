@@ -8,6 +8,8 @@ import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A-214 with a settlement proposed by the jeweller, waiting for the karigar.
@@ -33,7 +35,7 @@ Future<void> _open(
 ) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [fakeStoreProvider.overrideWithValue(store)],
+      overrides: [fakeStoreProvider.overrideWithValue(speakDeviceLanguage(store))],
       child: const FairGramApp(),
     ),
   );
