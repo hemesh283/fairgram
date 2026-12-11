@@ -6,6 +6,21 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 14:20 · Hemesh · H4.3 · Edge Function agent-dispute
+**What:** Added the Edge Function `agent-dispute`. It works like `agent-reconcile` and uses the same shared steps, but asks the Lyzr dispute mediator agent for both sides' positions and fair settle options. It returns `{ ok, content: { positions, options: [{ option, when_fair }], note }, cached, createdAt }`, or `{ error }`. It isn't deployed yet (H4.5).
+**Why:** It gives the "Help us settle" card the facts of a dispute in plain words. The agent explains and suggests; both people decide.
+- **What the agent gets:** the same balance numbers as reconcile, plus every flagged entry with its gross, stone and fine weight (written like `formatMg`), each side's decision and their comments. It also gets the karigar's usual agreed wastage and the list of allowed settle options.
+- **Usual wastage (Hemesh chose option 1):** the average of the *agreed* wastage rates (`wastage_bp`) on the pair's other jobs, rounded half up to a whole basis point. It averages agreed percentages, not gold, so no new gold formula is needed. It covers only this jeweller and karigar's jobs, because the caller can see only those, so both sides get the same input. With no other jobs it says so in words.
+- **Reply check:** `positions` must be a non-empty list of text, and every option must be one of the agent's three schema values ("karigar returns the gold", "deduct from labour", "accept with a reason") with a `when_fair`. `note` must be text. Extra fields, such as a "verdict", are dropped and never saved. The number guard from H4.2 applies to every field.
+**Files:**
+- `supabase/functions/agent-dispute/dispute.ts`: the mediator's input, `averageBp`, `SETTLE_OPTIONS` and the reply check
+- `supabase/functions/agent-dispute/index.ts`: the HTTP wrapper; reads `LYZR_API_KEY` and `LYZR_DISPUTE_AGENT_ID` from the environment
+- `supabase/functions/agent-dispute/dispute_test.ts`: 8 tests with a mocked Lyzr reply: `averageBp` rounding; the full input for a flagged scrap return (0.550 g gross, 0.504 g fine, "I gave back 0.600 g" from the karigar, usual wastage 2.75%); "no other jobs" in words; reuse, and asking again after a new flag; a worked-out "0.250 g of 22K" refused; eight wrong shapes each refused with their own error message; extra fields dropped; someone else's job is a 404 with Lyzr never asked
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `npx deno test supabase/functions/`: "ok | 43 passed | 0 failed". `npx deno check supabase/functions/agent-dispute/index.ts`: no errors. `npx deno lint` and `npx deno fmt` on the new folder: clean. Mutation check: with the allowed-options check switched off, "replies in the wrong shape are refused" fails.
+**Learned:** A mutation check (break the code on purpose and see a test fail) checks the *test*. Here it showed a test passing for the wrong reason (see Problems).
+**Problems:** The first time, switching off the options check did *not* fail any test. The wrong-shape replies reused a sample reply that mentions the flagged scrap's 0.600 g, but that test's fake database had no flag, so the number guard refused every reply before the shape was even checked. Now each bad reply runs with the flag present and must fail with its own error message, and the mutation check fails as it should. The "extra fields" test had the same cause and got the same fix.
+
 ### 2026-12-11 13:55 · Hemesh · H4.2 · Edge Function agent-reconcile and the shared Lyzr code
 **What:** Added the Edge Function `agent-reconcile`. It takes `{ jobId, language }` from a logged-in user, reads the job's numbers from `job_balances` and asks the Lyzr reconcile explainer agent to explain them. It checks the reply and saves it to `agent_notes`, then returns `{ ok, content: { text }, cached, createdAt }`. On any failure it returns `{ error }` with a plain message and never makes up text. It isn't deployed or used by the app yet (H4.4, H4.5).
 **Why:** The steps `agent-dispute` will share are in `supabase/functions/_shared/`. Each function only says what its agent gets and what a good reply looks like.
