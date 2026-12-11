@@ -6,6 +6,20 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 13:25 · Hemesh · H4.1 · agent_notes table for the Lyzr answers
+**What:** A new migration adds `agent_notes`, where the Edge Functions `agent-reconcile` and `agent-dispute` (next steps) will save each Lyzr answer. Its columns are `job_id`, `kind` (`reconcile`/`dispute`), `language` (`en`/`kn`/`hi`), `input_hash`, `content` (jsonb object) and `created_at`. It's append-only like the ledger. Only the job's jeweller and karigar can read it, and only the functions (`service_role`) can add to it.
+**Why:** Saving answers lets both parties see the same explanation, and lets the functions reuse an answer instead of paying Lyzr again.
+- **`input_hash` (an extra column):** the SHA-256 of the exact input given to the agent. If nothing in the job changed, the input and the hash are the same, so the saved answer is reused. Any new agreed entry, flag or settlement changes the numbers, so the hash changes and Lyzr is asked again.
+- **The app can't write notes:** otherwise a modified app could save a made-up "AI explanation".
+- **Rejected:** an `updated_at` column with a stored note that gets overwritten. That breaks append-only and loses the history of what each side was shown.
+**Files:**
+- `supabase/migrations/20261211131500_agent_notes.sql`: the table, its checks, a lookup index, the append-only trigger (the same `reject_change` as the ledger), grants and the read policy
+- `supabase/tests/90_agent_notes.test.sql`: service_role adds and finds a note; a bad kind, language, hash or content is refused; both parties read it; a party can't insert, update or delete; an outsider sees nothing; anon is refused; service_role can't update or delete; even the owner is stopped by the append-only trigger
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `PGHOST=localhost PGPORT=54329 PGUSER=postgres bash supabase/tests/run.sh` on a throwaway local Postgres 18: PASS for all nine files, "All database tests passed." Mutation check: with the read policy changed to `using (true)`, 90_agent_notes fails with "FAIL outsider: no notes: expected 0, got 1". Restored afterwards.
+**Learned:** A `check` constraint is a rule the database tests on every insert, such as "kind must be reconcile or dispute". Postgres names it `<table>_<column>_check`, and the tests look for that name in the error. The tests schema can't be used by `service_role`, so that part of the test catches its "permission denied" error (`insufficient_privilege`) directly with `begin … exception … end`.
+**Problems:** —
+
 ### 2026-12-11 12:46 · Hemesh · H3 check · Reset demo works on the phone
 **What:** H3 checked end to end on the real project. Hemesh ran `flutter run --dart-define-from-file=env.json` on his phone, moved the demo on, then used Reset demo on the login screen. It reset, and a fresh A-214 was ready. This closes the "[to be added by Hemesh]" line in the H3.3 entry below, which stays as it was, because old entries are never edited.
 **Why:** H3's done-when ("Reset gives a fresh A-214") needed the real app, Edge Function and database together, not just tests.
