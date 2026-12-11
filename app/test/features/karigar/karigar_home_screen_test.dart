@@ -4,6 +4,8 @@ import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/data/repositories.dart';
+import 'package:fairgram/data/supabase_repositories.dart';
+import 'package:fairgram/data/voice_player.dart';
 import 'package:fairgram/features/jobs/job_timeline_screen.dart';
 import 'package:fairgram/features/karigar/karigar_home_screen.dart';
 import 'package:fairgram/features/login/login_screen.dart';
@@ -12,8 +14,12 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show FunctionException, FunctionResponse;
 
+import '../../helpers/fake_voice_player.dart';
 import '../../helpers/profile_language.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 class _SpyAiRepository extends FakeAiRepository {
@@ -62,6 +68,7 @@ Future<ProviderContainer> _openKarigarHome(
   FakeStore? store,
   bool signIn = true,
   AiRepository? aiRepository,
+  VoicePlayer? voicePlayer,
   bool? voiceEnabled,
   JobsRepository Function(FakeStore store)? jobsRepository,
 }) async {
@@ -72,6 +79,8 @@ Future<ProviderContainer> _openKarigarHome(
         fakeStoreProvider.overrideWithValue(speakDeviceLanguage(fakeStore)),
         if (aiRepository != null)
           aiRepositoryProvider.overrideWithValue(aiRepository),
+        if (voicePlayer != null)
+          voicePlayerProvider.overrideWithValue(voicePlayer),
         if (voiceEnabled != null)
           voiceEnabledProvider.overrideWithValue(voiceEnabled),
         if (jobsRepository != null)
@@ -142,12 +151,12 @@ void main() {
     expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
   });
 
-  test('voice is off by default (AppConfig.voiceEnabled)', () {
+  test('voice is on since H5.2 (AppConfig.voiceEnabled)', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    expect(AppConfig.voiceEnabled, isFalse);
-    expect(container.read(voiceEnabledProvider), isFalse);
+    expect(AppConfig.voiceEnabled, isTrue);
+    expect(container.read(voiceEnabledProvider), isTrue);
   });
 
   testWidgets('voice off: no Listen button, Confirm and flag still there', (
@@ -252,7 +261,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(spyAi.calls, [(expectedEntryId, 'kn')]);
-    expect(find.text('Voice summary ready.'), findsOneWidget);
+    // The fake plays nothing, so the button is ready again at once; the
+    // old "Voice summary ready" snackbar is gone.
+    expect(find.text('Voice summary ready.'), findsNothing);
+    expect(find.text('Listen'), findsOneWidget);
   });
 
   testWidgets('Listen button shows error snackbar when readAloud fails', (
@@ -276,6 +288,199 @@ void main() {
       find.text('Could not load voice summary. Please try again.'),
       findsOneWidget,
     );
+  });
+
+  group('Listen with read-aloud (fake function, fake player)', () {
+    const url =
+        'https://x.supabase.co/storage/v1/object/sign/voice/e1/kn-ab.wav?token=t';
+
+    /// The real repository with the function call replaced; records calls.
+    (SupabaseAiRepository, List<Map<String, dynamic>>) realAi(
+      FakeVoicePlayer player, {
+      bool fail = false,
+    }) {
+      final calls = <Map<String, dynamic>>[];
+      final repo = SupabaseAiRepository.withInvoke((name, body) async {
+        expect(name, 'read-aloud');
+        calls.add(body);
+        if (fail) {
+          throw const FunctionException(
+            status: 502,
+            details: {
+              'error': 'The voice service answered with an error (500)',
+            },
+          );
+        }
+        return FunctionResponse(
+          data: {'ok': true, 'url': url, 'cached': false},
+          status: 200,
+        );
+      }, player);
+      return (repo, calls);
+    }
+
+    testWidgets('success plays the URL once and shows a playing state', (
+      tester,
+    ) async {
+      final player = FakeVoicePlayer();
+      final calls = <Map<String, dynamic>>[];
+      final repo = SupabaseAiRepository.withInvoke((name, body) async {
+        calls.add(body);
+        return FunctionResponse(
+          data: {'ok': true, 'url': url, 'cached': false},
+          status: 200,
+        );
+      }, player);
+      final store = FakeStore(clock: () => DateTime(2026, 12, 9));
+      await _openKarigarHome(
+        tester,
+        store: store,
+        aiRepository: repo,
+        voicePlayer: player,
+        voiceEnabled: true,
+      );
+
+      await tester.ensureVisible(find.text('Listen'));
+      await tester.tap(find.text('Listen'));
+      await tester.pumpAndSettle();
+
+      expect(calls, hasLength(1));
+      expect(calls.single['entryId'], store.entries.single.id);
+      expect(player.played, [Uri.parse(url)]);
+      expect(find.text('Playing · tap to stop'), findsOneWidget);
+      expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow), findsNothing);
+      expect(find.text('Voice summary ready.'), findsNothing);
+      final button = find.ancestor(
+        of: find.text('Playing · tap to stop'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      );
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+
+      // The summary plays to its end: the button is ready again.
+      player.finish();
+      await tester.pumpAndSettle();
+      expect(find.text('Listen'), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(player.played, hasLength(1)); // played once
+    });
+
+    testWidgets('a tap while playing stops it, with no new call', (
+      tester,
+    ) async {
+      final player = FakeVoicePlayer();
+      var calls = 0;
+      final repo = SupabaseAiRepository.withInvoke((name, body) async {
+        calls++;
+        return FunctionResponse(
+          data: {'ok': true, 'url': url, 'cached': true},
+          status: 200,
+        );
+      }, player);
+      await _openKarigarHome(
+        tester,
+        aiRepository: repo,
+        voicePlayer: player,
+        voiceEnabled: true,
+      );
+
+      await tester.ensureVisible(find.text('Listen'));
+      await tester.tap(find.text('Listen'));
+      await tester.pumpAndSettle();
+      expect(player.isPlaying, isTrue);
+
+      await tester.tap(find.text('Playing · tap to stop'));
+      await tester.pumpAndSettle();
+
+      expect(player.stops, 1);
+      expect(player.isPlaying, isFalse);
+      expect(calls, 1);
+      expect(player.played, hasLength(1));
+      expect(find.text('Listen'), findsOneWidget);
+    });
+
+    testWidgets('an error shows listenFailedMessage and plays nothing', (
+      tester,
+    ) async {
+      final player = FakeVoicePlayer();
+      final (repo, calls) = realAi(player, fail: true);
+      await _openKarigarHome(
+        tester,
+        aiRepository: repo,
+        voicePlayer: player,
+        voiceEnabled: true,
+      );
+
+      await tester.ensureVisible(find.text('Listen'));
+      await tester.tap(find.text('Listen'));
+      await tester.pumpAndSettle();
+
+      expect(calls, hasLength(1));
+      expect(player.played, isEmpty);
+      expect(
+        find.text('Could not load voice summary. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Listen'), findsOneWidget);
+    });
+
+    testWidgets('audio that cannot play shows listenFailedMessage', (
+      tester,
+    ) async {
+      final player = FakeVoicePlayer(failPlay: true);
+      final repo = SupabaseAiRepository.withInvoke(
+        (name, body) async => FunctionResponse(
+          data: {'ok': true, 'url': url, 'cached': true},
+          status: 200,
+        ),
+        player,
+      );
+      await _openKarigarHome(
+        tester,
+        aiRepository: repo,
+        voicePlayer: player,
+        voiceEnabled: true,
+      );
+
+      await tester.ensureVisible(find.text('Listen'));
+      await tester.tap(find.text('Listen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Could not load voice summary. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Listen'), findsOneWidget);
+    });
+
+    for (final language in ['en', 'kn', 'hi', 'ta']) {
+      testWidgets('his chosen language ($language) is sent', (tester) async {
+        final store = FakeStore(clock: () => DateTime(2026, 12, 9));
+        final player = FakeVoicePlayer();
+        final (repo, calls) = realAi(player);
+        await _openKarigarHome(
+          tester,
+          store: store,
+          aiRepository: repo,
+          voicePlayer: player,
+          voiceEnabled: true,
+        );
+
+        final karigar = store.profiles[demoKarigarId]!;
+        store.profiles[demoKarigarId] = Profile(
+          id: karigar.id,
+          role: karigar.role,
+          name: karigar.name,
+          language: language,
+        );
+
+        await tester.ensureVisible(find.text('Listen'));
+        await tester.tap(find.text('Listen'));
+        await tester.pumpAndSettle();
+
+        expect(calls.single['language'], language);
+      });
+    }
   });
 
   testWidgets('pull to refresh loads newly issued entries', (tester) async {

@@ -7,12 +7,12 @@ import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
-import '../../data/language_choice.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../login/home_account_actions.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/listen_button.dart';
 import '../../widgets/settlement_labels.dart';
 import '../../widgets/status_chip.dart';
 
@@ -39,7 +39,6 @@ typedef _KarigarHomeData = ({
 class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
   late Future<_KarigarHomeData> _dataFuture;
   final Set<String> _busyEntryIds = {};
-  final Set<String> _listeningEntryIds = {};
 
   @override
   void initState() {
@@ -76,26 +75,6 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
     await context.push(AppRoutes.jobTimelinePath(jobId));
     if (mounted) {
       await _refresh();
-    }
-  }
-
-  Future<void> _listen(LedgerEntryView entry) async {
-    if (_listeningEntryIds.contains(entry.id)) return;
-    final strings = AppLocalizations.of(context);
-    final language = aiLanguage(ref);
-
-    setState(() => _listeningEntryIds.add(entry.id));
-    try {
-      await ref.read(aiRepositoryProvider).readAloud(entry.id, language);
-      if (!mounted) return;
-      _showSnackBar(strings.voiceReadyMessage);
-    } catch (_) {
-      if (!mounted) return;
-      _showSnackBar(strings.listenFailedMessage, isError: true);
-    } finally {
-      if (mounted) {
-        setState(() => _listeningEntryIds.remove(entry.id));
-      }
     }
   }
 
@@ -210,8 +189,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
                       _WaitingEntryCard(
                         entry: entry,
                         busy: _busyEntryIds.contains(entry.id),
-                        listening: _listeningEntryIds.contains(entry.id),
-                        onListen: voiceEnabled ? () => _listen(entry) : null,
+                        showListen: voiceEnabled,
                         onConfirm: () => _confirm(entry),
                         onFlag: () => _flag(entry),
                         onOpenJob: () => _openJob(entry.jobId),
@@ -312,8 +290,7 @@ class _WaitingEntryCard extends StatelessWidget {
   const _WaitingEntryCard({
     required this.entry,
     required this.busy,
-    required this.listening,
-    required this.onListen,
+    required this.showListen,
     required this.onConfirm,
     required this.onFlag,
     required this.onOpenJob,
@@ -321,10 +298,9 @@ class _WaitingEntryCard extends StatelessWidget {
 
   final LedgerEntryView entry;
   final bool busy;
-  final bool listening;
 
-  /// Null when the voice switch is off: the Listen button is not shown.
-  final VoidCallback? onListen;
+  /// False when the voice switch is off: the Listen button is not shown.
+  final bool showListen;
   final VoidCallback onConfirm;
   final VoidCallback onFlag;
 
@@ -422,26 +398,8 @@ class _WaitingEntryCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          if (onListen != null) ...[
-            FilledButton.tonalIcon(
-              onPressed: busy || listening ? null : onListen,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(minTouchTarget, minTouchTarget),
-                textStyle: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-                iconSize: 28,
-              ),
-              icon: listening
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    )
-                  : const Icon(Icons.play_arrow),
-              label: Text(strings.listenButton),
-            ),
+          if (showListen) ...[
+            ListenButton(entryId: entry.id, enabled: !busy),
             const SizedBox(height: 10),
           ],
           GoldButton(

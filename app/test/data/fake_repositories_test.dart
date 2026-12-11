@@ -64,7 +64,7 @@ void main() {
       expect(r.demo, isA<FakeDemoRepository>());
     });
 
-    test('real data: Supabase for auth, jobs, ledger and demo; AI fake',
+    test('real data: Supabase for auth, jobs, ledger, AI and demo',
         () async {
       // A client that is never used to connect: only the wiring is checked.
       final client = SupabaseClient('http://localhost:54321', 'test-key');
@@ -80,10 +80,13 @@ void main() {
       expect(r.ledger, isA<SupabaseLedgerRepository>());
       expect(r.ai, isA<SupabaseAiRepository>());
       expect(r.demo, isA<SupabaseDemoRepository>());
-      // explainBalance and disputeHelp call the Edge Functions (tested in
-      // supabase_ai_repository_test.dart). readAloud is still a sample
-      // until H5, for any entry id.
-      expect((await r.ai.readAloud('any-entry', 'kn')).path, endsWith('.mp3'));
+      // explainBalance, disputeHelp and (since H5.2) readAloud call the
+      // Edge Functions (tested in supabase_ai_repository_test.dart).
+      // readAloud plays through the app's one voice player.
+      expect(
+        (r.ai as SupabaseAiRepository).player,
+        same(container.read(voicePlayerProvider)),
+      );
     });
   });
 

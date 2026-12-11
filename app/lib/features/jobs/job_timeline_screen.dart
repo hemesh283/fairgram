@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/listen_button.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/progress_stepper.dart';
 import '../../widgets/settlement_labels.dart';
@@ -257,6 +258,7 @@ class _JobTimelineScreenState extends ConsumerState<JobTimelineScreen> {
                       child: _TimelineEntryCard(
                         entry: data.entries[i],
                         busy: _busyEntryIds.contains(data.entries[i].id),
+                        showListen: ref.watch(voiceEnabledProvider),
                         onConfirm: () => _confirm(data.entries[i]),
                         onFlag: () => _flag(data.entries[i]),
                       ),
@@ -517,12 +519,16 @@ class _TimelineEntryCard extends StatelessWidget {
   const _TimelineEntryCard({
     required this.entry,
     required this.busy,
+    required this.showListen,
     required this.onConfirm,
     required this.onFlag,
   });
 
   final LedgerEntryView entry;
   final bool busy;
+
+  /// The voice switch: shows "Listen" on every entry.
+  final bool showListen;
   final VoidCallback onConfirm;
   final VoidCallback onFlag;
 
@@ -609,6 +615,10 @@ class _TimelineEntryCard extends StatelessWidget {
           Divider(height: 1, color: scheme.outlineVariant),
           const SizedBox(height: 10),
           _WhoConfirmed(entry: entry),
+          if (showListen) ...[
+            const SizedBox(height: 14),
+            ListenButton(entryId: entry.id, enabled: !busy),
+          ],
           if (entry.waitingForMe) ...[
             const SizedBox(height: 14),
             _EntryActions(busy: busy, onConfirm: onConfirm, onFlag: onFlag),

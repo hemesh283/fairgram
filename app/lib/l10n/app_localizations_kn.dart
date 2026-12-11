@@ -225,6 +225,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get voiceReadyMessage => 'ಧ್ವನಿ ಸಾರಾಂಶ ಸಿದ್ಧವಾಗಿದೆ.';
 
   @override
+  String get listenPlayingButton => 'ಕೇಳಿಸುತ್ತಿದೆ · ನಿಲ್ಲಿಸಲು ಒತ್ತಿ';
+
+  @override
   String get listenFailedMessage =>
       'ಧ್ವನಿ ಸಾರಾಂಶವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 

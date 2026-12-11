@@ -6,6 +6,74 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 00:52 · Hemesh · H5.2 · The app plays the read-aloud voice; Listen on the karigar home and the timeline
+**What:**
+- **Voice is on:** `AppConfig.voiceEnabled = true`.
+- **Real `readAloud`:** `SupabaseAiRepository.readAloud` calls the `read-aloud` Edge Function with `{ entryId, language }`, starts playing the returned link and returns it.
+- **New Listen button:** one shared `ListenButton` replaces the karigar home's own button and is also on every entry card in the job timeline. It has three looks, all at least 56 px tall:
+  - ▶ "Listen"
+  - a spinner while the audio is being made or fetched
+  - ■ "Playing · tap to stop" while it plays; a second tap stops it
+- **Snackbars:** the old "Voice summary ready" snackbar is gone. Errors still show `listenFailedMessage`.
+- **Android:** the manifest now asks for the INTERNET permission.
+**Why:**
+- **Package: `audioplayers` 6.8.1.** It plays a URL on both Android and web from one API, `play(UrlSource(url))`, and tells us when playback ends (`onPlayerComplete`).
+  - `just_audio` was rejected: it is bigger, and its web and Android setup has more moving parts than "play a WAV link".
+  - Decoding the audio ourselves was rejected: we'd need platform code.
+- **Screens never import `audioplayers`:** a small `VoicePlayer` in `app/lib/data/voice_player.dart` wraps it, read through `voicePlayerProvider`.
+  - The repository uses the player to start playback.
+  - The button uses it to stop playback and to know when it ends (`player.done`).
+  - Tests swap in a fake player, so there's no sound and no plugin.
+  - The real player only creates the platform player on the first `play`, so building screens and tests never touches the plugin.
+- **One player for the whole app:** only one summary plays at a time. Listen on another entry stops the first, and leaving the screen stops what that button was playing.
+- **The contract doesn't change:** `readAloud(entryId, language)` still returns a `Uri`, and the fake repository is unchanged (it plays nothing, so on fake data the button is ready again at once). The language is the one from the L1 switch (`aiLanguage`), as for the AI explanations.
+- **Errors:** read-aloud failures are an `AiException`, and so are a 200 without a proper http(s) link and audio the player can't open ("Could not play the voice summary."). The button shows `listenFailedMessage` for all of them.
+- **The timeline too:** on every entry, not just the karigar's waiting ones, because both sides may want to hear an entry. It was simple once the button was its own widget.
+**Files:**
+- `app/pubspec.yaml`, `app/pubspec.lock`: `audioplayers: ^6.8.1` (added with `flutter pub add`, `PUB_CACHE=D:\PubCache`)
+- `app/android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`
+- `app/lib/data/voice_player.dart` (new): `VoicePlayer` and `AudioplayersVoicePlayer`
+- `app/lib/data/supabase_repositories.dart`: `SupabaseAiRepository(client, player)`, the real `readAloud`. The function call shared with `_ask` is now `_call`. The import of the fake for the sample voice is gone.
+- `app/lib/data/providers.dart`: `voicePlayerProvider`; `aiRepositoryProvider` passes it in
+- `app/lib/data/app_config.dart`: `voiceEnabled = true`
+- `app/lib/widgets/listen_button.dart` (new): `ListenButton`
+- `app/lib/features/karigar/karigar_home_screen.dart`: uses `ListenButton`; its own listen code and state are removed
+- `app/lib/features/jobs/job_timeline_screen.dart`: `ListenButton` on each entry card when voice is on
+- `app/lib/l10n/app_{en,kn,hi,ta}.arb` and the generated `app_localizations*.dart`: `listenPlayingButton`:
+  - en: "Playing · tap to stop"
+  - kn: "ಕೇಳಿಸುತ್ತಿದೆ · ನಿಲ್ಲಿಸಲು ಒತ್ತಿ"
+  - hi: "चल रहा है · रोकने के लिए दबाएँ"
+  - ta: "ஒலிக்கிறது · நிறுத்த அழுத்தவும்"
+- `app/test/helpers/fake_voice_player.dart` (new): records what was played and how often it was stopped; a test can end playback with `finish()`
+- `app/test/data/supabase_ai_repository_test.dart`: the fake player is passed in. The old "readAloud is still a sample" test is replaced by 5 tests:
+  - the right function, entry id and language are sent, the URL plays once and is returned
+  - a cached answer plays the same way
+  - 0/400/401/404/502/503 are `AiException` with nothing played
+  - six bad 200 answers, including a `file://` link, are errors
+  - audio that can't play is an error
+- `app/test/features/karigar/karigar_home_screen_test.dart`:
+  - "voice is off by default" is now "voice is on since H5.2" (the switch changed on purpose)
+  - the spy test no longer expects "Voice summary ready."
+  - new tests with the real repository, a fake function call and the fake player:
+    - success plays the URL once and shows ■ "Playing · tap to stop" at least 56 px tall; when playback ends, the button is back to ▶ Listen
+    - a tap while playing stops it, with no second function call
+    - a function error and audio that can't play both show `listenFailedMessage`
+    - en/kn/hi/ta: his chosen language is sent
+- `app/test/features/jobs/job_timeline_screen_test.dart`: voice on shows Listen (56 px); voice off hides it; Listen on the timeline plays the entry and a second tap stops it
+- `app/test/data/fake_repositories_test.dart`: the real-data wiring test checks that the real AI repository uses the app's one voice player, in place of the old sample-link line
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `flutter analyze`: "No issues found!"
+- `flutter test`: "All tests passed!" (510 = 495 + 15 new)
+- **Mutation check:** with the stop on a second tap removed, "a tap while playing stops it" fails. Restored.
+- Not yet on the phone or against the real project: that's H5.3. The Android build runs in Hemesh's terminal.
+**Learned:**
+- A `Future` that completes "when playback ends" (`player.done`) lets the button wait in one `await` and reset itself afterwards, whether the audio finished, was stopped or a new summary took over.
+- Riverpod's `ref` can't be used in `dispose`, so the button reads the player once when it's built (`late final`) and stops it from there.
+**Problems:**
+- The new timeline test first tapped Listen while the list was still scrolling it into view, so the tap missed. A `pumpAndSettle()` after `ensureVisible` fixed it.
+- `dart format` on two test files rewrapped the whole files, as in H3.2. They were restored from the last commit and only the intended changes were applied again.
+
 ### 2026-12-12 00:18 · Hemesh · H5.1 · Voice bucket and Edge Function read-aloud (Sarvam)
 **What:**
 - **New migration:** adds a private Storage bucket `voice` (WAV only, 5 MB per file) and the service_role rights read-aloud relies on.

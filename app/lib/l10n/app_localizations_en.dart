@@ -225,6 +225,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceReadyMessage => 'Voice summary ready.';
 
   @override
+  String get listenPlayingButton => 'Playing · tap to stop';
+
+  @override
   String get listenFailedMessage =>
       'Could not load voice summary. Please try again.';
 

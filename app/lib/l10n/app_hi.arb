@@ -65,6 +65,7 @@
   "purityOtherPpt": "{ppt} ppt",
   "listenButton": "सुनें",
   "voiceReadyMessage": "आवाज़ सारांश तैयार है।",
+  "listenPlayingButton": "चल रहा है · रोकने के लिए दबाएँ",
   "listenFailedMessage": "आवाज़ सारांश लोड नहीं हो सका। कृपया फिर से कोशिश करें।",
   "confirmButton": "पुष्टि करें",
   "flagButton": "कुछ गड़बड़ है",

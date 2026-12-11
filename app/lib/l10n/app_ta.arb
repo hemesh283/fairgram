@@ -64,6 +64,7 @@
   "purityOtherPpt": "{ppt} ppt",
   "listenButton": "கேளுங்கள்",
   "voiceReadyMessage": "குரல் சுருக்கம் தயார்.",
+  "listenPlayingButton": "ஒலிக்கிறது · நிறுத்த அழுத்தவும்",
   "listenFailedMessage": "குரல் சுருக்கத்தைக் கொண்டுவர முடியவில்லை. மீண்டும் முயலுங்கள்.",
   "confirmButton": "உறுதி செய்",
   "flagButton": "ஏதோ தவறு",

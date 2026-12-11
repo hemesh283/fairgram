@@ -226,6 +226,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get voiceReadyMessage => 'आवाज़ सारांश तैयार है।';
 
   @override
+  String get listenPlayingButton => 'चल रहा है · रोकने के लिए दबाएँ';
+
+  @override
   String get listenFailedMessage =>
       'आवाज़ सारांश लोड नहीं हो सका। कृपया फिर से कोशिश करें।';
 

@@ -1,10 +1,13 @@
 // SupabaseAiRepository with the Edge Function call replaced by a stand-in,
-// so no network, Supabase or Lyzr is needed. The answers below copy what
+// and the speaker by a fake player, so no network, Supabase, Lyzr, Sarvam
+// or sound is needed. The answers below copy what
 // supabase/functions/agent-reconcile and agent-dispute return.
 
 import 'package:fairgram/data/supabase_repositories.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../helpers/fake_voice_player.dart';
 
 const jobId = '00000000-0000-0000-0000-00000000a214';
 
@@ -65,7 +68,10 @@ void main() {
     'explainBalance calls agent-reconcile with the job id and language',
     () async {
       final invoke = FakeInvoke(respond(reconcileBody));
-      final repo = SupabaseAiRepository.withInvoke(invoke.call);
+      final repo = SupabaseAiRepository.withInvoke(
+        invoke.call,
+        FakeVoicePlayer(),
+      );
 
       final text = await repo.explainBalance(jobId, 'kn');
 
@@ -80,7 +86,10 @@ void main() {
     'disputeHelp calls agent-dispute and maps when_fair to whenFair',
     () async {
       final invoke = FakeInvoke(respond(disputeBody));
-      final repo = SupabaseAiRepository.withInvoke(invoke.call);
+      final repo = SupabaseAiRepository.withInvoke(
+        invoke.call,
+        FakeVoicePlayer(),
+      );
 
       final help = await repo.disputeHelp(jobId, 'en');
 
@@ -104,6 +113,7 @@ void main() {
         'The AI reply used numbers that are not in the record, so it was not shown';
     final repo = SupabaseAiRepository.withInvoke(
       FakeInvoke(fail(502, {'error': refused})).call,
+      FakeVoicePlayer(),
     );
     expect(repo.explainBalance(jobId, 'en'), failsWith(502, refused));
   });
@@ -112,6 +122,7 @@ void main() {
     Future<void> check(int status, String message) async {
       final repo = SupabaseAiRepository.withInvoke(
         FakeInvoke(fail(status, {'error': 'server text'})).call,
+        FakeVoicePlayer(),
       );
       await expectLater(
         repo.disputeHelp(jobId, 'en'),
@@ -129,7 +140,10 @@ void main() {
   });
 
   test('a 500 without details says it failed, with the status', () async {
-    final repo = SupabaseAiRepository.withInvoke(FakeInvoke(fail(500)).call);
+    final repo = SupabaseAiRepository.withInvoke(
+      FakeInvoke(fail(500)).call,
+      FakeVoicePlayer(),
+    );
     expect(
       repo.explainBalance(jobId, 'en'),
       failsWith(500, 'The AI helper failed (error 500). Try again.'),
@@ -157,6 +171,7 @@ void main() {
       for (final data in bad) {
         final repo = SupabaseAiRepository.withInvoke(
           FakeInvoke(respond(data)).call,
+          FakeVoicePlayer(),
         );
         await expectLater(
           repo.explainBalance(jobId, 'en'),
@@ -175,15 +190,91 @@ void main() {
           'content': {'positions': 'one', 'options': [], 'note': ''},
         }),
       ).call,
+      FakeVoicePlayer(),
     );
     expect(repo.disputeHelp(jobId, 'en'), throwsA(isA<AiException>()));
   });
 
-  test('readAloud is still a sample until H5, with no network call', () async {
-    final invoke = FakeInvoke(respond(reconcileBody));
-    final repo = SupabaseAiRepository.withInvoke(invoke.call);
-    final url = await repo.readAloud('any-entry', 'kn');
-    expect(url.path, endsWith('.mp3'));
-    expect(invoke.calls, isEmpty);
+  group('readAloud', () {
+    const entryId = '00000000-0000-0000-0000-0000000e0001';
+    const url =
+        'https://x.supabase.co/storage/v1/object/sign/voice/e1/kn-ab.wav?token=t';
+
+    test('calls read-aloud with the entry id and language, plays the URL '
+        'once and returns it', () async {
+      final invoke = FakeInvoke(
+        respond({'ok': true, 'url': url, 'cached': false}),
+      );
+      final player = FakeVoicePlayer();
+      final repo = SupabaseAiRepository.withInvoke(invoke.call, player);
+
+      final result = await repo.readAloud(entryId, 'ta');
+
+      expect(result, Uri.parse(url));
+      expect(invoke.calls.single.$1, 'read-aloud');
+      expect(invoke.calls.single.$2, {'entryId': entryId, 'language': 'ta'});
+      expect(player.played, [Uri.parse(url)]);
+    });
+
+    test('a cached answer plays the same way', () async {
+      final player = FakeVoicePlayer();
+      final repo = SupabaseAiRepository.withInvoke(
+        FakeInvoke(respond({'ok': true, 'url': url, 'cached': true})).call,
+        player,
+      );
+      await repo.readAloud(entryId, 'kn');
+      expect(player.played, [Uri.parse(url)]);
+    });
+
+    test('function errors become AiException, nothing is played', () async {
+      for (final status in [0, 400, 401, 404, 502, 503]) {
+        final player = FakeVoicePlayer();
+        final repo = SupabaseAiRepository.withInvoke(
+          FakeInvoke(fail(status, {'error': 'server text'})).call,
+          player,
+        );
+        await expectLater(
+          repo.readAloud(entryId, 'kn'),
+          throwsA(isA<AiException>()),
+          reason: '$status',
+        );
+        expect(player.played, isEmpty, reason: '$status');
+      }
+    });
+
+    test('a 200 without a proper link is an error', () async {
+      final bad = <Object?>[
+        null,
+        {'ok': true},
+        {'ok': false, 'url': url},
+        {'ok': true, 'url': 42},
+        {'ok': true, 'url': ''},
+        {'ok': true, 'url': 'file:///etc/passwd'},
+      ];
+      for (final data in bad) {
+        final player = FakeVoicePlayer();
+        final repo = SupabaseAiRepository.withInvoke(
+          FakeInvoke(respond(data)).call,
+          player,
+        );
+        await expectLater(
+          repo.readAloud(entryId, 'kn'),
+          throwsA(isA<AiException>()),
+          reason: '$data',
+        );
+        expect(player.played, isEmpty, reason: '$data');
+      }
+    });
+
+    test('audio that cannot be played is an AiException', () async {
+      final repo = SupabaseAiRepository.withInvoke(
+        FakeInvoke(respond({'ok': true, 'url': url, 'cached': true})).call,
+        FakeVoicePlayer(failPlay: true),
+      );
+      await expectLater(
+        repo.readAloud(entryId, 'kn'),
+        failsWith(502, 'Could not play the voice summary.'),
+      );
+    });
   });
 }

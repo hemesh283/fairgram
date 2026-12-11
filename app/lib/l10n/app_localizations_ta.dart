@@ -228,6 +228,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get voiceReadyMessage => 'குரல் சுருக்கம் தயார்.';
 
   @override
+  String get listenPlayingButton => 'ஒலிக்கிறது · நிறுத்த அழுத்தவும்';
+
+  @override
   String get listenFailedMessage =>
       'குரல் சுருக்கத்தைக் கொண்டுவர முடியவில்லை. மீண்டும் முயலுங்கள்.';
 

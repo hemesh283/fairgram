@@ -364,6 +364,10 @@
     "description": "Snackbar message shown when the audio summary URL is fetched."
   },
 
+  "listenPlayingButton": "Playing · tap to stop",
+  "@listenPlayingButton": {
+    "description": "Label of the Listen button while the voice summary plays; tapping it stops the audio."
+  },
   "listenFailedMessage": "Could not load voice summary. Please try again.",
   "@listenFailedMessage": {
     "description": "Snackbar message shown when fetching the audio summary fails."

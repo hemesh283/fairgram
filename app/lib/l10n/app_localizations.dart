@@ -486,6 +486,12 @@ abstract class AppLocalizations {
   /// **'Voice summary ready.'**
   String get voiceReadyMessage;
 
+  /// Label of the Listen button while the voice summary plays; tapping it stops the audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing · tap to stop'**
+  String get listenPlayingButton;
+
   /// Snackbar message shown when fetching the audio summary fails.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,7 @@ import 'app_config.dart';
 import 'fake_repositories.dart';
 import 'repositories.dart';
 import 'supabase_repositories.dart';
+import 'voice_player.dart';
 
 /// The switch: true = fake demo data in memory, false = Supabase.
 /// Real when the app was started with a filled-in `env.json`
@@ -56,14 +57,27 @@ final ledgerRepositoryProvider = Provider<LedgerRepository>((ref) {
   return SupabaseLedgerRepository(ref.watch(supabaseClientProvider));
 });
 
+/// Plays voice summaries. One for the whole app, so only one summary
+/// plays at a time. Screens read it to stop playback and to know when it
+/// ends; tests override it with a fake (no sound).
+final voicePlayerProvider = Provider<VoicePlayer>((ref) {
+  final player = AudioplayersVoicePlayer();
+  ref.onDispose(player.dispose);
+  return player;
+});
+
 /// On real data, explainBalance and disputeHelp call the agent-reconcile and
-/// agent-dispute Edge Functions, which ask the Lyzr agents. readAloud is
-/// still a sample until Sarvam is wired in (H5).
+/// agent-dispute Edge Functions, which ask the Lyzr agents, and readAloud
+/// calls read-aloud (Sarvam) and plays the answer with [voicePlayerProvider].
+/// The fake's readAloud plays nothing.
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAiRepository(ref.watch(fakeStoreProvider));
   }
-  return SupabaseAiRepository(ref.watch(supabaseClientProvider));
+  return SupabaseAiRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(voicePlayerProvider),
+  );
 });
 
 /// On real data, calls the reset-demo Edge Function, which archives the demo

@@ -24,9 +24,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/weight_engine.dart' as engine;
 import 'app_config.dart';
-import 'fake_repositories.dart' show FakeAiRepository;
 import 'models.dart';
 import 'repositories.dart';
+import 'voice_player.dart';
 
 /// One row from Supabase, as a JSON map.
 typedef DbRow = Map<String, dynamic>;
@@ -697,17 +697,17 @@ class AiException implements Exception {
 }
 
 class SupabaseAiRepository implements AiRepository {
-  /// The real one: calls the functions through [client].
-  SupabaseAiRepository(SupabaseClient client)
+  /// The real one: calls the functions through [client] and plays voice
+  /// summaries with [player].
+  SupabaseAiRepository(SupabaseClient client, this.player)
     : invoke = ((name, body) => client.functions.invoke(name, body: body));
 
-  /// For tests: [invoke] stands in for the network call.
-  SupabaseAiRepository.withInvoke(this.invoke);
+  /// For tests: [invoke] stands in for the network call and [player] for
+  /// the speaker.
+  SupabaseAiRepository.withInvoke(this.invoke, this.player);
 
   final InvokeFunctionWithBody invoke;
-
-  /// Voice stays a sample until Sarvam is wired in (H5).
-  final AiRepository _voice = FakeAiRepository();
+  final VoicePlayer player;
 
   /// The plain-language explanation of the job's balance.
   @override
@@ -743,9 +743,27 @@ class SupabaseAiRepository implements AiRepository {
     );
   }
 
+  /// Asks the read-aloud Edge Function for a spoken summary of the entry
+  /// (Sarvam speaks a fixed sentence built from the database), starts
+  /// playing it and returns its link. The link works for about 10 minutes.
+  /// Playback runs on; `player.done` says when it ends.
   @override
-  Future<Uri> readAloud(String entryId, String language) =>
-      _voice.readAloud(entryId, language);
+  Future<Uri> readAloud(String entryId, String language) async {
+    final data = await _call('read-aloud', {
+      'entryId': entryId,
+      'language': language,
+    });
+    final url = Uri.tryParse(data['url'] is String ? data['url'] : '');
+    if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
+      throw const AiException(502);
+    }
+    try {
+      await player.play(url);
+    } catch (_) {
+      throw const AiException(502, 'Could not play the voice summary.');
+    }
+    return url;
+  }
 
   /// Calls [function] and returns the saved answer's `content`.
   Future<Map<String, dynamic>> _ask(
@@ -753,9 +771,21 @@ class SupabaseAiRepository implements AiRepository {
     String jobId,
     String language,
   ) async {
+    final data = await _call(function, {'jobId': jobId, 'language': language});
+    final content = data['content'];
+    if (content is! Map) throw const AiException(200);
+    return Map<String, dynamic>.from(content);
+  }
+
+  /// Calls [function] with [body]; returns its answer when it is
+  /// `{ ok: true, ... }`, otherwise throws an [AiException].
+  Future<Map<String, dynamic>> _call(
+    String function,
+    Map<String, dynamic> body,
+  ) async {
     final FunctionResponse response;
     try {
-      response = await invoke(function, {'jobId': jobId, 'language': language});
+      response = await invoke(function, body);
     } on FunctionException catch (e) {
       // Any non-2xx answer, or no answer at all (status 0).
       final details = e.details;
@@ -766,8 +796,6 @@ class SupabaseAiRepository implements AiRepository {
     if (response.status != 200 || data is! Map || data['ok'] != true) {
       throw AiException(response.status);
     }
-    final content = data['content'];
-    if (content is! Map) throw AiException(response.status);
-    return Map<String, dynamic>.from(content);
+    return Map<String, dynamic>.from(data);
   }
 }
