@@ -1185,6 +1185,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{party}: not yet'**
   String partyNotYet(String party);
+
+  /// Reconcile result when the loss is more than the agreed wastage allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the agreed wastage'**
+  String get verdictOverAllowanceTitle;
+
+  /// Caption under the big excess number on Reconcile, e.g. Excess loss in 22K.
+  ///
+  /// In en, this message translates to:
+  /// **'Excess loss in {purity}'**
+  String heroExcessCaption(String purity);
+
+  /// Title of the gauge comparing the actual loss with the agreed allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss against allowance'**
+  String get gaugeTitle;
+
+  /// The actual loss in fine gold on the gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss {weight}'**
+  String gaugeLossValue(String weight);
+
+  /// The agreed allowance in fine gold, under the gauge's middle mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance {weight}'**
+  String gaugeAllowanceValue(String weight);
+
+  /// Reconcile before any return is agreed by both sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing returned yet'**
+  String get nothingReturnedTitle;
+
+  /// Explains why no result is shown yet on Reconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'The result appears once a return is confirmed by both of you.'**
+  String get nothingReturnedSubtitle;
+
+  /// Agreed gold issued on this job, shown while nothing is returned yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold out: {weight} of {purity}'**
+  String nothingReturnedIssued(String weight, String purity);
 }
 
 class _AppLocalizationsDelegate

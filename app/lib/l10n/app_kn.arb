@@ -181,5 +181,13 @@
   "timelineEntriesTitle": "ನಮೂದುಗಳ ಕ್ರಮ",
   "partyJeweller": "ಜ್ಯುವೆಲರ್",
   "partyConfirmed": "{party} ದೃಢೀಕರಿಸಿದ್ದಾರೆ",
-  "partyNotYet": "{party}: ಇನ್ನೂ ಇಲ್ಲ"
+  "partyNotYet": "{party}: ಇನ್ನೂ ಇಲ್ಲ",
+  "verdictOverAllowanceTitle": "ಒಪ್ಪಿದ ತ್ಯಾಜ್ಯ ಮಿತಿ ಮೀರಿದೆ",
+  "heroExcessCaption": "{purity} ನಲ್ಲಿ ಹೆಚ್ಚುವರಿ ನಷ್ಟ",
+  "gaugeTitle": "ಮಿತಿಗೆ ಹೋಲಿಸಿದರೆ ನಷ್ಟ",
+  "gaugeLossValue": "ನಷ್ಟ {weight}",
+  "gaugeAllowanceValue": "ಮಿತಿ {weight}",
+  "nothingReturnedTitle": "ಇನ್ನೂ ಏನೂ ಹಿಂತಿರುಗಿಲ್ಲ",
+  "nothingReturnedSubtitle": "ಹಿಂತಿರುಗಿಸಿದ ಚಿನ್ನವನ್ನು ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ.",
+  "nothingReturnedIssued": "ಹೊರಗಿರುವ ಚಿನ್ನ: {purity} ನ {weight}"
 }

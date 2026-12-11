@@ -621,4 +621,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String partyNotYet(String party) {
     return '$party: अभी नहीं';
   }
+
+  @override
+  String get verdictOverAllowanceTitle => 'तय छीजत से ज़्यादा';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return '$purity में अतिरिक्त नुकसान';
+  }
+
+  @override
+  String get gaugeTitle => 'छीजत की तुलना में नुकसान';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'नुकसान $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'छीजत $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'अभी कुछ वापस नहीं आया';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'वापसी की दोनों के पुष्टि करने के बाद नतीजा दिखेगा।';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'बाहर सोना: $purity का $weight';
+  }
 }

@@ -363,4 +363,44 @@ void main() {
       );
     });
   });
+
+  group('wastageGaugePermille (Reconcile gauge)', () {
+    test('A-214: loss 1.603 g against allowance 1.374 g -> 583', () {
+      expect(wastageGaugePermille(1603, 1374), 583);
+    });
+
+    test('loss equal to the allowance sits in the middle', () {
+      expect(wastageGaugePermille(1374, 1374), 500);
+    });
+
+    test('within the allowance stays below the middle', () {
+      // A-214 with 48.500 g + 0.500 g returned: loss 45800 - 44884 = 916.
+      expect(wastageGaugePermille(916, 1374), 333);
+    });
+
+    test('twice the allowance or more is full', () {
+      expect(wastageGaugePermille(2748, 1374), 1000);
+      expect(wastageGaugePermille(45800, 1374), 1000);
+    });
+
+    test('no loss, or more back than out, is empty', () {
+      expect(wastageGaugePermille(0, 1374), 0);
+      expect(wastageGaugePermille(-916, 1374), 0);
+    });
+
+    test('a loss with no allowance is full; nothing at all is empty', () {
+      expect(wastageGaugePermille(10, 0), 1000);
+      expect(wastageGaugePermille(0, 0), 0);
+    });
+
+    test('rounds half up', () {
+      // 1 * 500 / 3 = 166.67 -> 167; 1 * 500 / 1000 = 0.5 -> 1.
+      expect(wastageGaugePermille(1, 3), 167);
+      expect(wastageGaugePermille(1, 1000), 1);
+    });
+
+    test('a negative allowance is refused', () {
+      expect(() => wastageGaugePermille(10, -1), throwsArgumentError);
+    });
+  });
 }

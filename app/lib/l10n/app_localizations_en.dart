@@ -618,4 +618,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String partyNotYet(String party) {
     return '$party: not yet';
   }
+
+  @override
+  String get verdictOverAllowanceTitle => 'Over the agreed wastage';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return 'Excess loss in $purity';
+  }
+
+  @override
+  String get gaugeTitle => 'Loss against allowance';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'Loss $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'Allowance $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'Nothing returned yet';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'The result appears once a return is confirmed by both of you.';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'Gold out: $weight of $purity';
+  }
 }

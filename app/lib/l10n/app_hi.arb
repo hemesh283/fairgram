@@ -181,5 +181,13 @@
   "timelineEntriesTitle": "समयरेखा",
   "partyJeweller": "ज्वैलर",
   "partyConfirmed": "{party} ने पुष्टि की",
-  "partyNotYet": "{party}: अभी नहीं"
+  "partyNotYet": "{party}: अभी नहीं",
+  "verdictOverAllowanceTitle": "तय छीजत से ज़्यादा",
+  "heroExcessCaption": "{purity} में अतिरिक्त नुकसान",
+  "gaugeTitle": "छीजत की तुलना में नुकसान",
+  "gaugeLossValue": "नुकसान {weight}",
+  "gaugeAllowanceValue": "छीजत {weight}",
+  "nothingReturnedTitle": "अभी कुछ वापस नहीं आया",
+  "nothingReturnedSubtitle": "वापसी की दोनों के पुष्टि करने के बाद नतीजा दिखेगा।",
+  "nothingReturnedIssued": "बाहर सोना: {purity} का {weight}"
 }

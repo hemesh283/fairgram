@@ -999,5 +999,60 @@
         "type": "String"
       }
     }
+  },
+  "verdictOverAllowanceTitle": "Over the agreed wastage",
+  "@verdictOverAllowanceTitle": {
+    "description": "Reconcile result when the loss is more than the agreed wastage allows."
+  },
+  "heroExcessCaption": "Excess loss in {purity}",
+  "@heroExcessCaption": {
+    "description": "Caption under the big excess number on Reconcile, e.g. Excess loss in 22K.",
+    "placeholders": {
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+  "gaugeTitle": "Loss against allowance",
+  "@gaugeTitle": {
+    "description": "Title of the gauge comparing the actual loss with the agreed allowance."
+  },
+  "gaugeLossValue": "Loss {weight}",
+  "@gaugeLossValue": {
+    "description": "The actual loss in fine gold on the gauge.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gaugeAllowanceValue": "Allowance {weight}",
+  "@gaugeAllowanceValue": {
+    "description": "The agreed allowance in fine gold, under the gauge's middle mark.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingReturnedTitle": "Nothing returned yet",
+  "@nothingReturnedTitle": {
+    "description": "Reconcile before any return is agreed by both sides."
+  },
+  "nothingReturnedSubtitle": "The result appears once a return is confirmed by both of you.",
+  "@nothingReturnedSubtitle": {
+    "description": "Explains why no result is shown yet on Reconcile."
+  },
+  "nothingReturnedIssued": "Gold out: {weight} of {purity}",
+  "@nothingReturnedIssued": {
+    "description": "Agreed gold issued on this job, shown while nothing is returned yet.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "purity": {
+        "type": "String"
+      }
+    }
   }
 }

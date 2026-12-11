@@ -103,6 +103,14 @@ Future<ProviderContainer> _pumpRoute(
   return container;
 }
 
+
+/// P2.3(d): the Reconcile hero shows the excess as a big number under the
+/// heading "Over the agreed wastage"; the full verdict sentence ("Excess
+/// loss: 0.250 g (22K)") is now the screen-reader label of that number.
+Finder _semanticsLabel(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+);
+
 void main() {
   test('Kannada and Hindi localizations are actually translated and non-empty', () {
     final en = lookupAppLocalizations(const Locale('en'));
@@ -336,8 +344,20 @@ void main() {
 
         final strings = lookupAppLocalizations(Locale(code));
         expect(
-          find.text(strings.verdictExcessTitle('0.250 g', '22K')),
+          _semanticsLabel(strings.verdictExcessTitle('0.250 g', '22K')),
           findsOneWidget,
+        );
+        expect(find.text(strings.verdictOverAllowanceTitle), findsOneWidget);
+        expect(
+          find.text(strings.heroExcessCaption('22K')),
+          findsOneWidget,
+        );
+        // P2.3(d): the hero card is taller, so the table is below the
+        // fold on a 360 px phone.
+        await tester.scrollUntilVisible(
+          find.text(strings.balanceTableTitle),
+          200,
+          scrollable: find.byType(Scrollable).first,
         );
         expect(find.text(strings.balanceTableTitle), findsOneWidget);
 

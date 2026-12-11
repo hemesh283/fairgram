@@ -6,6 +6,47 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 22:33 · Hemesh · P2.3(d) · Reconcile: hero result card, animated wastage gauge, "Nothing returned yet"
+**What:** Reconcile opens with a hero result card.
+- **The card:** a coloured band with the verdict (amber "Over the agreed wastage", green "Within agreed wastage", red "Check entries"), then the excess in the job's purity as the big number ("0.250 g", caption "Excess loss in 22K"), the one-line explanation, and a gauge. The gauge runs from no loss to twice the allowance, with the allowance marked in the middle: gold up to the mark, red past it. It grows in over 380 ms, or appears at once with reduced motion.
+- **Below it:** the balance table, the AI explanation (now in a gold-edged card with a sparkle badge, so the AI's words look different from the ledger's numbers), "Help us settle" (outlined) and the settle options with a gold "Propose settlement". The settlement card uses the gold Confirm and red-outlined flag buttons.
+- **New "Nothing returned yet" state:** until a return is agreed by both sides, Reconcile shows only a calm card with the agreed gold out ("Gold out: 50.000 g of 22K"). There is no verdict, gauge, table, AI text, dispute help or settle options. With nothing agreed at all, it shows the existing "No agreed entries yet".
+**Why:**
+- **"Nothing returned yet":** the demo showed 44.426 g "excess" before anything was returned. The maths is right under rule A, but it misleads judges and users. A settlement now needs an agreed return (`returnedFineMg > 0`) instead of any agreed weight.
+- **How full the gauge is, is gold maths, so it lives in the weight engine.** The new `wastageGaugePermille(lossMg, allowanceMg)` returns 0–1000, with 500 at the allowance, rounded half up. A-214 gives 583. The screen only turns 583 into 0.583 to draw it.
+- **The big number** is `formatMg(fineToGrossMg(excess, purity))`, the same value as before. It is drawn as a large "0.250" with a small " g".
+- **The verdict sentence** ("Excess loss: 0.250 g (22K)") is now what screen readers hear for the big number, so it isn't shown twice on screen.
+- **Rejected:** a round dial gauge. A straight bar with the allowance in the middle reads faster and fits a phone.
+**Files:**
+- `app/lib/core/weight_engine.dart`: `wastageGaugePermille`
+- `app/test/weight_engine_test.dart`: 8 tests (A-214 → 583; equal → 500; within → 333; double or more → 1000; no or negative loss → 0; zero allowance; rounding half up; negative allowance refused)
+- `app/lib/features/reconcile/reconcile_screen.dart`: `_ResultHero`, `_BigWeight`, `_WastageGauge` and `_GaugePainter`, `_NothingReturnedCard` (replacing `_VerdictBanner`); a gold-edged explanation card; `AppCard` for the table, settle form and settlement card; `GoldButton` / `SecondaryButton` for propose, help and confirm/flag; `_EntryStatusPill` now uses `StatusChip`. Settlement now needs an agreed return.
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 8 new strings
+- `app/test/features/reconcile/reconcile_redesign_test.dart` (new, 10 tests):
+  - Nothing returned: issue only (gold out shown, nothing else); returns not yet agreed (plus the pending notice); in Kannada
+  - hero: A-214 big "0.250" in 22K; gauge labels and 0.583; grows in and is done within 400 ms; reduced motion is instant; within allowance shows 0.000 and 0.333; "more returned" shows no number or gauge
+  - Help is outlined and Propose is gold
+- `app/test/features/reconcile/reconcile_screen_test.dart` and `app/test/features/k6_polish_test.dart`: **changed tests** (see Problems)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (409 = 391 + 18 new).
+**To check (Hemesh):** new Kannada strings:
+- `verdictOverAllowanceTitle` "Over the agreed wastage": ಒಪ್ಪಿದ ತ್ಯಾಜ್ಯ ಮಿತಿ ಮೀರಿದೆ
+- `heroExcessCaption` "Excess loss in {purity}": {purity} ನಲ್ಲಿ ಹೆಚ್ಚುವರಿ ನಷ್ಟ
+- `gaugeTitle` "Loss against allowance": ಮಿತಿಗೆ ಹೋಲಿಸಿದರೆ ನಷ್ಟ
+- `gaugeLossValue` "Loss {weight}": ನಷ್ಟ {weight}
+- `gaugeAllowanceValue` "Allowance {weight}": ಮಿತಿ {weight}
+- `nothingReturnedTitle` "Nothing returned yet": ಇನ್ನೂ ಏನೂ ಹಿಂತಿರುಗಿಲ್ಲ
+- `nothingReturnedSubtitle` "The result appears once a return is confirmed by both of you.": ಹಿಂತಿರುಗಿಸಿದ ಚಿನ್ನವನ್ನು ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ.
+- `nothingReturnedIssued` "Gold out: {weight} of {purity}": ಹೊರಗಿರುವ ಚಿನ್ನ: {purity} ನ {weight}
+
+"Allowance" uses ಮಿತಿ, as in the existing "Agreed allowance" (ಒಪ್ಪಿದ ಮಿತಿ).
+
+Hindi (best effort): तय छीजत से ज़्यादा · {purity} में अतिरिक्त नुकसान · छीजत की तुलना में नुकसान · नुकसान {weight} · छीजत {weight} · अभी कुछ वापस नहीं आया · वापसी की दोनों के पुष्टि करने के बाद नतीजा दिखेगा। · बाहर सोना: {purity} का {weight}
+**Learned:** `TweenAnimationBuilder` animates a value from where it is to a new target whenever it builds. It suits a one-off gauge fill without writing an `AnimationController`. Giving it `Duration.zero` (reduced motion) jumps straight to the end.
+**Problems:** Two kinds of existing test changed, both because the UI changed on purpose:
+- **The verdict sentence is no longer visible text.** Three tests looked for "Excess loss: 0.250 g (22K)" on screen: `reconcile_screen_test.dart` ×2 (A-214 and 360 px) and the kn/hi locale loop in `k6_polish_test.dart`. They now check that this exact sentence is the screen-reader label of the big number, and that the visible "Over the agreed wastage" heading and "Excess loss in 22K" caption are shown. Same coverage, matched to the new layout.
+- **The hero is taller than the old banner.** `k6_polish_test.dart` ("reconcile screen renders cleanly on 360 px", kn and hi) now scrolls to the balance table before checking it, as it already did for "Help us settle".
+
 ### 2026-12-11 22:18 · Hemesh · P2.3(c) · Job timeline: Overview and Timeline sections, stepper, who-confirmed entry cards
 **What:** The job timeline is redesigned into two sections.
 - **Overview:** the heading with the green "Record verified" badge on the same line (or the full red tamper banner below it), then the job card: description, status chip, the four-step `ProgressStepper` (Issued → Returned → Both confirmed → Settled, red ⚑ if something is flagged), karigar/jeweller, purity, wastage and due date.

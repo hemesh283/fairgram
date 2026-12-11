@@ -84,6 +84,14 @@ Finder _fieldWithLabel(String label) => find.ancestor(
       matching: find.byType(TextFormField),
     );
 
+
+/// P2.3(d): the Reconcile hero shows the excess as a big number under the
+/// heading "Over the agreed wastage"; the full verdict sentence ("Excess
+/// loss: 0.250 g (22K)") is now the screen-reader label of that number.
+Finder _semanticsLabel(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+);
+
 void main() {
   testWidgets(
       'shows demo job A-214 balance in fine gold and 22K with 0.250 g excess',
@@ -92,7 +100,9 @@ void main() {
     await _openReconcile(tester, store: store);
 
     expect(find.byType(ReconcileScreen), findsOneWidget);
-    expect(find.text('Excess loss: 0.250 g (22K)'), findsOneWidget);
+    expect(find.text('Over the agreed wastage'), findsOneWidget);
+    expect(find.text('Excess loss in 22K'), findsOneWidget);
+    expect(_semanticsLabel('Excess loss: 0.250 g (22K)'), findsOneWidget);
     expect(
       find.text('0.229 g fine gold above the 3% allowance'),
       findsOneWidget,
@@ -369,7 +379,9 @@ void main() {
     final store = await _createAgreedDemoStore();
     await _openReconcile(tester, store: store);
 
-    expect(find.text('Excess loss: 0.250 g (22K)'), findsOneWidget);
+    expect(find.text('Over the agreed wastage'), findsOneWidget);
+    expect(find.text('Excess loss in 22K'), findsOneWidget);
+    expect(_semanticsLabel('Excess loss: 0.250 g (22K)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -383,7 +395,12 @@ void main() {
 
       final strings = lookupAppLocalizations(Locale(code));
       expect(
-        find.text(strings.verdictExcessTitle('0.250 g', '22K')),
+        _semanticsLabel(strings.verdictExcessTitle('0.250 g', '22K')),
+        findsOneWidget,
+      );
+      expect(find.text(strings.verdictOverAllowanceTitle), findsOneWidget);
+      expect(
+        find.text(strings.heroExcessCaption('22K')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

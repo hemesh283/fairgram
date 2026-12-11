@@ -625,4 +625,37 @@ class AppLocalizationsKn extends AppLocalizations {
   String partyNotYet(String party) {
     return '$party: ಇನ್ನೂ ಇಲ್ಲ';
   }
+
+  @override
+  String get verdictOverAllowanceTitle => 'ಒಪ್ಪಿದ ತ್ಯಾಜ್ಯ ಮಿತಿ ಮೀರಿದೆ';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return '$purity ನಲ್ಲಿ ಹೆಚ್ಚುವರಿ ನಷ್ಟ';
+  }
+
+  @override
+  String get gaugeTitle => 'ಮಿತಿಗೆ ಹೋಲಿಸಿದರೆ ನಷ್ಟ';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'ನಷ್ಟ $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'ಮಿತಿ $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'ಇನ್ನೂ ಏನೂ ಹಿಂತಿರುಗಿಲ್ಲ';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'ಹಿಂತಿರುಗಿಸಿದ ಚಿನ್ನವನ್ನು ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ.';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'ಹೊರಗಿರುವ ಚಿನ್ನ: $purity ನ $weight';
+  }
 }
