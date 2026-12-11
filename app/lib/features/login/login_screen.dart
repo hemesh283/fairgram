@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import 'reset_demo_button.dart';
 import 'switch_role_button.dart';
 
 /// First screen: pick a demo role. Signs in through [AuthRepository]: the
 /// demo logins in Supabase with env.json, the fake data without it.
 /// While someone is still signed in, "Switch role" signs in as the other one.
+/// "Reset demo" (after a confirmation) starts the demo again from a fresh A-214.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -79,6 +81,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 16),
                   // Stays on screen while busy: it finishes the switch.
                   SwitchRoleButton(enabled: !_busy, onBusy: _setBusy),
+                  const SizedBox(height: 8),
+                  ResetDemoButton(enabled: !_busy, onBusy: _setBusy),
                   if (_busy) ...[
                     const SizedBox(height: 16),
                     const Center(child: CircularProgressIndicator()),

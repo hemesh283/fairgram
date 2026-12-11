@@ -6,6 +6,20 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 12:21 · Hemesh · H3.3 · "Reset demo" button on the login screen
+**What:** The login screen has a Reset demo button below the demo buttons. It asks for a yes in a dialog (Cancel / Confirm), then calls `DemoRepository.resetDemo()`. A tick in a snackbar means it worked; on failure the snackbar shows the reason. While it runs, a spinner shows and every login button is disabled, so a second tap can't start a second reset.
+**Why:** Before each judge or each demo run, one tap brings back a fresh A-214 waiting for the karigar. Nothing is deleted. The button is its own widget (`ResetDemoButton`), so Karthik can also put it on a home screen.
+- **Labels are temporary:** the `.arb` files are Karthik's, and none of the existing strings says "Reset demo". So the button reuses `retry` ("Try again") with a reset icon. The dialog shows the reset icon with `cancelButton` / `confirmButton`, and success shows a tick instead of text. The strings Karthik needs to add are in the handover note.
+- **Rejected:** hard-coding English text, which breaks the no-hard-coded-strings rule.
+**Files:**
+- `app/lib/features/login/reset_demo_button.dart`: `ResetDemoButton`: the dialog, the reset, the snackbar, and busy reporting
+- `app/lib/features/login/login_screen.dart`: shows the button; it shares the screen's busy state
+- `app/test/reset_demo_button_test.dart`: 5 widget tests: the button shows when nobody is signed in and is at least 56 px tall; Cancel resets nothing; Confirm on the fake data archives the old A-214 and makes a fresh live one, with a tick; a 403 shows "Only the demo accounts can reset the demo." and the buttons work again; while resetting there's a spinner and the login and reset buttons are disabled
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (243 = 238 + 5 new), including Karthik's small-screen tests at 360 × 640 in Kannada and Hindi. On the phone with `env.json`: [to be added by Hemesh].
+**Learned:** `showDialog<bool>` returns a `Future` that completes with the value passed to `Navigator.pop`. It's null if the dialog is dismissed by tapping outside, which is why the code checks `yes != true`, not `!yes`. A `Completer` in a test is a future the test finishes by hand, so it can look at the screen *while* the reset is still running.
+**Problems:** —
+
 ### 2026-12-11 11:51 · Hemesh · H3.2 · Real DemoRepository calls reset-demo
 **What:** Added `SupabaseDemoRepository`. Its `resetDemo()` calls the `reset-demo` Edge Function through `supabase_flutter`'s built-in `functions.invoke`, so no new package is needed. `providers.dart` uses it when `env.json` is set; without `env.json` the fake stays. Failures turn into a `DemoResetException` with the function's status and a plain message.
 **Why:** The function only accepts a demo login, but the Reset button (H3.3) is on the login screen, where nobody may be logged in. So if nobody is logged in, the repository logs in as the demo jeweller just for the call and always logs out again. If someone is already logged in, it uses that login.
