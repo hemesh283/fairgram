@@ -6,6 +6,32 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 01:20 · Hemesh · H5.3 · Voice works on the phone against the real project
+**What:** H5 checked end to end. Hemesh ran the voice-bucket migration in the SQL Editor, set `SARVAM_API_KEY` as a Supabase secret himself, and deployed `read-aloud` with `npx supabase functions deploy read-aloud --use-api`. Then he ran the app on his phone (`flutter run --dart-define-from-file=env.json`) as the karigar and listened to the A-214 issue entry. He reported that it "works perfectly as intended". H5's done-when ("The karigar hears the A-214 issue entry in Kannada") is met.
+**Why:** The tests in H5.1 and H5.2 use a fake Sarvam, a fake bucket and a fake player. Only the real project and a real phone show that the key, the model, the speakers, the private bucket, the signed link and Android playback all work together.
+**Hand test (from the H5.3 handover):**
+- Kannada (heard by ear), then Tamil, English and Hindi: Listen on the A-214 issue entry plays the summary
+- the button shows ■ "Playing · tap to stop", and a tap stops it
+- a second Listen on the same entry comes back from the saved file (one file per language in Storage → `voice`, no new Sarvam call)
+- Listen on the job timeline
+
+Hemesh reported the whole test as working, without a separate result for each line.
+**Model and speakers in use:** `bulbul:v4-flash`:
+- en: `ishita_en_numbers`
+- kn: `chaitra_kn_narration`
+- hi: `ishita_hi_numbers`
+- ta: `vijay_ta_narration`
+
+Request settings: `enable_preprocessing: true`, `output_audio_codec: "wav"`, Sarvam's default 22050 Hz. No fallback to `bulbul:v3` was needed. Grams are spoken without trailing zeros, as built in H5.1; nothing needed changing after listening.
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed in H5.3)
+**How to check:** As above, on the phone with `env.json` (reported by Hemesh). The code checks from H5.1/H5.2 still stand: `npx deno test supabase/functions/` "ok | 64 passed | 0 failed", `flutter analyze` "No issues found!", `flutter test` "All tests passed!" (510).
+**Still to check:**
+- **Jenosh** reads the Kannada templates listed in the H5.1 entry ("To check (Jenosh, Kannada text)"). Hemesh has judged them only by ear.
+- `AppConfig.voiceEnabled` stays `true`. Set it to `false` to hide voice if Sarvam quota or the network fails on demo day.
+**Learned:** A secret set with `npx supabase secrets set` reaches a function the next time it starts; it is never in the code, the app or Git. The app only ever sees a signed link that works for 10 minutes.
+**Problems:** None reported.
+
 ### 2026-12-12 00:52 · Hemesh · H5.2 · The app plays the read-aloud voice; Listen on the karigar home and the timeline
 **What:**
 - **Voice is on:** `AppConfig.voiceEnabled = true`.
