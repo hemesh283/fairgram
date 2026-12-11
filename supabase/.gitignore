@@ -1,0 +1,7 @@
+# Made by the Supabase CLI (`supabase link`): the project ref and connection
+# details for this machine. Not shared.
+.temp/
+.branches/
+# Local secrets for running functions locally. Never committed.
+.env
+functions/.env
