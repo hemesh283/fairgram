@@ -6,6 +6,32 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 15:05 · Hemesh · H4.5 · Ready to deploy the Lyzr functions and try them by hand
+**What:** The last H4 step before trying it on the real project. The functions now say their replies are UTF-8. A PowerShell script, `try-agents.ps1`, calls both functions as the demo jeweller. Hemesh puts the three Lyzr secrets into Supabase himself, from a git-ignored `supabase/.env`, and deploys both functions.
+**Why:**
+- **UTF-8:** Windows PowerShell 5.1 reads a JSON reply with no charset as Latin-1, which garbles Kannada and Hindi. The app was already fine (`functions_client` decodes UTF-8), but naming the charset makes every client right.
+- **The script:** it tries the cases that matter in one go: a first call, a repeat that must come back `cached`, Kannada, dispute help, and three calls that must fail (404, 400, 401). It reads `app/env.json` and never prints the key, the password or the token.
+- **Secrets from a file:** `npx supabase secrets set --env-file supabase/.env` keeps the Lyzr key out of PowerShell's history. `supabase/.env` is already git-ignored (`supabase/.gitignore`, checked with `git check-ignore`). Rejected: typing the key on the command line.
+**Files:**
+- `supabase/functions/_shared/agent.ts`: `jsonResponse` sends `application/json; charset=utf-8`
+- `supabase/functions/_shared/agent_test.ts`: 3 tests: the charset header and that Kannada text survives; `bearerToken`; `sha256Hex` against the known SHA-256 of "abc"
+- `supabase/scripts/try-agents.ps1`: the hand test described above
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `npx deno test supabase/functions/`: "ok | 46 passed | 0 failed". `npx deno check` on both `index.ts` files: no errors. The script parses with no PowerShell errors. Against the real project: Hemesh set the three secrets, deployed both functions and ran `try-agents.ps1`: reconcile in English (`cached: false`, then `cached: true` with the same `createdAt`), reconcile in Kannada, dispute help in English, and 404 / 400 / 401 for the failure cases. In the app on Chrome with `env.json`, the reconcile screen showed the real Lyzr explanation, and as the karigar (reached by typing `#/job/<id>/reconcile`, see Problems) the explanation came in his profile language. H4's done-when is met.
+**Learned:** A response's `Content-Type` can name its character set. Without one, some clients guess, and Windows PowerShell 5.1 guesses Latin-1, which turns Kannada letters into nonsense.
+**Problems:**
+- **First run of the script (by Hemesh), all as expected:**
+  - The first English explanation came back with `cached: false`; the repeat had `cached: true` and the same `createdAt`, so no second Lyzr call.
+  - Kannada was readable.
+  - Dispute help had 2 positions, 3 options from the agent's enum and a note.
+  - The failure checks gave 404, 400 and 401.
+  - A-214 was fresh (issue still waiting for the karigar), so every number was 0.000 g.
+  - But the failures showed `answer: null`: Windows PowerShell 5.1 left `ErrorDetails` empty. The script now reads the reply body itself.
+- **Dispute note "Across 5 other jobs":** these are the A-214s archived by earlier Reset demo runs, which "usual wastage" counts on purpose (archived jobs are real history). Left as it is.
+- **`supabase/.env` was not ignored:** before committing, `git status` showed `supabase/.env` as a new file. The `.env` line in `supabase/.gitignore` had been changed to `s` while the file was open in the editor. The line is restored, and `git check-ignore` shows `.env` is ignored again. `git log --all -- supabase/.env` is empty, so the key was never committed.
+- **The karigar can't open a job in the app:** his home lists only entries waiting for him, so he can't reach the timeline or Reconcile. That's Karthik's screen, so a note was sent to him: tapping a card opens the timeline, add a "My jobs" list, and show settlement choices as translated labels instead of raw names like `karigarReturnsGold`. Also, the screen text follows the browser language, not the profile (the AI text does follow the profile). That's a possible later step in `main.dart` and the login screen.
+- **`app_localizations.dart` changed again:** `flutter run` regenerated `app/lib/l10n/app_localizations.dart` (Karthik's file) again, as in the H3 check. Not committed; restored with `git restore`.
+
 ### 2026-12-11 14:45 · Hemesh · H4.4 · Real AiRepository calls the Lyzr functions
 **What:** Added `SupabaseAiRepository`. `explainBalance` calls the `agent-reconcile` Edge Function and returns its `text`. `disputeHelp` calls `agent-dispute` and turns its answer into `DisputeHelp`, with `when_fair` becoming `whenFair`. `readAloud` is still the sample until Sarvam (H5). `providers.dart` uses it when `env.json` is set; without it (tests, CI, building screens) the fake stays.
 **Why:** The screens don't change: Karthik's reconcile screen already calls `explainBalance(jobId, language)` and `disputeHelp(jobId, language)` with the profile's language and shows an error state on any failure.
