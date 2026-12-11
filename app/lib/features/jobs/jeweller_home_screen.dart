@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/progress_stepper.dart';
 import '../../widgets/stat_tile.dart';
 import '../../widgets/status_chip.dart';
@@ -183,10 +184,15 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
                     const SizedBox(height: 12),
                     for (final (index, row) in data.jobs.indexed) ...[
                       if (index > 0) const SizedBox(height: 12),
-                      _JobCard(
-                        row: row,
-                        onTap: () => _openAndRefresh(
-                          AppRoutes.jobTimelinePath(row.job.id),
+                      FadeSlideIn(
+                        index: index + 3,
+                        child: TiltOnHover(
+                          child: _JobCard(
+                            row: row,
+                            onTap: () => _openAndRefresh(
+                              AppRoutes.jobTimelinePath(row.job.id),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -243,11 +249,11 @@ class _StatTiles extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(flex: 3, child: goldOut),
+                Expanded(flex: 3, child: _animated(0, goldOut)),
                 const SizedBox(width: 12),
-                Expanded(flex: 2, child: open(wide: true)),
+                Expanded(flex: 2, child: _animated(1, open(wide: true))),
                 const SizedBox(width: 12),
-                Expanded(flex: 2, child: flagged(wide: true)),
+                Expanded(flex: 2, child: _animated(2, flagged(wide: true))),
               ],
             ),
           );
@@ -255,15 +261,15 @@ class _StatTiles extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            goldOut,
+            _animated(0, goldOut),
             const SizedBox(height: 12),
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: open(wide: false)),
+                  Expanded(child: _animated(1, open(wide: false))),
                   const SizedBox(width: 12),
-                  Expanded(child: flagged(wide: false)),
+                  Expanded(child: _animated(2, flagged(wide: false))),
                 ],
               ),
             ),
@@ -273,6 +279,13 @@ class _StatTiles extends StatelessWidget {
     );
   }
 }
+
+/// A dashboard tile with its motion (P2.4): fades in at [index] in the
+/// stagger, tilts on hover.
+Widget _animated(int index, Widget tile) => FadeSlideIn(
+  index: index,
+  child: TiltOnHover(child: tile),
+);
 
 class _JobCard extends StatelessWidget {
   const _JobCard({required this.row, required this.onTap});

@@ -6,6 +6,41 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 23:13 · Hemesh · P2.4 · Motion: page transitions, fade-ins, dashboard tilt, success tick
+**What:** Short motion, all in one new file (`app/lib/widgets/motion.dart`) plus the theme. Every effect switches off when the device asks for reduced motion.
+- **Page transitions:** every screen change fades in while rising 4% (300 ms in, 250 ms back), on all platforms. It is set in the theme, so `router.dart` is untouched.
+- **Fade-ins (`FadeSlideIn`):** cards fade in and rise 16 px when they first appear, staggered by 30 ms, so a whole list is in place within 390 ms. Used on the dashboard tiles and job cards, the timeline entries, and Reconcile's hero, table and AI card.
+- **Tilt (`TiltOnHover`):** jeweller dashboard tiles and job cards lean up to 3° towards the mouse (web and desktop) and shrink to 98% while pressed.
+- **Success tick (`showSuccessTick`):** a gold ✓ pops in at the centre (330 ms), holds, then fades out (1.1 s in all). It shows after confirming an entry on the timeline and after proposing or confirming a settlement. It never blocks taps and is hidden from screen readers; the snackbar still says what happened.
+- **The Reconcile gauge** already animates (P2.3d).
+**Why:**
+- **The brief:** motion under 400 ms; the "wow" on the jeweller side; karigar screens calm. So the karigar home has no fade-ins, tilt or tick (a test checks this). The karigar still gets the tick when confirming on a job's timeline, because that screen is shared with the jeweller.
+- **Off with reduced motion:** each widget checks `MediaQuery.disableAnimationsOf`. Things then simply appear, and the tick isn't shown at all, because the snackbar already gives the same feedback.
+- **The timeline's fade-ins are keyed by entry,** so a refresh after confirming doesn't replay them.
+- **Rejected:** a looping shimmer on gold (it never ends, so it breaks the "under 400 ms" rule and `pumpAndSettle` in tests) and Hero animations between screens (they need matching tags on two routes; more moving parts than the demo needs).
+**Files:**
+- `app/lib/widgets/motion.dart` (new): `reduceMotion`, `FadeSlideIn`, `TiltOnHover` / `TiltOnHoverState`, `showSuccessTick` / `SuccessTick`
+- `app/lib/core/theme.dart`: `FairGramPageTransitionsBuilder` and `pageTransitionsTheme` for every platform
+- `app/lib/features/jobs/jeweller_home_screen.dart`: tiles and job cards wrapped in `FadeSlideIn` + `TiltOnHover`
+- `app/lib/features/jobs/job_timeline_screen.dart`: entries in `FadeSlideIn`; `showSuccessTick` after confirm
+- `app/lib/features/reconcile/reconcile_screen.dart`: hero, table and AI card in `FadeSlideIn`; `showSuccessTick` after propose and confirm
+- `app/test/widgets/motion_test.dart` (new, 13 tests):
+  - `FadeSlideIn`: whole list ≤ 400 ms; starts hidden and fully in after its time; a later item waits its turn; reduced motion is in on the first frame
+  - `TiltOnHover`: leans towards the mouse and back; press shrinks and release restores; reduced motion has no tilt or press
+  - tick: in within 400 ms then removes itself; never blocks taps; reduced motion shows nothing
+  - page transitions: the builder is on every platform, under 400 ms; fades in and is done after 300 ms; reduced motion just appears
+- `app/test/features/motion_screens_test.dart` (new, 4 tests): dashboard tiles and job cards fade and tilt; timeline entries fade in and confirm shows the tick, which then goes; reduced motion shows no tick but still shows "Confirmed."; the karigar home has none of it
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (450 = 433 + 17 new). No existing test changed.
+**To check (Hemesh):** no new strings.
+**Learned:**
+- **`PageTransitionsTheme`** in the theme decides how every `MaterialPage` animates, so the transition changes without touching the router.
+- **`OverlayEntry`** draws something on top of the whole app (like the tick) without changing any screen's layout. The entry removes itself when its animation completes.
+- **`Interval`** delays an animation's start inside a longer controller, which makes the stagger.
+**Problems:** Two mistakes in the new tests:
+- The confirm message is "Confirmed.".
+- "Nothing still animating" also caught the test app's own startup animations, so that test checks the fade's opacity instead.
+
 ### 2026-12-11 23:04 · Hemesh · P2.3(f) · Calm karigar home
 **What:** The karigar home uses the shared widgets, kept calm.
 - **"Waiting for you" cards:** an `AppCard` with a gold border, the entry kind as a chip with an icon ("Gold issued"), the jeweller, the date and the big weight (unchanged).

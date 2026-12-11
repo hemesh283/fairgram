@@ -329,5 +329,54 @@ ThemeData _build(ColorScheme scheme, StatusColors status) {
         side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
+    // P2.4: every platform uses the same short fade-and-rise between
+    // screens (go_router's pages take their transition from here).
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const FairGramPageTransitionsBuilder(),
+      },
+    ),
   );
+}
+
+/// Moving between screens: the new screen fades in while rising 4% of its
+/// height, in 300 ms. With reduced motion the screen simply appears.
+class FairGramPageTransitionsBuilder extends PageTransitionsBuilder {
+  const FairGramPageTransitionsBuilder();
+
+  /// How far the new screen rises, as a fraction of its height.
+  static const rise = 0.04;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 300);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 250);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, rise),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
 }

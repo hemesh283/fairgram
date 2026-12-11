@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/settlement_labels.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/theme_toggle.dart';
@@ -177,6 +178,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
           );
       if (!mounted) return;
       final strings = AppLocalizations.of(context);
+      showSuccessTick(context);
       _showSnackBar(strings.settlementProposedMessage);
       _noteController.clear();
       _rateController.clear();
@@ -202,6 +204,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     try {
       await ref.read(ledgerRepositoryProvider).confirm(entry.id);
       if (!mounted) return;
+      showSuccessTick(context);
       _showSnackBar(strings.entryConfirmedMessage);
       await _refresh();
     } catch (_) {
@@ -322,7 +325,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
                 const SizedBox(height: 12),
               ],
               if (hasAgreedReturn)
-                _ResultHero(balance: balance)
+                FadeSlideIn(child: _ResultHero(balance: balance))
               else
                 _NothingReturnedCard(balance: balance),
               if (pendingCount > 0) ...[
@@ -331,9 +334,15 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
               ],
               if (hasAgreedReturn) ...[
                 const SizedBox(height: 16),
-                _BalanceBreakdownCard(balance: balance),
+                FadeSlideIn(
+                  index: 1,
+                  child: _BalanceBreakdownCard(balance: balance),
+                ),
                 const SizedBox(height: 16),
-                _ExplanationCard(future: _explanationFuture),
+                FadeSlideIn(
+                  index: 2,
+                  child: _ExplanationCard(future: _explanationFuture),
+                ),
                 const SizedBox(height: 16),
                 if (_disputeHelpFuture == null)
                   SecondaryButton(

@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/progress_stepper.dart';
 import '../../widgets/settlement_labels.dart';
 import '../../widgets/status_chip.dart';
@@ -97,6 +98,7 @@ class _JobTimelineScreenState extends ConsumerState<JobTimelineScreen> {
     try {
       await ref.read(ledgerRepositoryProvider).confirm(entry.id);
       if (!mounted) return;
+      showSuccessTick(context);
       _showSnackBar(strings.entryConfirmedMessage);
       await _refresh();
     } catch (_) {
@@ -245,14 +247,19 @@ class _JobTimelineScreenState extends ConsumerState<JobTimelineScreen> {
                 )
               else
                 for (var i = 0; i < data.entries.length; i++)
-                  _TimelineRail(
-                    status: data.entries[i].status,
-                    isLast: i == data.entries.length - 1,
-                    child: _TimelineEntryCard(
-                      entry: data.entries[i],
-                      busy: _busyEntryIds.contains(data.entries[i].id),
-                      onConfirm: () => _confirm(data.entries[i]),
-                      onFlag: () => _flag(data.entries[i]),
+                  FadeSlideIn(
+                    // Keyed by entry, so a refresh doesn't replay it.
+                    key: ValueKey('entry-${data.entries[i].id}'),
+                    index: i,
+                    child: _TimelineRail(
+                      status: data.entries[i].status,
+                      isLast: i == data.entries.length - 1,
+                      child: _TimelineEntryCard(
+                        entry: data.entries[i],
+                        busy: _busyEntryIds.contains(data.entries[i].id),
+                        onConfirm: () => _confirm(data.entries[i]),
+                        onFlag: () => _flag(data.entries[i]),
+                      ),
                     ),
                   ),
             ],
