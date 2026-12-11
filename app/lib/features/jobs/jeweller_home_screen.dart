@@ -24,6 +24,15 @@ import '../login/home_account_actions.dart';
 class JewellerHomeScreen extends ConsumerStatefulWidget {
   const JewellerHomeScreen({super.key});
 
+  /// From this width the dashboard uses two columns (P2.5).
+  static const twoColumnWidth = 1000.0;
+
+  /// The widest the two-column dashboard grows; it stays centred beyond.
+  static const wideMaxWidth = 1200.0;
+
+  /// The left column of numbers.
+  static const statsColumnWidth = 340.0;
+
   @override
   ConsumerState<JewellerHomeScreen> createState() => _JewellerHomeScreenState();
 }
@@ -166,39 +175,89 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
               newJobLabel: strings.newJob,
               onNewJob: () => _openAndRefresh(AppRoutes.newJob),
             )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                  children: [
-                    _StatTiles(data: data),
-                    const SizedBox(height: 24),
-                    Text(
-                      strings.dashboardJobsTitle,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    for (final (index, row) in data.jobs.indexed) ...[
-                      if (index > 0) const SizedBox(height: 12),
-                      FadeSlideIn(
-                        index: index + 3,
-                        child: TiltOnHover(
-                          child: _JobCard(
-                            row: row,
-                            onTap: () => _openAndRefresh(
-                              AppRoutes.jobTimelinePath(row.job.id),
-                            ),
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final jobsTitle = Text(
+                  strings.dashboardJobsTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                );
+                final jobCards = [
+                  for (final (index, row) in data.jobs.indexed) ...[
+                    if (index > 0) const SizedBox(height: 12),
+                    FadeSlideIn(
+                      index: index + 3,
+                      child: TiltOnHover(
+                        child: _JobCard(
+                          row: row,
+                          onTap: () => _openAndRefresh(
+                            AppRoutes.jobTimelinePath(row.job.id),
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ],
-                ),
-              ),
+                ];
+
+                // Wide (P2.5): numbers in a left column, jobs on the right.
+                if (constraints.maxWidth >= JewellerHomeScreen.twoColumnWidth) {
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: JewellerHomeScreen.wideMaxWidth,
+                      ),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                key: const ValueKey('dashboard-stats-column'),
+                                width: JewellerHomeScreen.statsColumnWidth,
+                                child: _StatTiles(data: data),
+                              ),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                key: const ValueKey('dashboard-jobs-column'),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    jobsTitle,
+                                    const SizedBox(height: 12),
+                                    ...jobCards,
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                // Phones and tablets: one column, as before.
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                      children: [
+                        _StatTiles(data: data),
+                        const SizedBox(height: 24),
+                        jobsTitle,
+                        const SizedBox(height: 12),
+                        ...jobCards,
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
     );
   }

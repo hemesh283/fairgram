@@ -208,8 +208,10 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
   });
 
-  testWidgets('wide screen: the three tiles sit in one row', (tester) async {
-    tester.view.physicalSize = const Size(1000, 800);
+  // P2.5: from 1000 px the tiles move to a left column (see
+  // jeweller_dashboard_wide_test.dart); one row is for 600-999 px.
+  testWidgets('tablet width: the three tiles sit in one row', (tester) async {
+    tester.view.physicalSize = const Size(800, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

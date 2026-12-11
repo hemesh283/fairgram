@@ -6,6 +6,33 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 23:21 · Hemesh · P2.5 · Wide screens: two-column jeweller dashboard
+**What:**
+- **From 1000 px wide,** the jeweller dashboard has two columns: the three number tiles stacked in a 340 px left column (gold out on top, the two counts side by side) and the "Jobs" list filling the right. The whole dashboard is at most 1200 px wide and centred.
+- **600–999 px** keeps one column with the three tiles in a row; **phones** keep one column with gold out on top. Both are unchanged.
+- **Every other screen** was already centred with a maximum width (login 440, forms 640, karigar home 640, timeline and Reconcile 720). This step tests that on a 1920 px screen.
+**Why:**
+- **The brief:** wide screens centred, the jeweller dashboard in two columns, phones unchanged. Judges will likely see the web build on a laptop, where one 720 px column leaves most of the screen empty.
+- **Rejected: a two-column grid of job cards.** With the one demo job it would show a half-width card and an empty gap; numbers-left, jobs-right fills the screen with one job or many.
+- **The left column reuses `_StatTiles`.** At 340 px its own phone layout applies, so no new tile layout was needed.
+**Files:**
+- `app/lib/features/jobs/jeweller_home_screen.dart`: `twoColumnWidth` (1000), `wideMaxWidth` (1200), `statsColumnWidth` (340); `_buildBody` picks two columns or one with a `LayoutBuilder`. Cards keep their fade-in and tilt.
+- `app/test/features/jobs/jeweller_dashboard_wide_test.dart` (new, 8 tests):
+  - 1280 px: tiles in the left column and A-214 in the right
+  - 1920 px: at most 1200 px and centred
+  - 360 and 800 px: single column as before
+  - 999 px is one column and 1000 px is two
+  - kn and hi render cleanly in two columns
+  - the new job form at 1920 px is centred and ≤ 640 px
+- `app/test/features/jobs/jeweller_dashboard_test.dart`: **one test changed** (see Problems)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (458 = 450 + 8 new).
+**To check (Hemesh):** no new strings.
+**Learned:** A `Row` inside a `ListView` is fine (the list gives it a fixed width); an `Expanded` in that row then takes the width left after the fixed 340 px column.
+**Problems:**
+- **Changed test:** my own P2.3(b) test "wide screen: the three tiles sit in one row" used a 1000 × 800 window. From 1000 px the tiles now go into the left column, so the one-row layout applies between 600 and 999 px. The test now uses 800 px (renamed "tablet width") and still checks the same one-row layout; the new tests cover 1000 px and above.
+- A new test first checked that the new job form's scroll area was narrower than the screen. The form scrolls across the full window and centres its content inside, so the test now checks the form's section cards are centred and ≤ 640 px.
+
 ### 2026-12-11 23:13 · Hemesh · P2.4 · Motion: page transitions, fade-ins, dashboard tilt, success tick
 **What:** Short motion, all in one new file (`app/lib/widgets/motion.dart`) plus the theme. Every effect switches off when the device asks for reduced motion.
 - **Page transitions:** every screen change fades in while rising 4% (300 ms in, 250 ms back), on all platforms. It is set in the theme, so `router.dart` is untouched.
