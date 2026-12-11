@@ -562,4 +562,25 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get themeUseLight => 'ತಿಳಿ ಥೀಮ್';
+
+  @override
+  String get stepIssued => 'ನೀಡಲಾಗಿದೆ';
+
+  @override
+  String get stepReturned => 'ಹಿಂತಿರುಗಿದೆ';
+
+  @override
+  String get stepBothConfirmed => 'ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ';
+
+  @override
+  String get stepSettled => 'ಇತ್ಯರ್ಥವಾಗಿದೆ';
+
+  @override
+  String get stepDone => 'ಮುಗಿದಿದೆ';
+
+  @override
+  String get stepNow => 'ಈಗ';
+
+  @override
+  String get stepNeedsAttention => 'ಗಮನ ಬೇಕು';
 }

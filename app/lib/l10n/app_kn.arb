@@ -162,5 +162,12 @@
   "resetDemoFailed": "ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: {reason}",
   "switchRoleButton": "ಪಾತ್ರ ಬದಲಿಸಿ",
   "themeUseDark": "ಗಾಢ ಥೀಮ್",
-  "themeUseLight": "ತಿಳಿ ಥೀಮ್"
+  "themeUseLight": "ತಿಳಿ ಥೀಮ್",
+  "stepIssued": "ನೀಡಲಾಗಿದೆ",
+  "stepReturned": "ಹಿಂತಿರುಗಿದೆ",
+  "stepBothConfirmed": "ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ",
+  "stepSettled": "ಇತ್ಯರ್ಥವಾಗಿದೆ",
+  "stepDone": "ಮುಗಿದಿದೆ",
+  "stepNow": "ಈಗ",
+  "stepNeedsAttention": "ಗಮನ ಬೇಕು"
 }

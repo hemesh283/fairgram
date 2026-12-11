@@ -909,5 +909,33 @@
   "themeUseLight": "Light theme",
   "@themeUseLight": {
     "description": "Theme switch in the app bar: turns on the light look."
+  },
+  "stepIssued": "Issued",
+  "@stepIssued": {
+    "description": "Job progress step 1: gold issued to the karigar."
+  },
+  "stepReturned": "Returned",
+  "@stepReturned": {
+    "description": "Job progress step 2: pieces or scrap returned and agreed."
+  },
+  "stepBothConfirmed": "Both confirmed",
+  "@stepBothConfirmed": {
+    "description": "Job progress step 3: every entry confirmed by jeweller and karigar."
+  },
+  "stepSettled": "Settled",
+  "@stepSettled": {
+    "description": "Job progress step 4: the settlement is agreed."
+  },
+  "stepDone": "done",
+  "@stepDone": {
+    "description": "Read by screen readers after a finished progress step."
+  },
+  "stepNow": "now",
+  "@stepNow": {
+    "description": "Read by screen readers after the current progress step."
+  },
+  "stepNeedsAttention": "needs attention",
+  "@stepNeedsAttention": {
+    "description": "Read by screen readers after the current progress step when an entry is flagged."
   }
 }

@@ -6,6 +6,48 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 21:25 · Hemesh · P2.2 · Shared widgets: AppCard, StatusChip, StatTile, ProgressStepper, GoldButton, SecondaryButton
+**What:** Six shared widgets in `app/lib/widgets/`, built on the P2.1 theme, so the screens in P2.3 share one look. No screen uses them yet; P2.3 applies them screen by screen.
+- **AppCard:** a card with a thin border; optionally the whole card is one tap target; optionally highlighted in gold.
+- **StatusChip:** a word plus an icon in green / amber / red / gold. `JobStatusChip` shows Open / Returned / Settled.
+- **StatTile:** one big number with its label, an optional icon and a caption.
+- **ProgressStepper:** Issued → Returned → Both confirmed → Settled, with a red ⚑ on the current stage when an entry is flagged.
+- **GoldButton:** the main action. Gold gradient, icon plus label, at least 56 px, a busy spinner.
+- **SecondaryButton:** outlined and calm, or red with `destructive`.
+**Why:**
+- **The stepper's stage:** it comes from `jobStageOf(jobStatus, entryStatuses)`, using only what the repositories already give: the job's status and each entry's status. A job is "Both confirmed" when a return is agreed and no entry is waiting or flagged. No weights or money, so nothing was added to `weight_engine.dart`.
+- **StatTile never calculates:** it shows the text it's given. Screens pass `formatMg(...)` or a count from a repository.
+- **GoldButton keeps Flutter's FilledButton underneath**, with the gradient painted by `backgroundBuilder`. So focus, keyboard, screen readers and existing tests that look for a FilledButton keep working. Rejected: a hand-made button from `InkWell`.
+- **Colour is never alone:** every chip has a word and an icon. The stepper ticks done stages, numbers the others, and reads as one sentence to screen readers ("Issued, done. Returned, now. Both confirmed. Settled.").
+**Files:**
+- `app/lib/widgets/app_card.dart`, `status_chip.dart` (`StatusChip`, `StatusKind`, `JobStatusChip`), `stat_tile.dart`, `progress_stepper.dart` (`JobStage`, `jobStageOf`, `jobStageLabel`, `ProgressStepper`), `app_buttons.dart` (`GoldButton`, `SecondaryButton`): new
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 7 new strings
+- `app/test/helpers/pump_widget.dart` (new): shows one widget with the app's theme, strings and language
+- `app/test/widgets/app_card_test.dart` (4 tests): border from the theme; not tappable without `onTap`; the whole card taps; the gold highlight
+- `app/test/widgets/status_chip_test.dart`: agreed / pending / flagged each in light and dark (colour, word, icon); a custom icon; a long Kannada label wraps without overflow; `JobStatusChip` for all three statuses
+- `app/test/widgets/stat_tile_test.dart` (5 tests): A-214's 45.800 g from `formatMg` shown large with tabular digits; screen readers hear "Open jobs, 3, this month"; flagged tone is red; a long value shrinks to fit; tappable
+- `app/test/widgets/app_buttons_test.dart` (6 tests): GoldButton icon, label, ≥ 56 px and tap; busy shows a spinner and ignores taps; null disables it; the label keeps 4.5:1 contrast on both ends of the gradient in both themes. SecondaryButton is outlined, ≥ 56 px and taps; destructive is red
+- `app/test/widgets/progress_stepper_test.dart` (11 tests): `jobStageOf` for every case, plus A-214 walked through the fake data from issue to settled (returns not agreed → Issued; scrap still waiting → Returned; all agreed → Both confirmed; settlement agreed → Settled). The stepper shows the stages in order; done stages are ticked; settled ticks all four; a flag marks the current stage; the spoken sentence; fits 344 px in kn and hi
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (347 = 309 + 38 new). No existing test changed.
+**To check (Hemesh):** new Kannada strings:
+- `stepIssued` "Issued": ನೀಡಲಾಗಿದೆ
+- `stepReturned` "Returned": ಹಿಂತಿರುಗಿದೆ
+- `stepBothConfirmed` "Both confirmed": ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ
+- `stepSettled` "Settled": ಇತ್ಯರ್ಥವಾಗಿದೆ
+- `stepDone` "done" (screen readers only): ಮುಗಿದಿದೆ
+- `stepNow` "now" (screen readers only): ಈಗ
+- `stepNeedsAttention` "needs attention" (screen readers only): ಗಮನ ಬೇಕು
+
+Hindi (best effort): जारी किया · वापस मिला · दोनों ने पुष्टि की · निपटान हुआ · पूरा · अभी · ध्यान दें
+**Learned:** `Semantics(label: …, excludeSemantics: true)` replaces what a screen reader says for a group of widgets with one clear sentence. A button's `backgroundBuilder` can paint a gradient behind a normal Material button without rebuilding the button.
+**Problems:**
+- 4 new tests failed at first, all mistakes in the tests:
+  - The test helper registered Flutter's Cupertino strings, which have no kn/hi; it now uses the same list as `main.dart`.
+  - A tap landed in the card's rounded corner.
+  - `pumpAndSettle` waited forever for a spinning spinner; the helper got a `settle: false` option.
+- `dart format test/widgets` re-wrapped `settlement_labels_test.dart` (put back from the last commit).
+
 ### 2026-12-11 21:17 · Hemesh · P2.1 · Design system: dark and light themes, status colours, bundled fonts, theme switch
 **What:** The app has two looks.
 - **Dark:** near-black charcoal surfaces, warm-white text, gold accent, thin subtle borders.

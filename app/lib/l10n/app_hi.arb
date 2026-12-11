@@ -162,5 +162,12 @@
   "resetDemoFailed": "डेमो रीसेट नहीं हो सका: {reason}",
   "switchRoleButton": "भूमिका बदलें",
   "themeUseDark": "डार्क थीम",
-  "themeUseLight": "लाइट थीम"
+  "themeUseLight": "लाइट थीम",
+  "stepIssued": "जारी किया",
+  "stepReturned": "वापस मिला",
+  "stepBothConfirmed": "दोनों ने पुष्टि की",
+  "stepSettled": "निपटान हुआ",
+  "stepDone": "पूरा",
+  "stepNow": "अभी",
+  "stepNeedsAttention": "ध्यान दें"
 }

@@ -555,4 +555,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeUseLight => 'Light theme';
+
+  @override
+  String get stepIssued => 'Issued';
+
+  @override
+  String get stepReturned => 'Returned';
+
+  @override
+  String get stepBothConfirmed => 'Both confirmed';
+
+  @override
+  String get stepSettled => 'Settled';
+
+  @override
+  String get stepDone => 'done';
+
+  @override
+  String get stepNow => 'now';
+
+  @override
+  String get stepNeedsAttention => 'needs attention';
 }

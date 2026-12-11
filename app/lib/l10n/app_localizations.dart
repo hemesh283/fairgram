@@ -1071,6 +1071,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light theme'**
   String get themeUseLight;
+
+  /// Job progress step 1: gold issued to the karigar.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get stepIssued;
+
+  /// Job progress step 2: pieces or scrap returned and agreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get stepReturned;
+
+  /// Job progress step 3: every entry confirmed by jeweller and karigar.
+  ///
+  /// In en, this message translates to:
+  /// **'Both confirmed'**
+  String get stepBothConfirmed;
+
+  /// Job progress step 4: the settlement is agreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get stepSettled;
+
+  /// Read by screen readers after a finished progress step.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get stepDone;
+
+  /// Read by screen readers after the current progress step.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get stepNow;
+
+  /// Read by screen readers after the current progress step when an entry is flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'needs attention'**
+  String get stepNeedsAttention;
 }
 
 class _AppLocalizationsDelegate

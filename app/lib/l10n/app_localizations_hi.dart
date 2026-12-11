@@ -558,4 +558,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeUseLight => 'लाइट थीम';
+
+  @override
+  String get stepIssued => 'जारी किया';
+
+  @override
+  String get stepReturned => 'वापस मिला';
+
+  @override
+  String get stepBothConfirmed => 'दोनों ने पुष्टि की';
+
+  @override
+  String get stepSettled => 'निपटान हुआ';
+
+  @override
+  String get stepDone => 'पूरा';
+
+  @override
+  String get stepNow => 'अभी';
+
+  @override
+  String get stepNeedsAttention => 'ध्यान दें';
 }
