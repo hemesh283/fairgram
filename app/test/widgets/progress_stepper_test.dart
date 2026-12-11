@@ -172,7 +172,7 @@ void main() {
       handle.dispose();
     });
 
-    for (final code in ['kn', 'hi']) {
+    for (final code in ['kn', 'hi', 'ta']) {
       testWidgets('fits 360 px in "$code" without overflow', (tester) async {
         await pumpInApp(
           tester,

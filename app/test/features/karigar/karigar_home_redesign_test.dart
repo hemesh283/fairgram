@@ -133,7 +133,7 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('phone "$code": Confirm and flag are 56 px+, no overflow', (
       tester,
     ) async {

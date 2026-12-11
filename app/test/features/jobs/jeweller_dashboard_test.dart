@@ -224,7 +224,7 @@ void main() {
     expect(tops.toSet(), hasLength(1));
   });
 
-  for (final code in ['en', 'kn', 'hi']) {
+  for (final code in ['en', 'kn', 'hi', 'ta']) {
     testWidgets('phone "$code": gold out on top, counts side by side, first '
         'job card starts on screen', (tester) async {
       tester.view.physicalSize = const Size(360, 640);

@@ -7,7 +7,8 @@
 ///   `StatusColors.of(context)`. A status is always shown with a word too,
 ///   never by colour alone.
 /// - Text uses the bundled fonts: Inter for Latin letters and digits, with
-///   Noto Sans Kannada and Noto Sans Devanagari filling in for kn and hi.
+///   Noto Sans Kannada, Noto Sans Devanagari and Noto Sans Tamil filling in
+///   for kn, hi and ta.
 ///   Digits are tabular (every digit the same width), so weights line up.
 ///
 /// Every text/background pair used here meets WCAG AA (4.5:1 for text,
@@ -25,7 +26,11 @@ const double minTouchTarget = 56;
 
 /// The bundled font families (see `fonts:` in pubspec.yaml).
 const String latinFont = 'Inter';
-const List<String> fallbackFonts = ['NotoSansKannada', 'NotoSansDevanagari'];
+const List<String> fallbackFonts = [
+  'NotoSansKannada',
+  'NotoSansDevanagari',
+  'NotoSansTamil',
+];
 
 /// Digits of equal width, so weights in a column line up.
 const List<FontFeature> tabularFigures = [FontFeature.tabularFigures()];

@@ -122,7 +122,11 @@ void main() {
           expect(style?.fontFamily, latinFont);
           expect(
             style?.fontFamilyFallback,
-            containsAll(['NotoSansKannada', 'NotoSansDevanagari']),
+            containsAll([
+              'NotoSansKannada',
+              'NotoSansDevanagari',
+              'NotoSansTamil',
+            ]),
           );
           expect(
             style?.fontFeatures,

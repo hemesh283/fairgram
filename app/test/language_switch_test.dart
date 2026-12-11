@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 final en = lookupAppLocalizations(const Locale('en'));
 final kn = lookupAppLocalizations(const Locale('kn'));
 final hi = lookupAppLocalizations(const Locale('hi'));
+final ta = lookupAppLocalizations(const Locale('ta'));
 
 /// Records the language every AI call receives.
 class _SpyAi extends FakeAiRepository {
@@ -140,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(en.languageSheetTitle), findsOneWidget);
-      for (final name in ['English', 'ಕನ್ನಡ', 'हिन्दी']) {
+      for (final name in ['English', 'ಕನ್ನಡ', 'हिन्दी', 'தமிழ்']) {
         expect(find.text(name), findsOneWidget);
       }
       final english = tester.widget<ListTile>(
@@ -197,6 +198,10 @@ void main() {
 
       await _pick(tester, 'हिन्दी');
       expect(find.text(hi.tryAsKarigar), findsOneWidget);
+
+      await _pick(tester, 'தமிழ்');
+      expect(find.text(ta.tryAsKarigar), findsOneWidget);
+      expect(find.text('TA'), findsOneWidget);
     });
 
     testWidgets("over the jeweller's English profile", (tester) async {

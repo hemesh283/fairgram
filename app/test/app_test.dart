@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Try as Jeweller'), findsOneWidget);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('app starts with the phone set to "$code"', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(code)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

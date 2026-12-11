@@ -115,7 +115,7 @@ void main() {
     expect(find.byKey(_statsColumn), findsOneWidget);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('two columns render cleanly in "$code"', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(code)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

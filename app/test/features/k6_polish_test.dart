@@ -134,7 +134,7 @@ void main() {
     expect(hi.verdictExcessTitle('0.250 g', '22K'), contains('22K'));
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     group('360 px small-screen layout in "$code"', () {
       testWidgets('login screen renders cleanly on 360 px', (tester) async {
         final store = FakeStore(clock: () => DateTime(2026, 12, 9));

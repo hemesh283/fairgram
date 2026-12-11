@@ -298,7 +298,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('renders without error in "$code" locale', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(code)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

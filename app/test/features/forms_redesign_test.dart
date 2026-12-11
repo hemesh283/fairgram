@@ -132,7 +132,7 @@ void main() {
       expect(find.widgetWithText(GoldButton, 'Record return'), findsOneWidget);
     });
 
-    for (final code in ['en', 'kn', 'hi']) {
+    for (final code in ['en', 'kn', 'hi', 'ta']) {
       testWidgets('karigar phone "$code": Pieces and Scrap side by side, '
           'equal and at least 56 px', (tester) async {
         tester.platformDispatcher.localesTestValue = [Locale(code)];

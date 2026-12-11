@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 final en = lookupAppLocalizations(const Locale('en'));
 final kn = lookupAppLocalizations(const Locale('kn'));
 final hi = lookupAppLocalizations(const Locale('hi'));
+final ta = lookupAppLocalizations(const Locale('ta'));
 
 Profile _profile(String language) =>
     Profile(id: 'p', role: Role.karigar, name: 'Ravi', language: language);
@@ -52,10 +53,12 @@ void main() {
       expect(appLocaleFor(_profile('en')), const Locale('en'));
       expect(appLocaleFor(_profile('kn')), const Locale('kn'));
       expect(appLocaleFor(_profile('hi')), const Locale('hi'));
+      expect(appLocaleFor(_profile('ta')), const Locale('ta'));
     });
 
+    // Tamil was the example here until L1.2 added it; French is not offered.
     test('a language the app has no text for falls back to the device', () {
-      expect(appLocaleFor(_profile('ta')), isNull);
+      expect(appLocaleFor(_profile('fr')), isNull);
     });
   });
 
@@ -69,10 +72,17 @@ void main() {
   testWidgets('a device language we lack falls back to English', (
     tester,
   ) async {
-    _setDevice(tester, 'ta');
+    _setDevice(tester, 'fr');
     await _startApp(tester);
 
     expect(find.text(en.tryAsKarigar), findsOneWidget);
+  });
+
+  testWidgets('a Tamil device shows Tamil before login', (tester) async {
+    _setDevice(tester, 'ta');
+    await _startApp(tester);
+
+    expect(find.text(ta.tryAsKarigar), findsOneWidget);
   });
 
   testWidgets('karigar (Kannada profile) on an English phone sees Kannada, '

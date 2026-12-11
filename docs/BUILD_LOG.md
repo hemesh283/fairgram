@@ -6,6 +6,261 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 23:46 · Hemesh · L1.2 · Tamil in the app: app_ta.arb, Noto Sans Tamil, Tamil small-screen checks
+**What:**
+- **Tamil (`ta`) is now a full app language:** `app_ta.arb` has all 199 strings, in everyday Tamil. It shows up in the globe button's list as தமிழ் (L1.1 lists only languages that have an `.arb` file), and a Tamil phone or a Tamil profile opens in Tamil.
+- **Noto Sans Tamil** (variable font, SIL OFL, 333 KB) is bundled like the Kannada and Devanagari fonts and added to the theme's font fallback.
+- **Every screen is checked in Tamil at 360 × 640:** Tamil was added to the existing kn/hi small-screen test loops (login, jeweller home and dashboard, new job, karigar home, timeline, return, Reconcile, progress stepper).
+**Why:**
+- **Same terms everywhere,** so a goldsmith reads one word for one thing:
+
+| Meaning | Tamil | Note |
+|---|---|---|
+| jeweller | நகைக்கடைக்காரர் | **proposed, please confirm** (alternatives: நகை வியாபாரி, ஜுவல்லர்) |
+| karigar | பொற்கொல்லர் | **proposed, please confirm** (alternatives: நகைத் தொழிலாளி, காரிகர்) |
+| wastage | சேதாரம் | the word used in Tamil jewellery shops |
+| fine gold | சுத்தத் தங்கம் | |
+| purity | தரம் | |
+| weight / grams | எடை / கிராம் | weights themselves stay "47.700 g" from `formatMg` |
+| entry | பதிவு | |
+| ledger / account / balance | கணக்கு | |
+| confirm | உறுதி செய் | |
+| flag / flagged | புகார் | "Something's wrong" = ஏதோ தவறு |
+| job | வேலை | |
+| issued / returned | கொடுத்தது / திரும்ப வந்தது | |
+| pieces / scrap | நகைகள் / கழிவு | filings = அரத்தூள் |
+| labour | கூலி | |
+| settlement | தீர்வு | |
+| excess / loss / allowance | கூடுதல் / இழப்பு / அனுமதி | |
+| reconcile | கணக்கு சரிபார்ப்பு | |
+| timeline | வரலாறு | |
+
+- **Rejected: ஆசாரி for karigar.** It is common in speech but is also a caste name, so it doesn't belong in an app label.
+- **The role words are spelled out in Tamil script,** not transliterated as in Kannada (ಕಾರಿಗರ್) and Hindi (कारीगर), because "karigar" is not an everyday word in Tamil Nadu. This is easy to change if you prefer the transliteration.
+**Files:**
+- `app/lib/l10n/app_ta.arb` (new): every key, in the same order as `app_en.arb`. A script checked that no key is missing and every `{placeholder}` matches English.
+- `app/lib/l10n/app_localizations_ta.dart` (new, generated), `app/lib/l10n/app_localizations.dart` (generated): Tamil added
+- `app/assets/fonts/NotoSansTamil.ttf`, `app/assets/fonts/NotoSansTamil-OFL.txt` (new): from github.com/google/fonts (`ofl/notosanstamil`), with its licence
+- `app/pubspec.yaml`: the `NotoSansTamil` font family
+- `app/lib/core/theme.dart`: `NotoSansTamil` added to `fallbackFonts`
+- Tests:
+  - `app/test/l10n_test.dart`: Tamil is supported; a Tamil text check for the two role words
+  - `app/test/app_locale_test.dart`: a Tamil profile gets Tamil; a Tamil device shows Tamil before login; "a language we lack" now uses French (it used Tamil, which we now have)
+  - `app/test/language_switch_test.dart`: the sheet lists தமிழ், and picking it changes the login text and shows "TA"
+  - `app/test/core/theme_test.dart`: the fallback includes `NotoSansTamil`
+  - `app/test/helpers/profile_language.dart`: a Tamil test device gives the demo profiles Tamil
+  - `'ta'` added to the language loops in `app_test.dart`, `login_hero_test.dart`, `features/forms_redesign_test.dart`, `features/k6_polish_test.dart`, `features/issue/new_job_screen_test.dart`, `features/jobs/jeweller_dashboard_test.dart`, `features/jobs/jeweller_dashboard_wide_test.dart`, `features/jobs/jeweller_home_screen_test.dart`, `features/jobs/job_timeline_screen_test.dart`, `features/karigar/karigar_home_redesign_test.dart`, `features/karigar/karigar_home_screen_test.dart`, `features/reconcile/reconcile_screen_test.dart`, `features/returns/return_screen_test.dart`, `widgets/progress_stepper_test.dart`
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (495 = 472 + 23: the Tamil runs of the looped tests plus the new Tamil checks). No Tamil overflow at 360 × 640.
+**To check (Hemesh, Tamil):** please confirm the two role words above, then read every string:
+
+| Key | English | Tamil |
+|---|---|---|
+| `appTitle` | FairGram | FairGram |
+| `loginTagline` | One gold ledger for jeweller and karigar | நகைக்கடைக்காரருக்கும் பொற்கொல்லருக்கும் ஒரே தங்கக் கணக்கு |
+| `tryAsJeweller` | Try as Jeweller | நகைக்கடைக்காரராகப் பார்க்க |
+| `tryAsKarigar` | Try as Karigar | பொற்கொல்லராகப் பார்க்க |
+| `jewellerHomeTitle` | Jeweller | நகைக்கடைக்காரர் |
+| `karigarHomeTitle` | Karigar | பொற்கொல்லர் |
+| `comingSoon` | Jobs will appear here soon. | வேலைகள் விரைவில் இங்கே தெரியும். |
+| `logOut` | Log out | வெளியேறு |
+| `newJob` | New job | புதிய வேலை |
+| `noJobsYet` | No jobs yet | இன்னும் வேலைகள் இல்லை |
+| `noJobsSubtitle` | Create a job to issue gold to a karigar. | பொற்கொல்லருக்குத் தங்கம் கொடுக்க ஒரு வேலையை உருவாக்குங்கள். |
+| `dueDateLabel` | Due {date} | கெடு {date} |
+| `jobStatusOpen` | Open | நடப்பில் |
+| `jobStatusReturned` | Returned | திரும்ப வந்தது |
+| `jobStatusSettled` | Settled | முடிந்தது |
+| `waitingBadge` | Waiting ({count}) | நிலுவை ({count}) |
+| `couldNotLoadJobs` | Could not load jobs. Please try again. | வேலைகளைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `retry` | Try again | மீண்டும் முயல்க |
+| `couldNotLoadKarigars` | Could not load karigars. Please try again. | பொற்கொல்லர்களைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `noKarigarsYet` | No karigars available. | பொற்கொல்லர்கள் யாரும் இல்லை. |
+| `karigarLabel` | Karigar | பொற்கொல்லர் |
+| `jobCodeLabel` | Job code | வேலை எண் |
+| `jobCodeHint` | e.g. A-215 | எ.கா. A-215 |
+| `jobCodeRequired` | Enter a job code. | வேலை எண்ணை உள்ளிடுங்கள். |
+| `jobCodeTooLong` | Job code must be 20 characters or less. | வேலை எண் 20 எழுத்துகளுக்குள் இருக்க வேண்டும். |
+| `jobDescriptionLabel` | Description | விவரம் |
+| `jobDescriptionHint` | e.g. Gold bangles | எ.கா. தங்க வளையல்கள் |
+| `purityLabel` | Purity | தரம் |
+| `purity22k` | 22K (916) | 22K (916) |
+| `purity18k` | 18K (750) | 18K (750) |
+| `purity24k` | 24K (999) | 24K (999) |
+| `wastagePercentLabel` | Agreed wastage (%) | ஒப்புக்கொண்ட சேதாரம் (%) |
+| `wastagePercentHint` | e.g. 3 | எ.கா. 3 |
+| `wastagePercentInvalid` | Enter wastage between 0% and 100% (up to 2 decimals). | சேதாரத்தை 0% முதல் 100% வரை உள்ளிடுங்கள் (2 தசம இடங்கள் வரை). |
+| `dueDateFieldLabel` | Due date (optional) | கெடு தேதி (விருப்பம்) |
+| `occasionDateFieldLabel` | Occasion date (optional) | விசேஷ தேதி (விருப்பம்) |
+| `dateNotSet` | Not set | அமைக்கவில்லை |
+| `clearDateTooltip` | Clear date | தேதியை நீக்கு |
+| `goldWeightLabel` | Gold weight (g) | தங்க எடை (கிராம்) |
+| `goldWeightHint` | e.g. 20.000 | எ.கா. 20.000 |
+| `goldWeightInvalid` | Enter a valid weight with up to 3 decimals (e.g. 20.000). | சரியான எடையை 3 தசம இடங்கள் வரை உள்ளிடுங்கள் (எ.கா. 20.000). |
+| `goldWeightMustBePositive` | Gold weight must be greater than 0. | தங்க எடை 0-ஐ விட அதிகமாக இருக்க வேண்டும். |
+| `stoneWeightLabel` | Stone weight (g, optional) | கல் எடை (கிராம், விருப்பம்) |
+| `stoneWeightHint` | e.g. 0.000 | எ.கா. 0.000 |
+| `stoneWeightInvalid` | Enter a valid stone weight with up to 3 decimals. | சரியான கல் எடையை 3 தசம இடங்கள் வரை உள்ளிடுங்கள். |
+| `stoneWeightExceedsGold` | Stone weight cannot exceed gold weight. | கல் எடை தங்க எடையை விட அதிகமாக இருக்கக் கூடாது. |
+| `enteredWeightPreview` | Weight: {weight} | எடை: {weight} |
+| `stoneWeightPreview` | Stones: {weight} | கற்கள்: {weight} |
+| `fineGoldPreview` | Fine gold: {weight} | சுத்தத் தங்கம்: {weight} |
+| `issueGoldButton` | Create job & issue gold | வேலையை உருவாக்கித் தங்கம் கொடு |
+| `createJobFailed` | Could not create job: {reason} | வேலையை உருவாக்க முடியவில்லை: {reason} |
+| `couldNotLoadWaitingEntries` | Could not load waiting entries. Please try again. | நிலுவைப் பதிவுகளைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `karigarAllCaughtUp` | All caught up | எல்லாம் முடிந்தது |
+| `karigarNoWaitingEntries` | Nothing is waiting for your confirmation. | நீங்கள் உறுதி செய்ய எதுவும் இல்லை. |
+| `jobEntryLabel` | {jobCode} · Entry #{entryNo} | {jobCode} · பதிவு #{entryNo} |
+| `entryKindIssue` | Gold issued | தங்கம் கொடுக்கப்பட்டது |
+| `entryKindReturnPiece` | Pieces returned | நகைகள் திரும்ப வந்தன |
+| `entryKindReturnScrap` | Scrap returned | கழிவு திரும்ப வந்தது |
+| `entryKindAdjustment` | Adjustment | திருத்தம் |
+| `entryKindSettlement` | Settlement | தீர்வு |
+| `entryKindPayment` | Payment | கூலி செலுத்தல் |
+| `purityOtherPpt` | {ppt} ppt | {ppt} ppt |
+| `listenButton` | Listen | கேளுங்கள் |
+| `voiceReadyMessage` | Voice summary ready. | குரல் சுருக்கம் தயார். |
+| `listenFailedMessage` | Could not load voice summary. Please try again. | குரல் சுருக்கத்தைக் கொண்டுவர முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `confirmButton` | Confirm | உறுதி செய் |
+| `flagButton` | Something's wrong | ஏதோ தவறு |
+| `flagDialogTitle` | What's wrong? | என்ன தவறு? |
+| `flagCommentLabel` | Explain what looks wrong | எது தவறாகத் தெரிகிறது என்று எழுதுங்கள் |
+| `flagCommentHint` | e.g. Scale showed 49.500 g | எ.கா. தராசில் 49.500 g காட்டியது |
+| `flagCommentRequired` | Please write what is wrong. | என்ன தவறு என்று எழுதுங்கள். |
+| `cancelButton` | Cancel | ரத்து |
+| `sendFlagButton` | Send flag | புகார் அனுப்பு |
+| `entryConfirmedMessage` | Confirmed. | உறுதி செய்யப்பட்டது. |
+| `entryFlaggedMessage` | Flagged for correction. | திருத்தத்துக்காகக் குறிக்கப்பட்டது. |
+| `entryActionFailed` | Could not save your decision. Please try again. | உங்கள் முடிவைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `jobTimelineTitle` | Job timeline | வேலையின் வரலாறு |
+| `couldNotLoadTimeline` | Could not load job timeline. Please try again. | வேலையின் வரலாற்றைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `noEntriesYet` | No ledger entries yet | இன்னும் பதிவுகள் இல்லை |
+| `noEntriesSubtitle` | Entries for this job will appear here. | இந்த வேலையின் பதிவுகள் இங்கே தெரியும். |
+| `recordVerified` | Record verified | பதிவு சரிபார்க்கப்பட்டது |
+| `tamperWarningTitle` | Record tampered | பதிவு மாற்றப்பட்டுள்ளது |
+| `tamperWarningMessage` | Changed after saving: {entries} | சேமித்த பின் மாற்றப்பட்டவை: {entries} |
+| `entryNumberLabel` | Entry #{entryNo} | பதிவு #{entryNo} |
+| `wastageSummary` | {percent}% wastage | {percent}% சேதாரம் |
+| `statusBothAgreed` | ✓✓ Both agreed | ✓✓ இருவரும் ஒப்புக்கொண்டனர் |
+| `statusWaitingForKarigar` | Waiting for karigar | பொற்கொல்லருக்காகக் காத்திருக்கிறது |
+| `statusWaitingForJeweller` | Waiting for jeweller | நகைக்கடைக்காரருக்காகக் காத்திருக்கிறது |
+| `statusWaitingForBoth` | Waiting for both | இருவருக்காகவும் காத்திருக்கிறது |
+| `statusFlagged` | ⚑ Flagged | ⚑ புகார் உள்ளது |
+| `flaggedReasonLabel` | Reason: {comment} | காரணம்: {comment} |
+| `returnGoldButton` | Return | திருப்பிக் கொடு |
+| `reconcileButton` | Reconcile | கணக்கு சரிபார் |
+| `returnScreenTitle` | Record return | திருப்பிக் கொடுத்ததைப் பதிவு செய் |
+| `couldNotLoadJob` | Could not load job details. Please try again. | வேலை விவரங்களைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `returnKindLabel` | What is being returned? | எதைத் திருப்பித் தருகிறீர்கள்? |
+| `returnPiecesOption` | Pieces | நகைகள் |
+| `returnScrapOption` | Scrap | கழிவு |
+| `returnNoteLabel` | Note (optional) | குறிப்பு (விருப்பம்) |
+| `returnNoteHint` | e.g. 2 bangles or filings | எ.கா. 2 வளையல்கள் அல்லது அரத்தூள் |
+| `saveReturnButton` | Record return | திருப்பிக் கொடுத்ததைப் பதிவு செய் |
+| `returnSavedMessage` | Return recorded. Waiting for confirmation. | பதிவு செய்யப்பட்டது. உறுதிக்காகக் காத்திருக்கிறது. |
+| `saveReturnFailed` | Could not record return: {reason} | பதிவு செய்ய முடியவில்லை: {reason} |
+| `reconcileScreenTitle` | Reconcile | கணக்கு சரிபார்ப்பு |
+| `couldNotLoadBalance` | Could not load balance. Please try again. | கணக்கைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `verdictNoAgreedEntriesTitle` | No agreed entries yet | இன்னும் ஒப்புக்கொண்ட பதிவுகள் இல்லை |
+| `verdictNoAgreedEntriesSubtitle` | Confirm entries on the timeline to calculate the balance. | கணக்கிட, வரலாற்றில் உள்ள பதிவுகளை உறுதி செய்யுங்கள். |
+| `verdictLooksWrongTitle` | Check entries — more returned than issued | பதிவுகளைச் சரிபாருங்கள் — கொடுத்ததை விட அதிகம் திரும்ப வந்துள்ளது |
+| `verdictLooksWrongSubtitle` | Returned fine gold is more than issued fine gold. | திரும்ப வந்த சுத்தத் தங்கம் கொடுத்ததை விட அதிகம். |
+| `verdictWithinAllowanceTitle` | Within agreed wastage | ஒப்புக்கொண்ட சேதாரத்துக்குள் |
+| `verdictWithinAllowanceSubtitle` | No excess gold loss beyond the agreed allowance. | ஒப்புக்கொண்ட அளவுக்கு மேல் தங்க இழப்பு இல்லை. |
+| `verdictExcessTitle` | Excess loss: {weight} ({purity}) | கூடுதல் இழப்பு: {weight} ({purity}) |
+| `verdictExcessSubtitle` | {fineWeight} fine gold above the {wastage} allowance | {wastage} சேதார அளவை விட {fineWeight} சுத்தத் தங்கம் அதிகம் |
+| `pendingEntriesNotice` | {count} pending entries are not counted until both sides confirm. | இருவரும் உறுதி செய்யும் வரை {count} நிலுவைப் பதிவுகள் கணக்கில் சேராது. |
+| `balanceTableTitle` | Agreed balance | ஒப்புக்கொண்ட கணக்கு |
+| `balanceIssuedLabel` | Issued | கொடுத்தது |
+| `balanceReturnedLabel` | Returned | திரும்ப வந்தது |
+| `balanceLossLabel` | Actual loss | உண்மை இழப்பு |
+| `balanceAllowanceLabel` | Agreed allowance | ஒப்புக்கொண்ட சேதாரம் |
+| `balanceExcessLabel` | Excess | கூடுதல் |
+| `balanceFineColumn` | Fine gold | சுத்தத் தங்கம் |
+| `balanceJobPurityColumn` | {purity} | {purity} |
+| `explanationCardTitle` | Explanation | விளக்கம் |
+| `explanationLoadFailed` | Could not load explanation right now. | இப்போது விளக்கத்தைக் காட்ட முடியவில்லை. |
+| `helpUsSettleButton` | Help us settle | தீர்வுக்கு உதவுங்கள் |
+| `helpUsSettleTitle` | Help us settle | தீர்வுக்கு உதவி |
+| `disputePositionsLabel` | Both sides | இரு தரப்பும் |
+| `disputeOptionsLabel` | Fair options | நியாயமான வழிகள் |
+| `disputeHelpLoadFailed` | Could not load settlement help. Please try again. | தீர்வு உதவியைக் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `settlementSectionTitle` | Settlement | தீர்வு |
+| `settlementChoiceReturnGold` | Karigar returns extra gold | பொற்கொல்லர் கூடுதல் தங்கத்தைத் திருப்பித் தருவார் |
+| `settlementChoiceDeductLabour` | Deduct value from labour | மதிப்பைக் கூலியில் கழி |
+| `settlementChoiceAcceptReason` | Accept excess with reason | காரணத்துடன் கூடுதலை ஏற்றுக்கொள் |
+| `settlementChoiceNoExcess` | Settle with no excess | கூடுதல் இல்லாமல் தீர்வு |
+| `goldRatePerGramLabel` | Fine gold rate (₹ / g) | சுத்தத் தங்க விலை (₹ / கிராம்) |
+| `goldRatePerGramHint` | e.g. 8000 | எ.கா. 8000 |
+| `goldRateInvalid` | Enter a valid gold rate greater than 0. | 0-ஐ விட அதிகமான சரியான தங்க விலையை உள்ளிடுங்கள். |
+| `deductionAmountPreview` | Deduction amount: {amount} | கழிக்கும் தொகை: {amount} |
+| `settlementNoteLabel` | Reason or note (optional) | காரணம் அல்லது குறிப்பு (விருப்பம்) |
+| `settlementReasonRequiredLabel` | Reason (required) | காரணம் (கட்டாயம்) |
+| `settlementNoteHint` | e.g. Heavy filigree needed extra filing | எ.கா. நுணுக்கமான வேலைக்குக் கூடுதல் அராவுதல் தேவைப்பட்டது |
+| `settlementReasonRequiredError` | Please write a reason for accepting the excess. | கூடுதலை ஏற்கக் காரணத்தை எழுதுங்கள். |
+| `proposeSettlementButton` | Propose settlement | தீர்வை முன்மொழி |
+| `settlementProposedMessage` | Settlement proposed. Waiting for confirmation. | தீர்வு முன்மொழியப்பட்டது. உறுதிக்காகக் காத்திருக்கிறது. |
+| `settlementSubmitFailed` | Could not propose settlement: {reason} | தீர்வை முன்மொழிய முடியவில்லை: {reason} |
+| `settlementEntryTitle` | Proposed settlement | முன்மொழிந்த தீர்வு |
+| `settlementAgreedTitle` | Settlement agreed | தீர்வு ஒப்புக்கொள்ளப்பட்டது |
+| `settlementDeductionAmount` | Amount: {amount} | தொகை: {amount} |
+| `karigarWaitingSectionTitle` | Waiting for you | உங்களுக்காகக் காத்திருப்பவை |
+| `karigarMyJobsTitle` | My jobs | என் வேலைகள் |
+| `karigarNoJobs` | No jobs yet. | இன்னும் வேலைகள் இல்லை. |
+| `karigarHomeLoadFailed` | Could not load your entries and jobs. Please try again. | உங்கள் பதிவுகளையும் வேலைகளையும் காட்ட முடியவில்லை. மீண்டும் முயலுங்கள். |
+| `karigarOpenJob` | Open job | வேலையைத் திற |
+| `resetDemoButton` | Reset demo | டெமோவை மீண்டும் தொடங்கு |
+| `resetDemoDialogTitle` | Reset the demo? | டெமோவை மீண்டும் தொடங்கவா? |
+| `resetDemoDialogBody` | The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger. | டெமோ வேலைகள் மறைக்கப்பட்டு, புதிய A-214 பொற்கொல்லருக்காகக் காத்திருக்கும். கணக்கிலிருந்து எதுவும் நீக்கப்படாது. |
+| `resetDemoConfirm` | Reset | மீண்டும் தொடங்கு |
+| `resetDemoDone` | Demo reset. A fresh A-214 is ready. | டெமோ மீண்டும் தொடங்கியது. புதிய A-214 தயார். |
+| `resetDemoFailed` | Could not reset the demo: {reason} | டெமோவை மீண்டும் தொடங்க முடியவில்லை: {reason} |
+| `switchRoleButton` | Switch role | பங்கை மாற்று |
+| `themeUseDark` | Dark theme | இருண்ட தோற்றம் |
+| `themeUseLight` | Light theme | வெளிர் தோற்றம் |
+| `stepIssued` | Issued | கொடுத்தது |
+| `stepReturned` | Returned | திரும்ப வந்தது |
+| `stepBothConfirmed` | Both confirmed | இருவரும் உறுதி செய்தனர் |
+| `stepSettled` | Settled | முடிந்தது |
+| `stepDone` | done | முடிந்தது |
+| `stepNow` | now | இப்போது |
+| `stepNeedsAttention` | needs attention | கவனம் தேவை |
+| `dashboardOpenJobs` | Open jobs | நடப்பு வேலைகள் |
+| `dashboardGoldOut` | Gold out with karigars | பொற்கொல்லர்களிடம் உள்ள தங்கம் |
+| `dashboardGoldOutCaption` | fine gold, agreed entries | சுத்தத் தங்கம், ஒப்புக்கொண்ட பதிவுகள் |
+| `dashboardFlagged` | Entries flagged | புகார் உள்ள பதிவுகள் |
+| `dashboardFlaggedChip` | Flagged | புகார் |
+| `dashboardJobsTitle` | Jobs | வேலைகள் |
+| `jobStageStep` | Step {step} of 4 · {stage} | படி {step} / 4 · {stage} |
+| `timelineOverviewTitle` | Overview | சுருக்கம் |
+| `timelineEntriesTitle` | Timeline | வரலாறு |
+| `partyJeweller` | Jeweller | நகைக்கடைக்காரர் |
+| `partyConfirmed` | {party} confirmed | {party} உறுதி செய்தார் |
+| `partyNotYet` | {party}: not yet | {party}: இன்னும் இல்லை |
+| `verdictOverAllowanceTitle` | Over the agreed wastage | ஒப்புக்கொண்ட சேதாரத்தை விட அதிகம் |
+| `heroExcessCaption` | Excess loss in {purity} | {purity}-இல் கூடுதல் இழப்பு |
+| `gaugeTitle` | Loss against allowance | சேதார அளவுக்கு எதிரான இழப்பு |
+| `gaugeLossValue` | Loss {weight} | இழப்பு {weight} |
+| `gaugeAllowanceValue` | Allowance {weight} | அனுமதி {weight} |
+| `nothingReturnedTitle` | Nothing returned yet | இன்னும் எதுவும் திரும்ப வரவில்லை |
+| `nothingReturnedSubtitle` | The result appears once a return is confirmed by both of you. | நீங்கள் இருவரும் ஒரு திருப்பித் தருதலை உறுதி செய்ததும் முடிவு தெரியும். |
+| `nothingReturnedIssued` | Gold out: {weight} of {purity} | வெளியே உள்ள தங்கம்: {purity}-இல் {weight} |
+| `formSectionJob` | Job details | வேலை விவரம் |
+| `formSectionTerms` | Gold and terms | தங்கமும் நிபந்தனைகளும் |
+| `formSectionWeight` | Weight | எடை |
+| `formSectionReturnKind` | What is coming back | என்ன திரும்ப வருகிறது |
+| `languageButton` | Language | மொழி |
+| `languageSheetTitle` | Choose language | மொழியைத் தேர்ந்தெடுங்கள் |
+| `languageNameEn` | English | English |
+| `languageNameKn` | ಕನ್ನಡ | ಕನ್ನಡ |
+| `languageNameHi` | हिन्दी | हिन्दी |
+| `languageNameTa` | தமிழ் | தமிழ் |
+
+**Learned:**
+- **Adding a language to a Flutter app** is one `.arb` file: `flutter gen-l10n` (or `flutter pub get`) makes `app_localizations_ta.dart` and adds `ta` to `supportedLocales`. Flutter's own texts (back button, date picker) already come in Tamil from `flutter_localizations`.
+- **Font fallback:** Inter has no Tamil letters, so Flutter tries each font in `fontFamilyFallback` in turn and draws Tamil with Noto Sans Tamil.
+**Problems:** Two old tests used Tamil as the example of "a language the app has no text for". Now that Tamil exists they would test the wrong thing, so they use French instead. They check the same rule, so this isn't a weakened test.
+
 ### 2026-12-11 23:37 · Hemesh · L1.1 · Language switch: globe button, remembered on the device
 **What:**
 - **A globe button with the current language code** ("EN", "KN", "HI") on the login screen (next to the sun/moon) and in both home app bars. On phones it stays in the bar, outside the ⋮ menu, so the language is always one tap away.

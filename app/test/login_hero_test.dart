@@ -120,7 +120,7 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    for (final code in ['en', 'kn', 'hi']) {
+    for (final code in ['en', 'kn', 'hi', 'ta']) {
       testWidgets('renders on a phone, ${dark ? 'dark' : 'light'}, "$code"', (
         tester,
       ) async {

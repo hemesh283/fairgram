@@ -84,7 +84,8 @@ flutter:
   # the SIL Open Font License (the licences are next to the files). Each is
   # a variable font: one file holds every weight, and Flutter picks the
   # weight from TextStyle.fontWeight. Inter covers Latin letters and digits;
-  # the two Noto fonts fill in Kannada and Devanagari (see core/theme.dart).
+  # the Noto fonts fill in Kannada, Devanagari and Tamil (see core/theme.dart).
+  # Noto Sans Tamil was added in task L1.2.
   fonts:
     - family: Inter
       fonts:
@@ -95,6 +96,9 @@ flutter:
     - family: NotoSansDevanagari
       fonts:
         - asset: assets/fonts/NotoSansDevanagari.ttf
+    - family: NotoSansTamil
+      fonts:
+        - asset: assets/fonts/NotoSansTamil.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

@@ -21,7 +21,7 @@ FakeStore speakDeviceLanguage(FakeStore store) {
       .locales
       .first
       .languageCode;
-  final language = const {'en', 'kn', 'hi'}.contains(code) ? code : 'en';
+  final language = const {'en', 'kn', 'hi', 'ta'}.contains(code) ? code : 'en';
   for (final id in [demoJewellerId, demoKarigarId]) {
     final p = store.profiles[id]!;
     store.profiles[id] = Profile(
