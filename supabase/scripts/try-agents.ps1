@@ -9,6 +9,8 @@
 # should come back "cached" and use none.
 
 $ErrorActionPreference = 'Stop'
+# Show Kannada, Hindi and Tamil answers as letters, not "????".
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $cfg = Get-Content -Raw -Encoding UTF8 'app/env.json' | ConvertFrom-Json
 $url = $cfg.SUPABASE_URL.TrimEnd('/')
 
@@ -70,11 +72,19 @@ Show 'reconcile, Kannada' `
   (Call-Agent 'agent-reconcile' @{ jobId = $jobId; language = 'kn' } $headers)
 Show 'dispute, English' `
   (Call-Agent 'agent-dispute' @{ jobId = $jobId; language = 'en' } $headers)
+# L1.3: Tamil. Status 400 = the functions were not redeployed; 500 = the
+# migration was not run (the Tamil note can't be saved); 502 = Lyzr's reply
+# was refused (see "error"); 200 with English text = the Lyzr agent's
+# instructions don't ask for Tamil yet.
+Show 'reconcile, Tamil' `
+  (Call-Agent 'agent-reconcile' @{ jobId = $jobId; language = 'ta' } $headers)
+Show 'dispute, Tamil' `
+  (Call-Agent 'agent-dispute' @{ jobId = $jobId; language = 'ta' } $headers)
 
 # 4. Things that must fail, without calling Lyzr.
 Show 'a job that does not exist (expect status 404)' `
   (Call-Agent 'agent-reconcile' @{ jobId = '00000000-0000-0000-0000-000000000000'; language = 'en' } $headers)
 Show 'an unknown language (expect status 400)' `
-  (Call-Agent 'agent-reconcile' @{ jobId = $jobId; language = 'ta' } $headers)
+  (Call-Agent 'agent-reconcile' @{ jobId = $jobId; language = 'fr' } $headers)
 Show 'no login (expect status 401)' `
   (Call-Agent 'agent-reconcile' @{ jobId = $jobId; language = 'en' } @{ apikey = $cfg.SUPABASE_ANON_KEY })

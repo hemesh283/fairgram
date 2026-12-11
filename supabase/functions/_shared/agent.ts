@@ -149,7 +149,7 @@ export async function runAgent(
       throw new AgentError(400, "jobId must be a job id");
     }
     if (!isLanguage(language)) {
-      throw new AgentError(400, "language must be en, kn or hi");
+      throw new AgentError(400, "language must be en, kn, hi or ta");
     }
 
     if (!env.apiKey || !env.agentId) {

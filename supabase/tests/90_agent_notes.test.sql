@@ -34,7 +34,7 @@ begin
     'agent_notes_kind_check', 'unknown kind');
   perform tests.assert_raises(
     format('insert into agent_notes (job_id, kind, language, input_hash, content)
-            values (%L, %L, %L, %L, %L)', v_job, 'reconcile', 'ta', v_hash, '{}'),
+            values (%L, %L, %L, %L, %L)', v_job, 'reconcile', 'fr', v_hash, '{}'),
     'agent_notes_language_check', 'unknown language');
   perform tests.assert_raises(
     format('insert into agent_notes (job_id, kind, language, input_hash, content)

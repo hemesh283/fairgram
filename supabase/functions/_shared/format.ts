@@ -39,18 +39,34 @@ export function purityLabel(ppt: number): string {
   return karat[ppt] ? `${karat[ppt]} (${ppt})` : `${ppt} parts per thousand`;
 }
 
-export const LANGUAGES = { en: "English", kn: "Kannada", hi: "Hindi" } as const;
+export const LANGUAGES = {
+  en: "English",
+  kn: "Kannada",
+  hi: "Hindi",
+  ta: "Tamil",
+} as const;
 export type Language = keyof typeof LANGUAGES;
 
 export function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && Object.hasOwn(LANGUAGES, value);
 }
 
-/** Kannada (೦-೯) and Devanagari (०-९) digits written as 0-9. */
+/** Where each script's digit zero sits in Unicode. */
+const DIGIT_ZEROS = [
+  0x0966, // Devanagari ०
+  0x0BE6, // Tamil ௦
+  0x0CE6, // Kannada ೦
+];
+
+/**
+ * Kannada (೦-೯), Devanagari (०-९) and Tamil (௦-௯) digits written as 0-9,
+ * so the number guard sees "௦.௨௨௯" as "0.229".
+ */
 export function normaliseDigits(text: string): string {
-  return text.replace(/[೦-೯०-९]/g, (d) => {
+  return text.replace(/[०-९௦-௯೦-೯]/g, (d) => {
     const code = d.charCodeAt(0);
-    return String(code >= 0x0CE6 ? code - 0x0CE6 : code - 0x0966);
+    const zero = DIGIT_ZEROS.find((z) => code >= z && code <= z + 9)!;
+    return String(code - zero);
   });
 }
 

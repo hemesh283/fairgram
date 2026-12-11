@@ -44,10 +44,11 @@ const env = (fetchFn: ReturnType<typeof fakeLyzr>["fetchFn"]) => ({
 const run = (
   db: ReturnType<typeof fakeDb>["db"],
   lyzr: ReturnType<typeof fakeLyzr>,
+  language = "en",
 ) =>
   runAgent(disputeSpec, env(lyzr.fetchFn), db, "token", {
     jobId: JOB_ID,
-    language: "en",
+    language,
   });
 
 Deno.test("averageBp: rounds half up, none is null", () => {
@@ -56,6 +57,20 @@ Deno.test("averageBp: rounds half up, none is null", () => {
   assertEquals(averageBp([300, 250]), 275);
   assertEquals(averageBp([300, 301]), 301); // 300.5 -> 301
   assertEquals(averageBp([300, 300, 301]), 300); // 300.33 -> 300
+});
+
+Deno.test("dispute: Tamil is asked for and saved as Tamil", async () => {
+  const fake = fakeDb({
+    counts: { agreed: 2, waiting: 0, flagged: 1 },
+    flagged: [FLAGGED],
+  });
+  const lyzr = fakeLyzr(GOOD);
+  const res = await run(fake.db, lyzr, "ta");
+
+  assertEquals(res.status, 200);
+  const input = JSON.parse(lyzr.calls[0].body.message);
+  assertEquals(input.language, "Tamil (ta)");
+  assertEquals(fake.notes[0].language, "ta");
 });
 
 Deno.test("dispute: input has the numbers, the flag and the usual wastage", async () => {

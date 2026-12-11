@@ -6,6 +6,66 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 00:10 · Hemesh · L1.3 · Tamil on the live project: try-agents.ps1 checks Tamil
+**What:** `try-agents.ps1` now calls both agents in Tamil and uses `fr` as its "unknown language" example. The functions' 400 message now lists Tamil ("en, kn, hi or ta"). On the live project Tamil worked once Hemesh redeployed both functions.
+**Why:** In the app, the karigar's Reconcile showed no Tamil explanation. The script showed both Tamil calls answering `400 "language must be en, kn or hi"`, which is the old message, so the deployed functions were still the pre-L1.3 code. After `npx supabase functions deploy agent-reconcile --use-api` and `... agent-dispute --use-api`, Tamil came back.
+**Files:**
+- `supabase/scripts/try-agents.ps1`:
+  - "reconcile, Tamil" and "dispute, Tamil" calls, with a note on what each status means
+  - prints Kannada, Hindi and Tamil text as letters (UTF-8 console)
+  - unknown language is `fr`
+- `supabase/functions/_shared/agent.ts`: the 400 message names Tamil
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `npx deno test supabase/functions/`: "ok | 50 passed | 0 failed". Hemesh ran `try-agents.ps1` before the redeploy: both Tamil calls gave 400 with the old message. After the redeploy he reported that Tamil works.
+**Learned:** The text of an error message shows which version of a function is running: the old wording meant the old code.
+**Problems:** The functions hadn't been redeployed after the L1.3 change; redeploying fixed it.
+
+### 2026-12-11 23:55 · Hemesh · L1.3 · Tamil in the backend: language checks, Edge Functions, number guard
+**What:**
+- **New migration `20261211234500_tamil_language.sql`:** `profiles.language` and `agent_notes.language` now allow `'ta'` as well as en/kn/hi. Each check is dropped and added again under the same name; old migrations are untouched.
+- **Edge Functions:** `ta: "Tamil"` is in `LANGUAGES` (`_shared/format.ts`), so `agent-reconcile` and `agent-dispute` accept `language: "ta"`, tell Lyzr "Tamil (ta)" and save the answer as a Tamil note.
+- **Number guard:** `normaliseDigits` now also reads Tamil digits (௦-௯) as 0-9. A Tamil reply that repeats "௦.௨௨௯" passes, and one that works out its own number ("௦.௨௫") is refused, exactly as for Kannada and Hindi.
+**Why:**
+- **Without the migration** a Tamil profile can't be saved, and a Tamil explanation from Lyzr would fail to save in `agent_notes` (the function would answer 500).
+- **Without the digit rule** a Lyzr reply written in Tamil digits would slip past the "AI never calculates" guard, because the guard would see no numbers at all.
+- **The check is replaced, not loosened:** French and other languages are still refused, and `agent_notes` stays append-only (its trigger is about rows, not checks).
+- **Rejected: dropping the language checks.** A check is the database's guarantee that every note and profile is in a language the app can show.
+**Files:**
+- `supabase/migrations/20261211234500_tamil_language.sql` (new): the two checks with `'ta'`
+- `supabase/tests/95_tamil_language.test.sql` (new):
+  - the karigar changes his own profile to Tamil
+  - a new profile can start in Tamil
+  - an unknown language is still refused for profiles and notes
+  - service_role saves a Tamil note and the karigar reads it
+  - a Tamil note still can't be changed or deleted
+- `supabase/tests/90_agent_notes.test.sql`: its "unknown language" example is now `'fr'` (it was `'ta'`, which is now allowed). Same rule, same check.
+- `supabase/functions/_shared/format.ts`: `ta: "Tamil"` in `LANGUAGES`; `normaliseDigits` handles Devanagari, Tamil and Kannada digits through one list of where each script's zero sits
+- `supabase/functions/_shared/format_test.ts`:
+  - `isLanguage` accepts ta (fr is the unknown example now)
+  - Tamil digits are normalised, all ten of them
+  - the guard accepts repeated Tamil-digit numbers and catches new ones
+- `supabase/functions/agent-reconcile/reconcile_test.ts`:
+  - Tamil is sent as "Tamil (ta)" and saved as `ta`
+  - a Tamil reply with a worked-out number is refused (502, nothing saved)
+  - the bad-language example is now `fr`
+- `supabase/functions/agent-dispute/dispute_test.ts`: Tamil is sent as "Tamil (ta)" and saved as `ta`
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `PGHOST=localhost PGPORT=54329 PGUSER=postgres bash supabase/tests/run.sh` on a throwaway local Postgres 18: PASS for all ten files, "All database tests passed."
+- **Mutation check:** without the new migration, 95_tamil_language fails with `new row for relation "profiles" violates check constraint "profiles_language_check"`.
+- `npx deno test supabase/functions/`: "ok | 50 passed | 0 failed" (46 + 4 new).
+- `npx deno check` on both `index.ts` files: no errors.
+- `npx deno lint` on the changed files: clean.
+- `npx deno fmt` applied to the changed files.
+- No app files changed.
+**Still to do (Hemesh, against the real project):**
+- run the migration in the SQL Editor
+- redeploy `agent-reconcile` and `agent-dispute`
+- add the Tamil word list to both Lyzr agents' instructions in Lyzr Studio
+**To check (Hemesh, Tamil):** the Lyzr word list in this step's handover message uses the same Tamil words as `app_ta.arb` (L1.2).
+**Learned:** Postgres names an unnamed column check `<table>_<column>_check`, so a later migration can drop and re-add it by that name. Changing a check with `alter table` checks every existing row against the new rule; they all pass here because the list only grew.
+**Problems:** Two old tests used Tamil as their "unknown language" example. Now that Tamil is allowed they use French instead. They check the same rule, so this isn't a weakened test.
+
 ### 2026-12-11 23:46 · Hemesh · L1.2 · Tamil in the app: app_ta.arb, Noto Sans Tamil, Tamil small-screen checks
 **What:**
 - **Tamil (`ta`) is now a full app language:** `app_ta.arb` has all 199 strings, in everyday Tamil. It shows up in the globe button's list as தமிழ் (L1.1 lists only languages that have an `.arb` file), and a Tamil phone or a Tamil profile opens in Tamil.

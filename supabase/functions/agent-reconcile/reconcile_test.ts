@@ -81,6 +81,26 @@ Deno.test("reconcile: another language is a new answer", async () => {
   assertEquals(lyzr.calls.length, 2);
 });
 
+Deno.test("reconcile: Tamil is asked for and saved as Tamil", async () => {
+  const fake = fakeDb();
+  const lyzr = fakeLyzr({ text: "௦.௨௨௯ g சுத்தத் தங்கம் சேதாரத்தை விட அதிகம்." });
+  const res = await run(fake.db, lyzr, { jobId: JOB_ID, language: "ta" });
+
+  assertEquals(res.status, 200);
+  const input = JSON.parse(lyzr.calls[0].body.message);
+  assertEquals(input.language, "Tamil (ta)");
+  assertEquals(fake.notes[0].language, "ta");
+});
+
+Deno.test("reconcile: a Tamil reply with a worked-out number is refused", async () => {
+  const fake = fakeDb();
+  const lyzr = fakeLyzr({ text: "நீங்கள் ௦.௨௫ g தர வேண்டும்." });
+  const res = await run(fake.db, lyzr, { jobId: JOB_ID, language: "ta" });
+
+  assertEquals(res.status, 502);
+  assertEquals(fake.notes.length, 0);
+});
+
 Deno.test("reconcile: a flag or new numbers ask Lyzr again", async () => {
   const fake = fakeDb();
   // No numbers in this reply, so it fits every balance below.
@@ -155,7 +175,7 @@ Deno.test("reconcile: login, job and request checks", async () => {
 
   const badLanguage = await run(fakeDb().db, lyzr, {
     jobId: JOB_ID,
-    language: "ta",
+    language: "fr",
   });
   assertEquals(badLanguage.status, 400);
 

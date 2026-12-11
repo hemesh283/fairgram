@@ -48,16 +48,27 @@ Deno.test("formatBp and purityLabel", () => {
   assertEquals(purityLabel(585), "585 parts per thousand");
 });
 
-Deno.test("isLanguage: only en, kn, hi", () => {
-  assertEquals(["en", "kn", "hi"].every(isLanguage), true);
-  assertEquals(isLanguage("ta"), false);
+Deno.test("isLanguage: only en, kn, hi, ta", () => {
+  assertEquals(["en", "kn", "hi", "ta"].every(isLanguage), true);
+  assertEquals(isLanguage("fr"), false);
   assertEquals(isLanguage("toString"), false);
   assertEquals(isLanguage(undefined), false);
 });
 
-Deno.test("normaliseDigits: Kannada and Devanagari digits", () => {
+Deno.test("normaliseDigits: Kannada, Devanagari and Tamil digits", () => {
   assertEquals(normaliseDigits("೦.೨೨೯ ಗ್ರಾಂ"), "0.229 ಗ್ರಾಂ");
   assertEquals(normaliseDigits("४५.८००"), "45.800");
+  assertEquals(normaliseDigits("௦.௨௨௯ கிராம்"), "0.229 கிராம்");
+  assertEquals(normaliseDigits("௪௫.௮௦௦"), "45.800");
+  assertEquals(normaliseDigits("௦௧௨௩௪௫௬௭௮௯"), "0123456789");
+});
+
+Deno.test("numbersNotGiven: Tamil digits are checked too", () => {
+  const input = { excess: "0.229 g" };
+  // The same number in Tamil digits is fine...
+  assertEquals(numbersNotGiven(input, { text: "௦.௨௨௯ கிராம் கூடுதல்" }), []);
+  // ...a worked-out one is caught.
+  assertEquals(numbersNotGiven(input, { text: "௦.௨௫ கிராம்" }), ["0.25"]);
 });
 
 Deno.test("decimalsIn: trailing zeros don't matter", () => {
