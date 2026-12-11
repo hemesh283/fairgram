@@ -6,6 +6,88 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 00:18 · Hemesh · H5.1 · Voice bucket and Edge Function read-aloud (Sarvam)
+**What:**
+- **New migration:** adds a private Storage bucket `voice` (WAV only, 5 MB per file) and the service_role rights read-aloud relies on.
+- **New Edge Function `read-aloud`:** takes `{ entryId, language }` from a logged-in user. It builds a sentence from a fixed template, has Sarvam speak it, saves the WAV in `voice/<entryId>/<language>-<hash>.wav` and returns `{ ok: true, url, cached }`. The URL is a signed link that works for 10 minutes. It isn't deployed or used by the app yet (H5.2, H5.3).
+**Why:**
+- **No AI and no maths in the sentence:** `speech.ts` has one template per language (en, kn, hi, ta) and entry kind (issue, pieces, scrap, adjustment, settlement, and labour payment, because the database allows it). The numbers come from the database and are written with `formatMg` / `purityLabel`. The app sends only the entry id and language.
+- **Numbers for speaking:** grams are cut from `formatMg`'s text without trailing zeros ("50.000 g" → "50", "47.700 g" → "47.7", "0.550 g" → "0.55"), so there's no float maths. This is done from the start, not only if Sarvam reads "50.000" badly, because "fifty point zero zero zero" is never wanted. The purity is spoken as "22 carat" (karat taken from `purityLabel`), money as rupees from paise ("1250.50"), and the job code's dash becomes a space ("A 214") so it isn't read as "minus".
+- **Status from the caller's side:** "waiting for your confirmation", "waiting for the jeweller's / karigar's confirmation", "confirmed by both", "marked as wrong".
+- **Who may hear it:** the entry is read with the caller's own token, so row level security decides. Someone else's entry gives "Entry not found" (404), as in H4. Only Storage uses the service role key.
+- **Reuse:** the file name has the SHA-256 of model + speaker + sentence. The same sentence gives the same file, so no second Sarvam call. A status change ("waiting" → "confirmed by both") is a new sentence and a new file. If the file is there, the function signs it and returns `cached: true`.
+- **Errors:** 401 (no or bad login), 400 (`entryId` not a UUID, or a language other than en/kn/hi/ta, using `isLanguage`), 503 (no `SARVAM_API_KEY`), 404, 502 (a Sarvam failure with a plain message, nothing saved), 500 "Voice failed" (details only in the server log). The key is only sent in Sarvam's `api-subscription-key` header. It never appears in an answer or a log line, and a Sarvam error body (which might echo it) is thrown away unread.
+- **Rejected:** a public bucket (anyone with the file name could listen); a policy letting the app upload (a modified app could store fake audio).
+**Sarvam API: what differs from the task note (docs.sarvam.ai, "Text to Speech", read today):**
+- The language field is `language_code` (not `target_language_code`). The text goes in `text`.
+- Current models are `bulbul:v3` (the default) and `bulbul:v4-flash` ("recommended for new integrations", with voices made for each language). `bulbul:v2` isn't on the page.
+- Errors are 400/403/422/429/500 with `{ error: { message, code } }`. A bad key is a 403.
+**Model and speakers:** `bulbul:v4-flash`:
+- en: `ishita_en_numbers`
+- kn: `chaitra_kn_narration`
+- hi: `ishita_hi_numbers`
+- ta: `vijay_ta_narration`
+
+The "numbers" voices are Sarvam's voices tuned for numbers. Kannada and Tamil have no "numbers" voice, so a "narration" voice was chosen. The request also sends `enable_preprocessing: true`, which the docs say normalises numbers before speaking, and `output_audio_codec: "wav"`. If v4-flash misbehaves in H5.3, the fallback is `bulbul:v3` with one of its 37 speakers (the docs say they all speak all 11 languages). That's a change to two constants in `read_aloud.ts`.
+**Storage rights, honestly:**
+- On Supabase, service_role already has rights on the storage tables. The migration grants `select` on `storage.buckets` and `select, insert` on `storage.objects` anyway, so the file says what read-aloud needs and the tests check it.
+- Table rights can't be limited to one bucket. The "voice bucket only" limit is in read-aloud's code.
+- There's no update or delete grant, because a saved file is never replaced.
+- read-aloud needs no service_role rights on the public tables.
+**Files:**
+- `supabase/migrations/20261212100000_voice_bucket.sql` (new): the private bucket and the grants
+- `supabase/tests/auth_stub.sql`: a stand-in for `storage.buckets` and `storage.objects`. RLS is on and anon/authenticated have table rights, as on Supabase. service_role gets nothing here, so the migration's grants are what's tested (the lesson from H3.1).
+- `supabase/tests/97_voice_bucket.test.sql` (new):
+  - the bucket is private, WAV only, 5 MB
+  - service_role finds the bucket, finds and saves audio, and can't replace or delete it
+  - the karigar can't list or upload voice files; anon can't list them
+- `supabase/functions/read-aloud/speech.ts` (new): the templates, `spokenGrams`, `spokenRupees`, `karatOf`
+- `supabase/functions/read-aloud/read_aloud.ts` (new): the request steps, the Sarvam call, the voices, the file name
+- `supabase/functions/read-aloud/index.ts` (new): the caller's reads (`ledger_entries` with its job and pair, `entry_status`), the bucket (sign, upload), CORS, 405
+- `supabase/functions/read-aloud/read_aloud_test.ts` (new): 14 tests:
+  - every kind in all four languages, word for word, plus labour payment and "waiting for the karigar"
+  - grams, rupees and purity for speaking
+  - the first call sends the Kannada sentence, kn-IN, the model, the speaker and the key header, saves `<entryId>/kn-<64 hex>.wav` and signs it for 600 s
+  - the second call is `cached: true` with no Sarvam call
+  - each language has its own voice and file
+  - a status change gives a new file
+  - 401 (none and forged), 400 (bad id, `fr`, no body), 503 and 404, all without asking Sarvam
+  - eight Sarvam failures each give a 502 with their own message, and nothing is saved
+  - the key is in no answer and no log line, including when Sarvam echoes it and when saving fails (500)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `PGHOST=localhost PGPORT=54329 PGUSER=postgres bash supabase/tests/run.sh` on a throwaway local Postgres 18: PASS for all eleven files, "All database tests passed."
+- Mutation checks on the migration (each restored afterwards):
+  - without the `storage.objects` grant, 97 fails with "permission denied"
+  - with `public = true`, 97 fails on "voice bucket is private"
+- `npx deno test supabase/functions/`: "ok | 64 passed | 0 failed" (50 + 14 new).
+- Mutation check on the function: with the cache check switched off, "the same entry again is cached" fails. Restored.
+- `npx deno check supabase/functions/read-aloud/index.ts`: no errors. `npx deno lint` on the folder: clean. `npx deno fmt` applied.
+- No app files changed (`app_config.dart` and `fake_repositories.dart` show in `git status` only as line-ending changes; `git diff` is empty).
+**To check (Jenosh, Kannada text):**
+1. `A 214 ಕೆಲಸದ ನಮೂದು 1: 22 ಕ್ಯಾರೆಟ್ ಚಿನ್ನ 50 ಗ್ರಾಂ ನೀಡಲಾಗಿದೆ. ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.` (issue)
+2. `A 214 ಕೆಲಸದ ನಮೂದು 2: 22 ಕ್ಯಾರೆಟ್ ಆಭರಣ 47.7 ಗ್ರಾಂ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ, ಇದರಲ್ಲಿ 1.2 ಗ್ರಾಂ ಕಲ್ಲು ಸೇರಿದೆ. ಇಬ್ಬರೂ ಒಪ್ಪಿದ್ದಾರೆ.` (pieces, with stones)
+3. `A 214 ಕೆಲಸದ ನಮೂದು 3: 22 ಕ್ಯಾರೆಟ್ ತುಣುಕು 0.55 ಗ್ರಾಂ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ. ತಪ್ಪು ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.` (scrap, flagged)
+4. `A 214 ಕೆಲಸದ ನಮೂದು 4: ಹಿಂದಿನ ನಮೂದಿಗೆ ತಿದ್ದುಪಡಿ, 22 ಕ್ಯಾರೆಟ್ ಚಿನ್ನ 0.6 ಗ್ರಾಂ. ಜ್ಯುವೆಲರ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.` (adjustment)
+5. `A 214 ಕೆಲಸದ ನಮೂದು 5: 1250.50 ರೂಪಾಯಿಗೆ ಇತ್ಯರ್ಥ. ಇಬ್ಬರೂ ಒಪ್ಪಿದ್ದಾರೆ.` (settlement)
+6. `… 500 ರೂಪಾಯಿ ಕೂಲಿ ಪಾವತಿ. ಕಾರಿಗರ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.` (labour payment)
+
+Hemesh will judge the Kannada audio by ear in H5.3.
+
+**To check (Hemesh, Tamil):**
+1. `வேலை A 214, பதிவு 1: 22 கேரட் தங்கம் 50 கிராம் கொடுக்கப்பட்டது. உங்கள் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.` (issue)
+2. `வேலை A 214, பதிவு 2: 22 கேரட் நகைகள் 47.7 கிராம் திரும்ப வந்தன, இதில் 1.2 கிராம் கற்கள் அடங்கும். இருவரும் ஒப்புக்கொண்டனர்.` (pieces, with stones)
+3. `வேலை A 214, பதிவு 3: 22 கேரட் கழிவு 0.55 கிராம் திரும்ப வந்தது. தவறு எனக் குறிக்கப்பட்டது.` (scrap, flagged)
+4. `வேலை A 214, பதிவு 4: முந்தைய பதிவுக்குத் திருத்தம், 22 கேரட் தங்கம் 0.6 கிராம். நகைக்கடைக்காரரின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.` (adjustment)
+5. `வேலை A 214, பதிவு 5: 1250.50 ரூபாய்க்குத் தீர்வு. இருவரும் ஒப்புக்கொண்டனர்.` (settlement)
+6. `… 500 ரூபாய் கூலி செலுத்தப்பட்டது. பொற்கொல்லரின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.` (labour payment)
+
+**Learned:**
+- Supabase Storage keeps each file as a row in `storage.objects`, so the same rules apply as for our tables: row level security for app users, plain grants for service_role.
+- A *signed URL* is a link with a built-in expiry. Anyone holding it can play the file until it expires, without logging in, which is what an audio player needs.
+- Asking Storage to sign a file that isn't there fails. read-aloud uses that one call as "is it saved already?".
+**Problems:** The first database test run failed with "permission denied for schema tests": as in 80_service_role, service_role can't call the test helpers. The results are now kept in variables and checked after switching back, the same pattern as 90_agent_notes.
+
 ### 2026-12-12 00:10 · Hemesh · L1.3 · Tamil on the live project: try-agents.ps1 checks Tamil
 **What:** `try-agents.ps1` now calls both agents in Tamil and uses `fr` as its "unknown language" example. The functions' 400 message now lists Tamil ("en, kn, hi or ta"). On the live project Tamil worked once Hemesh redeployed both functions.
 **Why:** In the app, the karigar's Reconcile showed no Tamil explanation. The script showed both Tamil calls answering `400 "language must be en, kn or hi"`, which is the old message, so the deployed functions were still the pre-L1.3 code. After `npx supabase functions deploy agent-reconcile --use-api` and `... agent-dispute --use-api`, Tamil came back.
