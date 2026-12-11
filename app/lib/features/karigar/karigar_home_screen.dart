@@ -10,7 +10,10 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../login/home_account_actions.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/settlement_labels.dart';
+import '../../widgets/status_chip.dart';
 
 /// Karigar's home screen, in two sections:
 /// 1. "Waiting for you": one large card per ledger entry he still has to
@@ -65,7 +68,6 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
       // Errors are displayed by the FutureBuilder.
     }
   }
-
 
   /// Opens a job's timeline; reloads when he comes back, because he may have
   /// confirmed, returned or settled something there.
@@ -198,6 +200,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
                     _SectionHeader(
                       icon: Icons.pending_actions_outlined,
                       title: strings.karigarWaitingSectionTitle,
+                      count: waiting.length,
                     ),
                     if (waiting.isEmpty)
                       _AllCaughtUpCard(
@@ -220,6 +223,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
                     _SectionHeader(
                       icon: Icons.work_outline,
                       title: strings.karigarMyJobsTitle,
+                      count: jobs.length,
                     ),
                     if (jobs.isEmpty)
                       Padding(
@@ -245,23 +249,31 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.icon, required this.title});
+  const _SectionHeader({
+    required this.icon,
+    required this.title,
+    required this.count,
+  });
 
   final IconData icon;
   final String title;
 
+  /// How many items the section holds, shown in a small round badge.
+  final int count;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
         header: true,
         child: Row(
           children: [
-            Icon(icon, size: 26, color: theme.colorScheme.primary),
+            Icon(icon, size: 26, color: scheme.primary),
             const SizedBox(width: 10),
-            Expanded(
+            Flexible(
               child: Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -269,6 +281,27 @@ class _SectionHeader extends StatelessWidget {
                 ),
               ),
             ),
+            if (count > 0) ...[
+              const SizedBox(width: 10),
+              Container(
+                key: ValueKey('count-$title'),
+                constraints: const BoxConstraints(minWidth: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '$count',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -308,156 +341,124 @@ class _WaitingEntryCard extends StatelessWidget {
     final dateText = DateFormat.yMMMd(strings.localeName)
         .format(entry.createdAt);
 
-    return Card(
-      elevation: 2,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpenJob,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Calm: one gold border to show it needs him, one gold action.
+    return AppCard(
+      highlighted: true,
+      onTap: onOpenJob,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          strings.jobEntryLabel(entry.jobCode, entry.entryNo),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      kindLabel,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.storefront_outlined,
-                    size: 20,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
+                  Flexible(
                     child: Text(
-                      entry.createdByName,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
+                      strings.jobEntryLabel(entry.jobCode, entry.entryNo),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
+                  Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 ],
               ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(
-                    Icons.event_outlined,
-                    size: 20,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    dateText,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              if (entry.grossMg != null || entry.amountPaise != null) ...[
-                const SizedBox(height: 12),
-                _AmountOrWeightPanel(entry: entry),
-              ],
-              if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  entryNoteText(strings, entry),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-              const SizedBox(height: 14),
-              if (onListen != null) ...[
-                FilledButton.tonalIcon(
-                  onPressed: busy || listening ? null : onListen,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(minTouchTarget, minTouchTarget),
-                    textStyle: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    iconSize: 28,
-                  ),
-                  icon: listening
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
-                        )
-                      : const Icon(Icons.play_arrow),
-                  label: Text(strings.listenButton),
-                ),
-                const SizedBox(height: 10),
-              ],
-              FilledButton.icon(
-                onPressed: busy ? null : onConfirm,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(minTouchTarget, minTouchTarget),
-                ),
-                icon: const Icon(Icons.check),
-                label: Text(strings.confirmButton),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: busy ? null : onFlag,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(minTouchTarget, minTouchTarget),
-                  foregroundColor: scheme.error,
-                  side: BorderSide(color: scheme.error, width: 1.5),
-                  textStyle: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  iconSize: 28,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                icon: const Icon(Icons.flag_outlined),
-                label: Text(strings.flagButton),
+              StatusChip(
+                label: kindLabel,
+                kind: StatusKind.info,
+                icon: _entryKindIcon(entry.kind),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                Icons.storefront_outlined,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  entry.createdByName,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.event_outlined,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                dateText,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          if (entry.grossMg != null || entry.amountPaise != null) ...[
+            const SizedBox(height: 12),
+            _AmountOrWeightPanel(entry: entry),
+          ],
+          if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              entryNoteText(strings, entry),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+          const SizedBox(height: 14),
+          if (onListen != null) ...[
+            FilledButton.tonalIcon(
+              onPressed: busy || listening ? null : onListen,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(minTouchTarget, minTouchTarget),
+                textStyle: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+                iconSize: 28,
+              ),
+              icon: listening
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    )
+                  : const Icon(Icons.play_arrow),
+              label: Text(strings.listenButton),
+            ),
+            const SizedBox(height: 10),
+          ],
+          GoldButton(
+            icon: Icons.check,
+            label: strings.confirmButton,
+            busy: busy,
+            onPressed: onConfirm,
+          ),
+          const SizedBox(height: 10),
+          SecondaryButton(
+            icon: Icons.flag_outlined,
+            label: strings.flagButton,
+            destructive: true,
+            onPressed: busy ? null : onFlag,
+          ),
+        ],
       ),
     );
   }
@@ -626,32 +627,35 @@ class _AllCaughtUpCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(Icons.task_alt, size: 40, color: theme.colorScheme.primary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+    final agreed = StatusColors.of(context).agreed;
+    return AppCard(
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: agreed.container,
+              shape: BoxShape.circle,
             ),
-          ],
-        ),
+            child: Icon(Icons.task_alt, size: 32, color: agreed.foreground),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -672,145 +676,67 @@ class _KarigarJobCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Card(
-      elevation: 1,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpen,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: minTouchTarget),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      job.code,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+    return AppCard(
+      onTap: onOpen,
+      padding: EdgeInsets.zero,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: minTouchTarget),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    job.code,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    _JobStatusChip(status: job.status),
-                    if (job.waitingForMe > 0)
-                      _Chip(
-                        label: strings.waitingBadge(job.waitingForMe),
-                        icon: Icons.hourglass_top,
-                        background: scheme.errorContainer,
-                        foreground: scheme.onErrorContainer,
-                      ),
-                  ],
-                ),
-                if (job.description.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(job.description, style: theme.textTheme.bodyLarge),
+                  ),
+                  JobStatusChip(status: job.status),
+                  if (job.waitingForMe > 0)
+                    StatusChip(
+                      label: strings.waitingBadge(job.waitingForMe),
+                      kind: StatusKind.pending,
+                    ),
                 ],
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.storefront_outlined,
-                      size: 20,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        job.counterpartName,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ),
-                    Text(
-                      strings.karigarOpenJob,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, color: scheme.primary),
-                  ],
-                ),
+              ),
+              if (job.description.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(job.description, style: theme.textTheme.bodyLarge),
               ],
-            ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      job.counterpartName,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                  ),
+                  Text(
+                    strings.karigarOpenJob,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: scheme.primary),
+                ],
+              ),
+            ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Open / returned / settled, as an icon and a word (never colour alone).
-class _JobStatusChip extends StatelessWidget {
-  const _JobStatusChip({required this.status});
-
-  final JobStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    final (label, icon, bg, fg) = switch (status) {
-      JobStatus.open => (
-        strings.jobStatusOpen,
-        Icons.handyman_outlined,
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
-      ),
-      JobStatus.returned => (
-        strings.jobStatusReturned,
-        Icons.assignment_return_outlined,
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
-      JobStatus.settled => (
-        strings.jobStatusSettled,
-        Icons.verified_outlined,
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-      ),
-    };
-
-    return _Chip(label: label, icon: icon, background: bg, foreground: fg);
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.icon,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: foreground),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
-          ),
-        ],
       ),
     );
   }
@@ -890,4 +816,15 @@ String _formatPaise(int paise) {
   final rupees = abs ~/ 100;
   final rem = (abs % 100).toString().padLeft(2, '0');
   return '$sign₹$rupees.$rem';
+}
+
+IconData _entryKindIcon(EntryKind kind) {
+  return switch (kind) {
+    EntryKind.issue => Icons.north_east,
+    EntryKind.returnPiece => Icons.diamond_outlined,
+    EntryKind.returnScrap => Icons.grain,
+    EntryKind.adjustment => Icons.tune,
+    EntryKind.settlement => Icons.gavel_outlined,
+    EntryKind.payment => Icons.payments_outlined,
+  };
 }

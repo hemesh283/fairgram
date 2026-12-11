@@ -6,6 +6,38 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 23:04 · Hemesh · P2.3(f) · Calm karigar home
+**What:** The karigar home uses the shared widgets, kept calm.
+- **"Waiting for you" cards:** an `AppCard` with a gold border, the entry kind as a chip with an icon ("Gold issued"), the jeweller, the date and the big weight (unchanged).
+- **Actions:** Confirm is the one gold button, full width. "Something's wrong" is a calm red-outlined button below it. Listen still shows above them when voice is on.
+- **Section headings:** "Waiting for you" and "My jobs" show a small count badge.
+- **"All caught up":** a quiet card with a green tick.
+- **Job cards:** they use the shared `JobStatusChip` and an amber "Waiting (n)" chip; the whole card still opens the job.
+**Why:**
+- **The brief:** karigar screens stay calm, with one main action per card, 56 px targets, icons with labels and big numbers. So this screen has no gradient backdrop, no animation and no stepper; the "wow" stays on login, the dashboard and Reconcile.
+- **"Waiting" is amber now, not red:** red means a problem (flagged); waiting is just a to-do.
+- **Same pieces as the jeweller's screens,** so both sides of the ledger look like one app.
+- **Rejected:** a progress bar on karigar job cards. It would need every job's entries loaded on the home screen, adding load time and visual noise for little gain; the timeline shows the full stepper.
+**Files:**
+- `app/lib/features/karigar/karigar_home_screen.dart`:
+  - `_SectionHeader` gets a count badge
+  - `_WaitingEntryCard` is now an `AppCard` with `StatusChip`, `GoldButton` and `SecondaryButton`
+  - `_AllCaughtUpCard` and `_KarigarJobCard` are now `AppCard`s
+  - the private `_JobStatusChip` and `_Chip` were removed (replaced by the shared chips)
+- `app/test/features/karigar/karigar_home_redesign_test.dart` (new, 8 tests):
+  - waiting card: gold border, info kind chip, one gold Confirm and a destructive flag button
+  - Confirm is full width with the flag below
+  - count badges are "1" and "1"
+  - nothing waiting: "All caught up" and no badge
+  - job card chips: shared status chip, amber waiting chip
+  - nothing animating once loaded
+  - kn/hi at 360 px: buttons ≥ 56 px, no overflow
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (433 = 425 + 8 new). No existing test changed: the old tests find Confirm and the flag as `FilledButton` / `OutlinedButton`, which the shared buttons still are, and the status chips keep the same icons.
+**To check (Hemesh):** no new strings.
+**Learned:** `tester.hasRunningAnimations` is true while anything on screen is still animating. It's a simple way to test that a screen is "calm".
+**Problems:** —
+
 ### 2026-12-11 22:54 · Hemesh · P2.3(e) · New job and return forms: sections, choice tiles, gold preview
 **What:** Both forms are grouped into titled cards (`FormSection`).
 - **New job:** "Job details" (karigar, code, description), "Gold and terms" (purity, wastage, due and occasion dates) and "Weight" (gold, stone, live preview).
