@@ -6,6 +6,22 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 14:45 · Hemesh · H4.4 · Real AiRepository calls the Lyzr functions
+**What:** Added `SupabaseAiRepository`. `explainBalance` calls the `agent-reconcile` Edge Function and returns its `text`. `disputeHelp` calls `agent-dispute` and turns its answer into `DisputeHelp`, with `when_fair` becoming `whenFair`. `readAloud` is still the sample until Sarvam (H5). `providers.dart` uses it when `env.json` is set; without it (tests, CI, building screens) the fake stays.
+**Why:** The screens don't change: Karthik's reconcile screen already calls `explainBalance(jobId, language)` and `disputeHelp(jobId, language)` with the profile's language and shows an error state on any failure.
+- **The app sends only `{ jobId, language }`:** the numbers are read by the function from the database, and the app never sees a Lyzr key.
+- **Errors, never sample text:** failures become an `AiException` with a plain message. These are no connection, 401, 404, 503 ("not set up on the server yet") and other statuses with the function's own `error` text, for example "The AI reply used numbers that are not in the record…". A 200 that isn't a proper answer is also an error. On real data the fake's sample sentence is never shown in place of a real answer.
+- **Same pattern as Reset demo:** `functions.invoke` from `supabase_flutter`, so no new package. A `.withInvoke` constructor lets tests swap out the network call.
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: `InvokeFunctionWithBody`, `AiException`, `SupabaseAiRepository` (imports `FakeAiRepository` only for the sample `readAloud`)
+- `app/lib/data/providers.dart`: `aiRepositoryProvider` is real when Supabase is configured
+- `app/test/data/supabase_ai_repository_test.dart`: 8 tests with the function call replaced: the right function, job id and language are sent; the Kannada text comes back as it is; the dispute answer is mapped (`when_fair` → `whenFair`); the function's error text reaches the screen; 0/401/404/503 give plain messages and 500 names the status; seven bad 200 answers and a badly shaped dispute answer are errors; `readAloud` makes no network call
+- `app/test/data/fake_repositories_test.dart`: the real-data wiring test now expects `SupabaseAiRepository`. Its two calls to the old fake explain and dispute on real data were removed, because on real data those now go to the network. The new test file covers them, and its `readAloud` check stays.
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (251 = 243 + 8 new). Mutation check: reading `whenFair` instead of `when_fair` makes "disputeHelp … maps when_fair to whenFair" fail. `dart format` changed only the new code (`git diff --stat`: 3 files, +120 −9). Not yet checked against the real project; that's H4.5.
+**Learned:** Dart records such as `('agent-reconcile', {...})` are equal only when their parts have the same *types* too. A `Map<String, String>` literal isn't equal to the `Map<String, dynamic>` the code sends, even with the same keys and values, so the test compares the function name and the body separately.
+**Problems:** The first test run failed on that record comparison (see Learned). Fixed in the test; the repository was right.
+
 ### 2026-12-11 14:20 · Hemesh · H4.3 · Edge Function agent-dispute
 **What:** Added the Edge Function `agent-dispute`. It works like `agent-reconcile` and uses the same shared steps, but asks the Lyzr dispute mediator agent for both sides' positions and fair settle options. It returns `{ ok, content: { positions, options: [{ option, when_fair }], note }, cached, createdAt }`, or `{ error }`. It isn't deployed yet (H4.5).
 **Why:** It gives the "Help us settle" card the facts of a dispute in plain words. The agent explains and suggests; both people decide.

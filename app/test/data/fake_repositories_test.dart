@@ -78,12 +78,11 @@ void main() {
       expect(r.auth, isA<SupabaseAuthRepository>());
       expect(r.jobs, isA<SupabaseJobsRepository>());
       expect(r.ledger, isA<SupabaseLedgerRepository>());
-      expect(r.ai, isA<FakeAiRepository>());
+      expect(r.ai, isA<SupabaseAiRepository>());
       expect(r.demo, isA<SupabaseDemoRepository>());
-      // The fake AI answers for a Supabase job id it has never seen.
-      const realJobId = '44444444-4444-4444-4444-444444444444';
-      expect(await r.ai.explainBalance(realJobId, 'kn'), isNotEmpty);
-      expect(await r.ai.disputeHelp(realJobId, 'en'), isA<DisputeHelp>());
+      // explainBalance and disputeHelp call the Edge Functions (tested in
+      // supabase_ai_repository_test.dart). readAloud is still a sample
+      // until H5, for any entry id.
       expect((await r.ai.readAloud('any-entry', 'kn')).path, endsWith('.mp3'));
     });
   });

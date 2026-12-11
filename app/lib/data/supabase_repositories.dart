@@ -24,6 +24,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/weight_engine.dart' as engine;
 import 'app_config.dart';
+import 'fake_repositories.dart' show FakeAiRepository;
 import 'models.dart';
 import 'repositories.dart';
 
@@ -657,5 +658,116 @@ class SupabaseDemoRepository implements DemoRepository {
     } finally {
       if (signedInHere) await auth.signOut();
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// AI help: calls the Edge Functions supabase/functions/agent-reconcile and
+// agent-dispute, which ask the Lyzr agents. The app never talks to Lyzr and
+// never holds its key; it sends only the job id and the language. The
+// function reads the numbers from the database itself.
+// ---------------------------------------------------------------------------
+
+/// Calls an Edge Function by name with a JSON [body]. The real one is
+/// `client.functions.invoke`; tests pass a stand-in.
+typedef InvokeFunctionWithBody = Future<FunctionResponse> Function(
+  String functionName,
+  Map<String, dynamic> body,
+);
+
+/// Why AI help failed. [status] is the function's HTTP status, or 0 when
+/// Supabase couldn't be reached at all. [serverMessage] is the function's
+/// own `error` text, when it sent one.
+class AiException implements Exception {
+  const AiException(this.status, [this.serverMessage]);
+  final int status;
+  final String? serverMessage;
+
+  String get message => switch (status) {
+    0 => 'Could not reach the server. Check the internet connection.',
+    401 => 'Please log in again.',
+    404 => 'Job not found.',
+    503 => 'The AI helper is not set up on the server yet.',
+    // 502: Lyzr failed or its reply was refused; the function says which.
+    _ => serverMessage ?? 'The AI helper failed (error $status). Try again.',
+  };
+
+  @override
+  String toString() => message;
+}
+
+class SupabaseAiRepository implements AiRepository {
+  /// The real one: calls the functions through [client].
+  SupabaseAiRepository(SupabaseClient client)
+    : invoke = ((name, body) => client.functions.invoke(name, body: body));
+
+  /// For tests: [invoke] stands in for the network call.
+  SupabaseAiRepository.withInvoke(this.invoke);
+
+  final InvokeFunctionWithBody invoke;
+
+  /// Voice stays a sample until Sarvam is wired in (H5).
+  final AiRepository _voice = FakeAiRepository();
+
+  /// The plain-language explanation of the job's balance.
+  @override
+  Future<String> explainBalance(String jobId, String language) async {
+    final content = await _ask('agent-reconcile', jobId, language);
+    final text = content['text'];
+    if (text is! String || text.trim().isEmpty) throw const AiException(502);
+    return text;
+  }
+
+  /// Both sides' positions and fair settle options. The AI suggests; the
+  /// jeweller and the karigar decide.
+  @override
+  Future<DisputeHelp> disputeHelp(String jobId, String language) async {
+    final content = await _ask('agent-dispute', jobId, language);
+    final positions = content['positions'];
+    final options = content['options'];
+    final note = content['note'];
+    if (positions is! List || options is! List || note is! String) {
+      throw const AiException(502);
+    }
+    return DisputeHelp(
+      positions: [for (final p in positions) p.toString()],
+      options: [
+        for (final o in options)
+          if (o is Map)
+            DisputeOption(
+              option: o['option'].toString(),
+              whenFair: o['when_fair'].toString(),
+            ),
+      ],
+      note: note,
+    );
+  }
+
+  @override
+  Future<Uri> readAloud(String entryId, String language) =>
+      _voice.readAloud(entryId, language);
+
+  /// Calls [function] and returns the saved answer's `content`.
+  Future<Map<String, dynamic>> _ask(
+    String function,
+    String jobId,
+    String language,
+  ) async {
+    final FunctionResponse response;
+    try {
+      response = await invoke(function, {'jobId': jobId, 'language': language});
+    } on FunctionException catch (e) {
+      // Any non-2xx answer, or no answer at all (status 0).
+      final details = e.details;
+      final error = details is Map ? details['error'] : null;
+      throw AiException(e.status, error is String ? error : null);
+    }
+    final data = response.data;
+    if (response.status != 200 || data is! Map || data['ok'] != true) {
+      throw AiException(response.status);
+    }
+    final content = data['content'];
+    if (content is! Map) throw AiException(response.status);
+    return Map<String, dynamic>.from(content);
   }
 }

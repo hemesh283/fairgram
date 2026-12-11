@@ -52,14 +52,14 @@ final ledgerRepositoryProvider = Provider<LedgerRepository>((ref) {
   return SupabaseLedgerRepository(ref.watch(supabaseClientProvider));
 });
 
-/// Fake until Lyzr and Sarvam are wired in (H4, H5), even on real data.
-/// With real data the job ids come from Supabase, which the fake store
-/// doesn't know, so the fake then answers without looking them up.
+/// On real data, explainBalance and disputeHelp call the agent-reconcile and
+/// agent-dispute Edge Functions, which ask the Lyzr agents. readAloud is
+/// still a sample until Sarvam is wired in (H5).
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAiRepository(ref.watch(fakeStoreProvider));
   }
-  return FakeAiRepository();
+  return SupabaseAiRepository(ref.watch(supabaseClientProvider));
 });
 
 /// On real data, calls the reset-demo Edge Function, which archives the demo
