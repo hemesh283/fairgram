@@ -1257,6 +1257,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is coming back'**
   String get formSectionReturnKind;
+
+  /// Globe button on the login screen and home app bars that opens the language list. Tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageButton;
+
+  /// Heading of the language list.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get languageSheetTitle;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNameEn;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'ಕನ್ನಡ'**
+  String get languageNameKn;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get languageNameHi;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'தமிழ்'**
+  String get languageNameTa;
 }
 
 class _AppLocalizationsDelegate

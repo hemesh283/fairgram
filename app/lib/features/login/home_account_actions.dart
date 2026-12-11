@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/language_button.dart';
 import '../../widgets/theme_toggle.dart';
 import 'switch_role_button.dart';
 
@@ -18,13 +19,16 @@ Future<void> logOutToLogin(BuildContext context, WidgetRef ref) async {
 
 enum _AccountAction { theme, switchRole, logOut }
 
-/// The buttons in both home screens' app bars: the sun/moon theme switch,
+/// The buttons in both home screens' app bars: the globe language button,
+/// the sun/moon theme switch,
 /// "Switch role" and "Log out", each an icon with a label (the theme switch's
 /// label is its tooltip on a wide screen).
 ///
 /// On a wide screen (600 px or more) both are shown in the bar. On a phone
 /// they don't fit next to the title in Kannada or Hindi, so they sit in a
-/// ⋮ menu, still with icon and label, each row 56 px tall.
+/// ⋮ menu, still with icon and label, each row 56 px tall. The language
+/// button stays in the bar on every width, so the language can always be
+/// changed with one tap.
 class HomeAccountActions extends ConsumerWidget {
   const HomeAccountActions({super.key});
 
@@ -47,6 +51,7 @@ class HomeAccountActions extends ConsumerWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const LanguageButton(),
           const ThemeToggleButton(),
           if (canSwitch)
             Tooltip(
@@ -72,7 +77,7 @@ class HomeAccountActions extends ConsumerWidget {
       );
     }
 
-    return PopupMenuButton<_AccountAction>(
+    final menu = PopupMenuButton<_AccountAction>(
       icon: const Icon(Icons.more_vert),
       // 24 px icon + 2 × 16 px padding = a 56 px touch target.
       padding: const EdgeInsets.all(16),
@@ -113,6 +118,10 @@ class HomeAccountActions extends ConsumerWidget {
           ),
         ),
       ],
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [const LanguageButton(), menu],
     );
   }
 }

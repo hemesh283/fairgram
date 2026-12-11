@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/fairgram_mark.dart';
+import '../../widgets/language_button.dart';
 import '../../widgets/theme_toggle.dart';
 import 'reset_demo_button.dart';
 import 'switch_role_button.dart';
@@ -203,7 +204,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: EdgeInsets.all(8),
-                    child: ThemeToggleButton(),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [LanguageButton(), ThemeToggleButton()],
+                    ),
                   ),
                 ),
               ],

@@ -6,6 +6,41 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 23:37 · Hemesh · L1.1 · Language switch: globe button, remembered on the device
+**What:**
+- **A globe button with the current language code** ("EN", "KN", "HI") on the login screen (next to the sun/moon) and in both home app bars. On phones it stays in the bar, outside the ⋮ menu, so the language is always one tap away.
+- **Tapping it opens a sheet** listing each language in its own script (English, ಕನ್ನಡ, हिन्दी), with the current one ticked; each row is 64 px tall. தமிழ் is already in the list and appears automatically once `app_ta.arb` exists (L1.2), because the sheet only offers languages the app has text for.
+- **The pick wins over the profile language** for every screen and is the language sent to `explainBalance`, `disputeHelp` and `readAloud`. With nothing picked it is the profile language, then the device's, as before.
+- **The pick is saved on the device** with `shared_preferences` and read in `main()` before the first screen, so it survives a restart. No database change.
+**Why:**
+- **One order everywhere:** the screen and the AI use the same rule (pick, then profile, then device), so the AI never answers in a different language from the screen.
+- **Read once at startup instead of loading in the background:** the first screen is already in the right language, with no flash of English.
+- **`shared_preferences`** was already in the app (Supabase uses it for the login session), so `pubspec.yaml` now just names it directly; no new download. It works on Android and web.
+- **Rejected:** saving the pick to `profiles.language`. It would need a database write and would change the language on the other person's phone too; the brief says device only.
+**Files:**
+- `app/lib/data/language_choice.dart` (new): `languageChoiceProvider` (the pick, saved with `choose`), `savedLanguageProvider` and `loadSavedLanguage` (startup), `availableLanguages`, `resolveLanguage` / `aiLanguage` (pick → profile → device), `deviceLanguage`
+- `app/lib/widgets/language_button.dart` (new): `LanguageButton` and `showLanguageSheet`
+- `app/lib/main.dart`: reads the saved pick before `runApp`; the pick overrides the profile's language in `MaterialApp.locale`
+- `app/lib/features/login/login_screen.dart`: language button next to the theme switch
+- `app/lib/features/login/home_account_actions.dart`: language button in both home app bars, on every width
+- `app/lib/features/reconcile/reconcile_screen.dart`, `app/lib/features/karigar/karigar_home_screen.dart`: the AI calls use `aiLanguage(ref)`
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 6 new strings
+- `app/pubspec.yaml`, `app/pubspec.lock`: `shared_preferences: ^2.5.6` as a direct dependency
+- `app/test/language_switch_test.dart` (new, 14 tests):
+  - the sheet lists the languages in their own script, the current one ticked; the button and rows are ≥ 56 px; only languages with text are offered
+  - picking changes the login text (kn, then hi), wins over the jeweller's English profile and the karigar's Kannada profile (at 360 × 640, no overflow); with nothing picked the profile still applies
+  - the AI calls get the pick: `explainBalance` and `disputeHelp` on Reconcile, `readAloud` on the karigar home; nothing picked → the profile language
+  - restart: the pick is saved in (fake) preferences, `loadSavedLanguage` returns it and a fresh app opens in it, even over the jeweller's English profile; nothing saved or an unknown language → null; the pick → profile → device order
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (472 = 458 + 14 new). No existing test changed; the existing kn/hi small-screen tests pass with the new button in the bar.
+**To check (Hemesh):** new strings: "Language" / ಭಾಷೆ / भाषा (button tooltip), "Choose language" / ಭಾಷೆ ಆರಿಸಿ / भाषा चुनें (sheet title). The language names are the same in every file.
+**Learned:**
+- **`shared_preferences`** stores small key–value settings on the device (Android's SharedPreferences, the browser's localStorage on web). Tests replace it with `SharedPreferences.setMockInitialValues({...})`.
+- **Overriding a provider in `main()`** (`savedLanguageProvider.overrideWithValue(saved)`) hands a value read before the app started to every screen, and tests can give their own value the same way.
+**Problems:**
+- The Reconcile test couldn't find "Help us settle": Reconcile is a lazy list, so the button isn't built until it is scrolled near. The test uses `scrollUntilVisible`.
+- Running `dart format lib` also reformatted `weight_engine.dart`, `app_config.dart` and `fake_repositories.dart` (formatting only). They were put back as in the last commit and are not part of this step.
+
 ### 2026-12-11 23:21 · Hemesh · P2.5 · Wide screens: two-column jeweller dashboard
 **What:**
 - **From 1000 px wide,** the jeweller dashboard has two columns: the three number tiles stacked in a 340 px left column (gold out on top, the two counts side by side) and the "Jobs" list filling the right. The whole dashboard is at most 1200 px wide and centred.

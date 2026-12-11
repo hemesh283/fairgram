@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'data/app_config.dart';
+import 'data/language_choice.dart';
 import 'data/models.dart';
 import 'data/providers.dart';
 import 'l10n/app_localizations.dart';
@@ -25,8 +26,17 @@ Future<void> main() async {
     );
   }
 
+  // The language picked with the globe button last time (null if none),
+  // read before the first screen so it opens in that language.
+  final savedLanguage = await loadSavedLanguage();
+
   // ProviderScope holds every Riverpod provider's value for the whole app.
-  runApp(const ProviderScope(child: FairGramApp()));
+  runApp(
+    ProviderScope(
+      overrides: [savedLanguageProvider.overrideWithValue(savedLanguage)],
+      child: const FairGramApp(),
+    ),
+  );
 }
 
 /// The screen language for [profile]: the logged-in person's own language
@@ -89,13 +99,17 @@ class _FairGramAppState extends ConsumerState<FairGramApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     _listenTo(router);
-    return _app(router, _locale, ref.watch(themeModeProvider));
+    // A language picked with the globe button wins over the profile's.
+    final choice = ref.watch(languageChoiceProvider);
+    final locale = choice != null ? Locale(choice) : _locale;
+    return _app(router, locale, ref.watch(themeModeProvider));
   }
 
   Widget _app(GoRouter router, Locale? locale, ThemeMode themeMode) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      // The logged-in person's language; null = the device's language.
+      // The picked language, else the logged-in person's; null = the
+      // device's language.
       locale: locale,
       // Light and dark looks; themeMode starts as "follow the device" and
       // the sun/moon button in the app bars switches it.

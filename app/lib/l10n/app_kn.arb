@@ -193,5 +193,11 @@
   "formSectionJob": "ಕೆಲಸದ ವಿವರ",
   "formSectionTerms": "ಚಿನ್ನ ಮತ್ತು ಷರತ್ತುಗಳು",
   "formSectionWeight": "ತೂಕ",
-  "formSectionReturnKind": "ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ"
+  "formSectionReturnKind": "ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ",
+  "languageButton": "ಭಾಷೆ",
+  "languageSheetTitle": "ಭಾಷೆ ಆರಿಸಿ",
+  "languageNameEn": "English",
+  "languageNameKn": "ಕನ್ನಡ",
+  "languageNameHi": "हिन्दी",
+  "languageNameTa": "தமிழ்"
 }

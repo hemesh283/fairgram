@@ -7,6 +7,7 @@ import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
+import '../../data/language_choice.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../login/home_account_actions.dart';
@@ -81,9 +82,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
   Future<void> _listen(LedgerEntryView entry) async {
     if (_listeningEntryIds.contains(entry.id)) return;
     final strings = AppLocalizations.of(context);
-    final language =
-        ref.read(authRepositoryProvider).currentProfile?.language ??
-        strings.localeName;
+    final language = aiLanguage(ref);
 
     setState(() => _listeningEntryIds.add(entry.id));
     try {

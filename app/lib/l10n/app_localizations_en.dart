@@ -663,4 +663,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formSectionReturnKind => 'What is coming back';
+
+  @override
+  String get languageButton => 'Language';
+
+  @override
+  String get languageSheetTitle => 'Choose language';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }

@@ -193,5 +193,11 @@
   "formSectionJob": "काम का विवरण",
   "formSectionTerms": "सोना और शर्तें",
   "formSectionWeight": "वज़न",
-  "formSectionReturnKind": "क्या वापस आ रहा है"
+  "formSectionReturnKind": "क्या वापस आ रहा है",
+  "languageButton": "भाषा",
+  "languageSheetTitle": "भाषा चुनें",
+  "languageNameEn": "English",
+  "languageNameKn": "ಕನ್ನಡ",
+  "languageNameHi": "हिन्दी",
+  "languageNameTa": "தமிழ்"
 }

@@ -666,4 +666,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get formSectionReturnKind => 'क्या वापस आ रहा है';
+
+  @override
+  String get languageButton => 'भाषा';
+
+  @override
+  String get languageSheetTitle => 'भाषा चुनें';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }

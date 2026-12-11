@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
+import '../../data/language_choice.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_buttons.dart';
@@ -63,8 +64,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     super.dispose();
   }
 
-  String _currentLanguage() =>
-      ref.read(authRepositoryProvider).currentProfile?.language ?? 'en';
+  /// The language on screen (picked, else profile, else device), so the
+  /// AI explains in the language the person is reading.
+  String _currentLanguage() => aiLanguage(ref);
 
   Future<_ReconcileData> _loadData() async {
     final ledger = ref.read(ledgerRepositoryProvider);

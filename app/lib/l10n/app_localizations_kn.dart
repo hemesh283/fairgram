@@ -670,4 +670,22 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get formSectionReturnKind => 'ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ';
+
+  @override
+  String get languageButton => 'ಭಾಷೆ';
+
+  @override
+  String get languageSheetTitle => 'ಭಾಷೆ ಆರಿಸಿ';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }
