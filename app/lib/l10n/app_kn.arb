@@ -148,5 +148,10 @@
   "settlementSubmitFailed": "ಇತ್ಯರ್ಥ ಪ್ರಸ್ತಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason}",
   "settlementEntryTitle": "ಪ್ರಸ್ತಾಪಿತ ಇತ್ಯರ್ಥ",
   "settlementAgreedTitle": "ಇತ್ಯರ್ಥ ಒಪ್ಪಲಾಗಿದೆ",
-  "settlementDeductionAmount": "ಮೊತ್ತ: {amount}"
+  "settlementDeductionAmount": "ಮೊತ್ತ: {amount}",
+  "karigarWaitingSectionTitle": "ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕೆ ಬಾಕಿ",
+  "karigarMyJobsTitle": "ನನ್ನ ಕೆಲಸಗಳು",
+  "karigarNoJobs": "ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.",
+  "karigarHomeLoadFailed": "ನಿಮ್ಮ ನಮೂದುಗಳು ಮತ್ತು ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "karigarOpenJob": "ಕೆಲಸ ತೆರೆಯಿರಿ"
 }

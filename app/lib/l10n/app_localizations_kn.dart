@@ -516,4 +516,20 @@ class AppLocalizationsKn extends AppLocalizations {
   String settlementDeductionAmount(String amount) {
     return 'ಮೊತ್ತ: $amount';
   }
+
+  @override
+  String get karigarWaitingSectionTitle => 'ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕೆ ಬಾಕಿ';
+
+  @override
+  String get karigarMyJobsTitle => 'ನನ್ನ ಕೆಲಸಗಳು';
+
+  @override
+  String get karigarNoJobs => 'ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.';
+
+  @override
+  String get karigarHomeLoadFailed =>
+      'ನಿಮ್ಮ ನಮೂದುಗಳು ಮತ್ತು ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get karigarOpenJob => 'ಕೆಲಸ ತೆರೆಯಿರಿ';
 }

@@ -148,5 +148,10 @@
   "settlementSubmitFailed": "निपटान प्रस्तावित नहीं हो सका: {reason}",
   "settlementEntryTitle": "प्रस्तावित निपटान",
   "settlementAgreedTitle": "निपटान सहमत",
-  "settlementDeductionAmount": "राशि: {amount}"
+  "settlementDeductionAmount": "राशि: {amount}",
+  "karigarWaitingSectionTitle": "आपकी पुष्टि के लिए बाकी",
+  "karigarMyJobsTitle": "मेरे काम",
+  "karigarNoJobs": "अभी कोई काम नहीं है।",
+  "karigarHomeLoadFailed": "आपकी प्रविष्टियाँ और काम लोड नहीं हो सके। फिर से कोशिश करें।",
+  "karigarOpenJob": "काम खोलें"
 }

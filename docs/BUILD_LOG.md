@@ -6,6 +6,36 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 16:58 · Hemesh · P1.1 · The karigar sees all his jobs and can open any of them
+**What:** The karigar home now has two sections. **Waiting for you** keeps the big entry cards, and tapping a card (anywhere but its buttons) opens that entry's job. **My jobs** lists every job he has, each with its code, description, jeweller, a status chip (Open / Returned / Settled, each with an icon) and a "Waiting (n)" chip when entries wait for him. Tapping a job opens its timeline, which already shows Return and Reconcile to both roles, so he reaches Reconcile the same way the jeweller does.
+**Why:** Product rule 4 ("the karigar sees his full account"). Before this he could only see entries waiting for him, so after confirming everything he had no way back to a job or its reconciliation (noted in H4.5).
+- **One load, one error:** both lists load at the same time with Dart's record `.wait`. If either fails, the screen shows one error with Try again, instead of half a screen.
+- **"All caught up" is now a small card** under Waiting for you, not a full-page message, so My jobs stays visible beneath it.
+- **The list comes back fresh** when he returns from a job, because he may have confirmed or settled something there.
+- **No timeline change was needed:** `job_timeline_screen.dart` shows Return and Reconcile without checking the role.
+- **Rejected:** a separate "My jobs" screen, because it would need a new route and `router.dart` is frozen.
+- **Status chips are private to this screen for now:** they will move to the shared `StatusChip` in P2.2.
+- **No new derived value, so no weight-engine change:** status and waiting count come from `myJobs()`.
+**Files:**
+- `app/lib/features/karigar/karigar_home_screen.dart`: two sections, `_openJob`, tap-through on waiting cards, `_KarigarJobCard`, `_JobStatusChip`, `_AllCaughtUpCard`, `_SectionHeader`
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb`: 5 new strings (below)
+- `app/lib/l10n/app_localizations*.dart`: regenerated with `flutter gen-l10n`. The import lines were put back to the committed form (see Problems).
+- `app/test/features/karigar/karigar_home_screen_test.dart`: 8 new tests: A-214 listed as Open with "Waiting (1)"; after Confirm the job stays and its waiting chip goes; all three statuses shown as words with icons; no jobs shows "No jobs yet."; jobs failing to load shows the error; tapping a job opens the timeline and Reconcile opens from there; tapping a waiting card opens its job; Confirm does not open the job. **Changed test:** "shows error state and retries" now expects the new message "Could not load your entries and jobs…", because the screen now loads jobs too and the old message ("waiting entries") would be wrong when the jobs fail.
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (262 = 254 + 8 new).
+**To check (Hemesh):** new Kannada strings:
+- `karigarWaitingSectionTitle` "Waiting for you": ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕೆ ಬಾಕಿ
+- `karigarMyJobsTitle` "My jobs": ನನ್ನ ಕೆಲಸಗಳು
+- `karigarNoJobs` "No jobs yet.": ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.
+- `karigarHomeLoadFailed` "Could not load your entries and jobs. Please try again.": ನಿಮ್ಮ ನಮೂದುಗಳು ಮತ್ತು ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+- `karigarOpenJob` "Open job": ಕೆಲಸ ತೆರೆಯಿರಿ
+
+Hindi (best effort): आपकी पुष्टि के लिए बाकी · मेरे काम · अभी कोई काम नहीं है। · आपकी प्रविष्टियाँ और काम लोड नहीं हो सके। फिर से कोशिश करें। · काम खोलें
+**Learned:** `(futureA, futureB).wait` runs two futures at the same time and gives back both results as a record. It fails if either one fails, and unlike awaiting them one after the other, a second failure isn't left unhandled. An `InkWell` around a card makes the whole card tappable, and buttons inside it still get their own taps first.
+**Problems:**
+- `flutter gen-l10n` on this machine writes `app_localizations.dart` with `flutter_localizations` imports instead of the committed `material_ui` form (the same tool-version difference as in H3). The three changed lines were put back by hand, so the diff is only the new strings.
+- One new test failed at first: the job card was only partly on screen, so the tap missed. Fixed with `ensureVisible` before the tap; the screen was right.
+
 ### 2026-12-11 16:46 · Hemesh · P1.0 · Ownership change and a voice on/off switch
 **What:** AGENTS.md now records that on 11 Dec Hemesh took over K7 and the UI, so Karthik's files are edited on the `hemesh` branch until further notice (`router.dart` stays frozen). A new switch, `AppConfig.voiceEnabled` (`false` for now), hides the karigar's Listen button. The button's code and tests stay, ready for Sarvam (H5).
 **Why:** Karthik is unavailable today and the flow and redesign must be finished before the mentor call and the 13 Dec deadline. The Listen button only plays a sample until H5, so showing it in a demo would promise something that doesn't work yet; the cut list already says "keep the ▶ button hidden". The screen reads the switch through `voiceEnabledProvider`, not the constant directly, because a `const` can't be changed inside a test; the provider can be overridden, so both states are tested. Rejected: deleting the button (it comes back with H5).

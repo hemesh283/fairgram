@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -984,6 +987,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amount: {amount}'**
   String settlementDeductionAmount(String amount);
+
+  /// Karigar home: heading above the entries he still has to confirm or flag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get karigarWaitingSectionTitle;
+
+  /// Karigar home: heading above the list of all his jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'My jobs'**
+  String get karigarMyJobsTitle;
+
+  /// Karigar home: shown under My jobs when he has no jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs yet.'**
+  String get karigarNoJobs;
+
+  /// Karigar home: error when his waiting entries or his jobs could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your entries and jobs. Please try again.'**
+  String get karigarHomeLoadFailed;
+
+  /// Karigar home: label on a job card; tapping the card opens the job's timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open job'**
+  String get karigarOpenJob;
 }
 
 class _AppLocalizationsDelegate

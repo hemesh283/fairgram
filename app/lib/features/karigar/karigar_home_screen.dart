@@ -10,8 +10,13 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Karigar's home screen: one large card per ledger entry waiting for
-/// confirmation, with audio summary, Confirm, and "Something's wrong" actions.
+/// Karigar's home screen, in two sections:
+/// 1. "Waiting for you": one large card per ledger entry he still has to
+///    confirm or flag, with Confirm and "Something's wrong" (and Listen when
+///    the voice switch is on). Tapping the card opens its job.
+/// 2. "My jobs": every job he has (product rule 4: he sees his full account),
+///    with its status and how many entries wait for him. Tapping a job opens
+///    its timeline, and from there Reconcile.
 class KarigarHomeScreen extends ConsumerStatefulWidget {
   const KarigarHomeScreen({super.key});
 
@@ -19,21 +24,38 @@ class KarigarHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<KarigarHomeScreen> createState() => _KarigarHomeScreenState();
 }
 
+/// What the karigar home shows: entries waiting for him and all his jobs.
+typedef _KarigarHomeData = ({
+  List<LedgerEntryView> waiting,
+  List<JobSummary> jobs,
+});
+
 class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
-  late Future<List<LedgerEntryView>> _entriesFuture;
+  late Future<_KarigarHomeData> _dataFuture;
   final Set<String> _busyEntryIds = {};
   final Set<String> _listeningEntryIds = {};
 
   @override
   void initState() {
     super.initState();
-    _entriesFuture = ref.read(ledgerRepositoryProvider).waitingForMe();
+    _dataFuture = _load();
+  }
+
+  /// Loads both lists at the same time. `.wait` on a record of futures waits
+  /// for both and fails if either fails, so there is one loading state and
+  /// one error state for the whole screen.
+  Future<_KarigarHomeData> _load() async {
+    final (waiting, jobs) = await (
+      ref.read(ledgerRepositoryProvider).waitingForMe(),
+      ref.read(jobsRepositoryProvider).myJobs(),
+    ).wait;
+    return (waiting: waiting, jobs: jobs);
   }
 
   Future<void> _refresh() async {
-    final future = ref.read(ledgerRepositoryProvider).waitingForMe();
+    final future = _load();
     setState(() {
-      _entriesFuture = future;
+      _dataFuture = future;
     });
     try {
       await future;
@@ -46,6 +68,15 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
     await ref.read(authRepositoryProvider).signOut();
     if (mounted) {
       context.go(AppRoutes.login);
+    }
+  }
+
+  /// Opens a job's timeline; reloads when he comes back, because he may have
+  /// confirmed, returned or settled something there.
+  Future<void> _openJob(String jobId) async {
+    await context.push(AppRoutes.jobTimelinePath(jobId));
+    if (mounted) {
+      await _refresh();
     }
   }
 
@@ -145,8 +176,8 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<LedgerEntryView>>(
-        future: _entriesFuture,
+      body: FutureBuilder<_KarigarHomeData>(
+        future: _dataFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting &&
               !snapshot.hasData &&
@@ -156,47 +187,100 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
 
           if (snapshot.hasError) {
             return _ErrorView(
-              message: strings.couldNotLoadWaitingEntries,
+              message: strings.karigarHomeLoadFailed,
               retryLabel: strings.retry,
               onRetry: _refresh,
             );
           }
 
-          final entries = snapshot.data ?? const <LedgerEntryView>[];
+          final waiting = snapshot.data?.waiting ?? const <LedgerEntryView>[];
+          final jobs = snapshot.data?.jobs ?? const <JobSummary>[];
 
           return RefreshIndicator(
             onRefresh: _refresh,
-            child: entries.isEmpty
-                ? _EmptyWaitingView(
-                    title: strings.karigarAllCaughtUp,
-                    subtitle: strings.karigarNoWaitingEntries,
-                  )
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      child: ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16),
-                        itemCount: entries.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return _WaitingEntryCard(
-                            entry: entry,
-                            busy: _busyEntryIds.contains(entry.id),
-                            listening: _listeningEntryIds.contains(entry.id),
-                            onListen: voiceEnabled
-                                ? () => _listen(entry)
-                                : null,
-                            onConfirm: () => _confirm(entry),
-                            onFlag: () => _flag(entry),
-                          );
-                        },
-                      ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _SectionHeader(
+                      icon: Icons.pending_actions_outlined,
+                      title: strings.karigarWaitingSectionTitle,
                     ),
-                  ),
+                    if (waiting.isEmpty)
+                      _AllCaughtUpCard(
+                        title: strings.karigarAllCaughtUp,
+                        subtitle: strings.karigarNoWaitingEntries,
+                      ),
+                    for (final entry in waiting) ...[
+                      _WaitingEntryCard(
+                        entry: entry,
+                        busy: _busyEntryIds.contains(entry.id),
+                        listening: _listeningEntryIds.contains(entry.id),
+                        onListen: voiceEnabled ? () => _listen(entry) : null,
+                        onConfirm: () => _confirm(entry),
+                        onFlag: () => _flag(entry),
+                        onOpenJob: () => _openJob(entry.jobId),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    const SizedBox(height: 16),
+                    _SectionHeader(
+                      icon: Icons.work_outline,
+                      title: strings.karigarMyJobsTitle,
+                    ),
+                    if (jobs.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          strings.karigarNoJobs,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ),
+                    for (final job in jobs) ...[
+                      _KarigarJobCard(job: job, onOpen: () => _openJob(job.id)),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        header: true,
+        child: Row(
+          children: [
+            Icon(icon, size: 26, color: theme.colorScheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -210,6 +294,7 @@ class _WaitingEntryCard extends StatelessWidget {
     required this.onListen,
     required this.onConfirm,
     required this.onFlag,
+    required this.onOpenJob,
   });
 
   final LedgerEntryView entry;
@@ -220,6 +305,9 @@ class _WaitingEntryCard extends StatelessWidget {
   final VoidCallback? onListen;
   final VoidCallback onConfirm;
   final VoidCallback onFlag;
+
+  /// Tapping the card (not a button) opens the entry's job.
+  final VoidCallback onOpenJob;
 
   @override
   Widget build(BuildContext context) {
@@ -233,138 +321,149 @@ class _WaitingEntryCard extends StatelessWidget {
     return Card(
       elevation: 2,
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  strings.jobEntryLabel(entry.jobCode, entry.entryNo),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+      child: InkWell(
+        onTap: onOpenJob,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          strings.jobEntryLabel(entry.jobCode, entry.entryNo),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                    ],
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    kindLabel,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      kindLabel,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(
-                  Icons.storefront_outlined,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    entry.createdByName,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(
-                  Icons.event_outlined,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  dateText,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 20,
                     color: scheme.onSurfaceVariant,
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      entry.createdByName,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(
+                    Icons.event_outlined,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    dateText,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              if (entry.grossMg != null || entry.amountPaise != null) ...[
+                const SizedBox(height: 12),
+                _AmountOrWeightPanel(entry: entry),
               ],
-            ),
-            if (entry.grossMg != null || entry.amountPaise != null) ...[
-              const SizedBox(height: 12),
-              _AmountOrWeightPanel(entry: entry),
-            ],
-            if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(entry.note!, style: theme.textTheme.bodyMedium),
-            ],
-            const SizedBox(height: 14),
-            if (onListen != null) ...[
-              FilledButton.tonalIcon(
-                onPressed: busy || listening ? null : onListen,
+              if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(entry.note!, style: theme.textTheme.bodyMedium),
+              ],
+              const SizedBox(height: 14),
+              if (onListen != null) ...[
+                FilledButton.tonalIcon(
+                  onPressed: busy || listening ? null : onListen,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(minTouchTarget, minTouchTarget),
+                    textStyle: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    iconSize: 28,
+                  ),
+                  icon: listening
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        )
+                      : const Icon(Icons.play_arrow),
+                  label: Text(strings.listenButton),
+                ),
+                const SizedBox(height: 10),
+              ],
+              FilledButton.icon(
+                onPressed: busy ? null : onConfirm,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(minTouchTarget, minTouchTarget),
+                ),
+                icon: const Icon(Icons.check),
+                label: Text(strings.confirmButton),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onFlag,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(minTouchTarget, minTouchTarget),
+                  foregroundColor: scheme.error,
+                  side: BorderSide(color: scheme.error, width: 1.5),
                   textStyle: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
                   iconSize: 28,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                icon: listening
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : const Icon(Icons.play_arrow),
-                label: Text(strings.listenButton),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(strings.flagButton),
               ),
-              const SizedBox(height: 10),
             ],
-            FilledButton.icon(
-              onPressed: busy ? null : onConfirm,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(minTouchTarget, minTouchTarget),
-              ),
-              icon: const Icon(Icons.check),
-              label: Text(strings.confirmButton),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: busy ? null : onFlag,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(minTouchTarget, minTouchTarget),
-                foregroundColor: scheme.error,
-                side: BorderSide(color: scheme.error, width: 1.5),
-                textStyle: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-                iconSize: 28,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              icon: const Icon(Icons.flag_outlined),
-              label: Text(strings.flagButton),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -523,8 +622,9 @@ class _FlagCommentDialogState extends State<_FlagCommentDialog> {
   }
 }
 
-class _EmptyWaitingView extends StatelessWidget {
-  const _EmptyWaitingView({required this.title, required this.subtitle});
+/// Shown under "Waiting for you" when nothing waits for him.
+class _AllCaughtUpCard extends StatelessWidget {
+  const _AllCaughtUpCard({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -533,47 +633,192 @@ class _EmptyWaitingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.task_alt,
-                        size: 72,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.task_alt, size: 40, color: theme.colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of his jobs: code, what it is, the jeweller, its status, and whether
+/// anything waits for him. The whole card is one tap target that opens the
+/// job's timeline.
+class _KarigarJobCard extends StatelessWidget {
+  const _KarigarJobCard({required this.job, required this.onOpen});
+
+  final JobSummary job;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Card(
+      elevation: 1,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      job.code,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    _JobStatusChip(status: job.status),
+                    if (job.waitingForMe > 0)
+                      _Chip(
+                        label: strings.waitingBadge(job.waitingForMe),
+                        icon: Icons.hourglass_top,
+                        background: scheme.errorContainer,
+                        foreground: scheme.onErrorContainer,
+                      ),
+                  ],
+                ),
+                if (job.description.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(job.description, style: theme.textTheme.bodyLarge),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        job.counterpartName,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                    Text(
+                      strings.karigarOpenJob,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: scheme.primary),
+                  ],
+                ),
+              ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// Open / returned / settled, as an icon and a word (never colour alone).
+class _JobStatusChip extends StatelessWidget {
+  const _JobStatusChip({required this.status});
+
+  final JobStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final (label, icon, bg, fg) = switch (status) {
+      JobStatus.open => (
+        strings.jobStatusOpen,
+        Icons.handyman_outlined,
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      JobStatus.returned => (
+        strings.jobStatusReturned,
+        Icons.assignment_return_outlined,
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      JobStatus.settled => (
+        strings.jobStatusSettled,
+        Icons.verified_outlined,
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+      ),
+    };
+
+    return _Chip(label: label, icon: icon, background: bg, foreground: fg);
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.label,
+    required this.icon,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: foreground),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }

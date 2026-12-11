@@ -512,4 +512,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String settlementDeductionAmount(String amount) {
     return 'राशि: $amount';
   }
+
+  @override
+  String get karigarWaitingSectionTitle => 'आपकी पुष्टि के लिए बाकी';
+
+  @override
+  String get karigarMyJobsTitle => 'मेरे काम';
+
+  @override
+  String get karigarNoJobs => 'अभी कोई काम नहीं है।';
+
+  @override
+  String get karigarHomeLoadFailed =>
+      'आपकी प्रविष्टियाँ और काम लोड नहीं हो सके। फिर से कोशिश करें।';
+
+  @override
+  String get karigarOpenJob => 'काम खोलें';
 }

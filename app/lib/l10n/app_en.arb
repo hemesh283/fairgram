@@ -848,5 +848,25 @@
         "type": "String"
       }
     }
+  },
+  "karigarWaitingSectionTitle": "Waiting for you",
+  "@karigarWaitingSectionTitle": {
+    "description": "Karigar home: heading above the entries he still has to confirm or flag."
+  },
+  "karigarMyJobsTitle": "My jobs",
+  "@karigarMyJobsTitle": {
+    "description": "Karigar home: heading above the list of all his jobs."
+  },
+  "karigarNoJobs": "No jobs yet.",
+  "@karigarNoJobs": {
+    "description": "Karigar home: shown under My jobs when he has no jobs."
+  },
+  "karigarHomeLoadFailed": "Could not load your entries and jobs. Please try again.",
+  "@karigarHomeLoadFailed": {
+    "description": "Karigar home: error when his waiting entries or his jobs could not be loaded."
+  },
+  "karigarOpenJob": "Open job",
+  "@karigarOpenJob": {
+    "description": "Karigar home: label on a job card; tapping the card opens the job's timeline."
   }
 }
