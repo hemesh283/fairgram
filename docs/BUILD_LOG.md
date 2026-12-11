@@ -6,6 +6,74 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 21:49 · Hemesh · P2.3(b) · Jeweller home as a dashboard
+**What:** The jeweller home is now a dashboard.
+- **Three stat tiles:** "Gold out with karigars" (fine gold still out on unsettled jobs, agreed entries only), "Open jobs" (jobs not settled) and "Entries flagged" (red when above 0).
+- **"Jobs" list:** each card has the code and description, chips (status, "Waiting (n)" in amber, "Flagged" in red), a slim four-part progress bar with "Step n of 4 · <stage>", then the karigar and due date.
+- **Layout:** on a phone, gold out spans the full width and the two counts share a row below; from 600 px all three sit in one row.
+**Why:**
+- **The gold-out number is gold maths, so it lives in the weight engine.** The new `goldOutMg` adds up issued minus returned fine gold, per job and never below 0. It is tested with A-214: 45800 with only the issue agreed, 1603 after both returns. The screen passes it each job's `JobBalance` from `LedgerRepository.balance`, which already counts only agreed entries, and shows the result with `formatMg`.
+- **Settled jobs are left out of the total:** their remaining loss is settled, not "out".
+- **The counts are plain counting** of what the repositories return, not weights.
+- **Kannada at 360 px:** the long labels wrapped and pushed the first job card below the fold, and the K6 phone test caught it. The two small phone tiles now drop their icons to give the labels room, and a new test checks that the first card starts on screen in en/kn/hi.
+- **"Step n of 4 · Settled"** replaces showing the stage name alone under the bar, which repeated the status chip word for word.
+- **Rejected:** a new repository method for dashboard totals; it would change the app contract. The screen loads `myJobs`, then each job's `timeline` and `balance` in parallel.
+**Files:**
+- `app/lib/core/weight_engine.dart`: `goldOutMg`
+- `app/test/weight_engine_test.dart`: 6 tests for `goldOutMg` with A-214 numbers (issue only, after returns, two jobs added, more back than out counts 0, none, negatives refused)
+- `app/lib/features/jobs/jeweller_home_screen.dart`: loads the dashboard; `_StatTiles` (phone and wide layouts); `_JobCard` rebuilt on `AppCard`, `JobStatusChip`, `StatusChip` and compact `ProgressStepper`. The private `_StatusBadge` and `_Badge` were removed.
+- `app/lib/widgets/progress_stepper.dart`: `compact: true` draws a slim 4-segment bar with no labels; screen readers hear the same sentence
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 7 new strings
+- `app/test/features/jobs/jeweller_dashboard_test.dart` (new, 12 tests):
+  - tiles along A-214's life: 0.000 g / 1 / 0 new; 45.800 g after the issue is agreed; 1.603 g with "Step 3 of 4 · Both confirmed" after returns; 0.000 g / 0 open after settling
+  - the waiting chip (amber); a flag gives a red count and a red "Flagged" chip; no flags is not red
+  - a failing balance shows the error view
+  - wide: three tiles in one row; phone en/kn/hi: gold on top, counts side by side, first card on screen
+- `app/test/widgets/progress_stepper_test.dart`: 1 new test for the compact bar
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (379 = 360 + 19 new). No existing test changed. The old home tests still pass: they find "A-214", "Open", "Returned", "Settled", "Waiting (1)" and the due date as before.
+**To check (Hemesh):** new Kannada strings:
+- `dashboardGoldOut` "Gold out with karigars": ಕಾರಿಗರ ಬಳಿ ಇರುವ ಚಿನ್ನ
+- `dashboardGoldOutCaption` "fine gold, agreed entries": ಶುದ್ಧ ಚಿನ್ನ, ಒಪ್ಪಿದ ನಮೂದುಗಳು
+- `dashboardOpenJobs` "Open jobs": ತೆರೆದ ಕೆಲಸಗಳು
+- `dashboardFlagged` "Entries flagged": ತಪ್ಪು ಎಂದು ಗುರುತಿಸಿದ ನಮೂದುಗಳು
+- `dashboardFlaggedChip` "Flagged": ತಪ್ಪು ಗುರುತಿಸಲಾಗಿದೆ
+- `dashboardJobsTitle` "Jobs": ಕೆಲಸಗಳು
+- `jobStageStep` "Step {step} of 4 · {stage}": ಹಂತ {step}/4 · {stage}
+
+Hindi (best effort): कारीगरों के पास सोना · शुद्ध सोना, सहमत प्रविष्टियाँ · खुले काम · गलत बताई गई प्रविष्टियाँ · गलत बताया · काम · चरण {step}/4 · {stage}
+**Learned:** `IntrinsicHeight` around a `Row` makes all tiles in the row as tall as the tallest one, so the tiles line up even when one label wraps. A `LayoutBuilder` gives the width the widget actually has, so the layout can switch at 600 px.
+**Problems:**
+- Two existing tests failed after the redesign:
+  - "Settled" appeared twice, once in the chip and once in the stage line. Fixed in the UI with "Step 4 of 4 · Settled"; the test is unchanged.
+  - In Kannada at 360 px with 115% text, the first job card was off screen. Fixed in the UI by dropping icons from the small phone tiles; the test is unchanged.
+- The new test first used Riverpod's `Override` type, which this Riverpod version doesn't export from `flutter_riverpod.dart`. The helper now takes an optional ledger instead.
+
+### 2026-12-11 21:32 · Hemesh · P2.3(a) · Login hero: gold backdrop, FairGram mark, entrance motion
+**What:** The login screen is redesigned.
+- **Backdrop:** a layered gold light (a soft glow from the top and a fainter one from the bottom corner, over the page colour).
+- **Hero:** the new FairGram mark (a gold coin with a balance scale) with a halo, the name in large bold type, and the tagline.
+- **The buttons:** one card holds the two demo buttons, now big `GoldButton`s. Switch role appears in that card only while someone is signed in. Reset demo sits below the card, and the theme switch stays at the top right.
+- **Motion:** on opening, the mark grows slightly into place and the card rises and fades in (380 ms, one after the other). With the device's "reduce motion" setting on, everything just appears.
+**Why:** The login screen is the first thing judges see, so the "wow" goes here (karigar screens stay calm).
+- **The mark is drawn in code** (`CustomPainter`), so it's sharp at any size, takes its gold from the theme (right in light and dark), and needs no image file or download. It's marked as decoration, so screen readers skip it; the name is written next to it.
+- **Only an entrance animation:** the brief asks for short motion (< 400 ms), and a looping shimmer would also never let tests "settle".
+- **The backdrop is built from the theme's gold with transparency**, so one design works on cream and on charcoal.
+- **The demo buttons stay obvious:** on a 360 × 640 phone both are fully on screen without scrolling (tested).
+- **Switch role:** its 14 px gap is added only when it shows, so the card has no empty space when nobody is signed in.
+**Files:**
+- `app/lib/widgets/fairgram_mark.dart` (new): `FairGramMark`, the coin-and-balance logo
+- `app/lib/features/login/login_screen.dart`: `_GoldBackdrop`, `_GlowingMark`, the card of `GoldButton`s, and the 380 ms entrance (`AnimationController` with staggered `Interval`s), skipped when `MediaQuery.disableAnimationsOf` is true
+- `app/test/login_hero_test.dart` (new, 13 tests): mark, name and tagline; screen readers skip the mark but read "FairGram"; on a phone both demo buttons are GoldButtons, ≥ 56 px and fully on screen; the entrance starts faded and is complete with no animation running after 400 ms; reduced motion shows everything on the first frame; no Switch role when signed out; renders on a phone in light and dark × en/kn/hi; the mark draws at 24, 104 and 240 px
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (360 = 347 + 13 new). No existing test changed: the login tests find the buttons by their text and `FilledButton`, which `GoldButton` still is.
+**To check (Hemesh):** no new strings.
+**Learned:**
+- **`AnimationController`** runs from 0 to 1 over a set time. An **`Interval(start, end)`** curve makes one part move only during a slice of that time, which is how the mark arrives before the card ("staggered" animation).
+- **`MediaQuery.disableAnimationsOf(context)`** is true when the phone or browser asks for reduced motion.
+- **`CustomPainter`** draws shapes directly onto a canvas.
+**Problems:** The first version added Switch role's top gap even when the button was empty. It now checks for a signed-in person before adding both the gap and the button.
+
 ### 2026-12-11 21:25 · Hemesh · P2.2 · Shared widgets: AppCard, StatusChip, StatTile, ProgressStepper, GoldButton, SecondaryButton
 **What:** Six shared widgets in `app/lib/widgets/`, built on the P2.1 theme, so the screens in P2.3 share one look. No screen uses them yet; P2.3 applies them screen by screen.
 - **AppCard:** a card with a thin border; optionally the whole card is one tap target; optionally highlighted in gold.
