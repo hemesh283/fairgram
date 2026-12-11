@@ -1017,6 +1017,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open job'**
   String get karigarOpenJob;
+
+  /// Login screen button that starts the demo again with a fresh job A-214.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo'**
+  String get resetDemoButton;
+
+  /// Title of the dialog asking for a yes before resetting the demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the demo?'**
+  String get resetDemoDialogTitle;
+
+  /// Body of the reset-demo dialog: what the reset does.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.'**
+  String get resetDemoDialogBody;
+
+  /// Button in the reset-demo dialog that starts the reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetDemoConfirm;
+
+  /// Message after the demo was reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo reset. A fresh A-214 is ready.'**
+  String get resetDemoDone;
+
+  /// Message when the reset failed; reason is the error text.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the demo: {reason}'**
+  String resetDemoFailed(String reason);
+
+  /// App-bar button on both home screens: signs in as the other demo role.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch role'**
+  String get switchRoleButton;
 }
 
 class _AppLocalizationsDelegate

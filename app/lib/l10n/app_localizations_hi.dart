@@ -528,4 +528,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get karigarOpenJob => 'काम खोलें';
+
+  @override
+  String get resetDemoButton => 'डेमो रीसेट करें';
+
+  @override
+  String get resetDemoDialogTitle => 'डेमो रीसेट करें?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'डेमो काम छिप जाते हैं और कारीगर की पुष्टि के लिए नया A-214 शुरू होता है। बही से कुछ भी मिटाया नहीं जाता।';
+
+  @override
+  String get resetDemoConfirm => 'रीसेट करें';
+
+  @override
+  String get resetDemoDone => 'डेमो रीसेट हो गया। नया A-214 तैयार है।';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'डेमो रीसेट नहीं हो सका: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'भूमिका बदलें';
 }

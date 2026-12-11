@@ -153,5 +153,12 @@
   "karigarMyJobsTitle": "मेरे काम",
   "karigarNoJobs": "अभी कोई काम नहीं है।",
   "karigarHomeLoadFailed": "आपकी प्रविष्टियाँ और काम लोड नहीं हो सके। फिर से कोशिश करें।",
-  "karigarOpenJob": "काम खोलें"
+  "karigarOpenJob": "काम खोलें",
+  "resetDemoButton": "डेमो रीसेट करें",
+  "resetDemoDialogTitle": "डेमो रीसेट करें?",
+  "resetDemoDialogBody": "डेमो काम छिप जाते हैं और कारीगर की पुष्टि के लिए नया A-214 शुरू होता है। बही से कुछ भी मिटाया नहीं जाता।",
+  "resetDemoConfirm": "रीसेट करें",
+  "resetDemoDone": "डेमो रीसेट हो गया। नया A-214 तैयार है।",
+  "resetDemoFailed": "डेमो रीसेट नहीं हो सका: {reason}",
+  "switchRoleButton": "भूमिका बदलें"
 }

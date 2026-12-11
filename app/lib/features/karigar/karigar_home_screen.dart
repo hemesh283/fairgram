@@ -9,6 +9,8 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../login/home_account_actions.dart';
+import '../../widgets/settlement_labels.dart';
 
 /// Karigar's home screen, in two sections:
 /// 1. "Waiting for you": one large card per ledger entry he still has to
@@ -64,12 +66,6 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
     }
   }
 
-  Future<void> _logOut() async {
-    await ref.read(authRepositoryProvider).signOut();
-    if (mounted) {
-      context.go(AppRoutes.login);
-    }
-  }
 
   /// Opens a job's timeline; reloads when he comes back, because he may have
   /// confirmed, returned or settled something there.
@@ -168,13 +164,7 @@ class _KarigarHomeScreenState extends ConsumerState<KarigarHomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.karigarHomeTitle),
-        actions: [
-          TextButton.icon(
-            onPressed: _logOut,
-            icon: const Icon(Icons.logout),
-            label: Text(strings.logOut),
-          ),
-        ],
+        actions: const [HomeAccountActions()],
       ),
       body: FutureBuilder<_KarigarHomeData>(
         future: _dataFuture,
@@ -410,7 +400,10 @@ class _WaitingEntryCard extends StatelessWidget {
               ],
               if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Text(entry.note!, style: theme.textTheme.bodyMedium),
+                Text(
+                  entryNoteText(strings, entry),
+                  style: theme.textTheme.bodyMedium,
+                ),
               ],
               const SizedBox(height: 14),
               if (onListen != null) ...[

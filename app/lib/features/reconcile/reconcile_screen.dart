@@ -6,6 +6,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/settlement_labels.dart';
 
 /// A job's balance, explanation, dispute help, and two-party settlement
 /// (task K5).
@@ -154,7 +155,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
 
     setState(() => _submitting = true);
     try {
-      await ref.read(ledgerRepositoryProvider).settle(
+      await ref
+          .read(ledgerRepositoryProvider)
+          .settle(
             widget.jobId,
             choice,
             amountPaise: amountPaise,
@@ -170,8 +173,8 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
       if (!mounted) return;
       final reason = error is StateError ? error.message : error.toString();
       setState(() {
-        _submitError =
-            AppLocalizations.of(context).settlementSubmitFailed(reason);
+        _submitError = AppLocalizations.of(context)
+            .settlementSubmitFailed(reason);
       });
     } finally {
       if (mounted) {
@@ -275,16 +278,18 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
   ) {
     final balance = data.balance;
     final pendingCount = data.entries
-        .where((e) =>
-            e.kind != EntryKind.settlement &&
-            e.status == EntryStatus.pending)
+        .where(
+          (e) =>
+              e.kind != EntryKind.settlement && e.status == EntryStatus.pending,
+        )
         .length;
     final latestSettlement = data.entries
         .where((e) => e.kind == EntryKind.settlement)
         .lastOrNull;
     final hasAgreedWeights =
         balance.issuedFineMg > 0 || balance.returnedFineMg > 0;
-    final canProposeSettlement = hasAgreedWeights &&
+    final canProposeSettlement =
+        hasAgreedWeights &&
         (latestSettlement == null ||
             latestSettlement.status == EntryStatus.flagged);
 
@@ -368,9 +373,8 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     final ratePaise = isDeductLabour
         ? _parseRupeesToPaise(_rateController.text)
         : null;
-    final previewDeductionPaise = isDeductLabour &&
-            ratePaise != null &&
-            ratePaise > 0
+    final previewDeductionPaise =
+        isDeductLabour && ratePaise != null && ratePaise > 0
         ? engine.valuePaise(balance.excessMg, ratePaise)
         : null;
 
@@ -393,7 +397,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
               for (var i = 0; i < choices.length; i++) ...[
                 if (i > 0) const SizedBox(height: 8),
                 _SettlementChoiceTile(
-                  label: _choiceLabel(strings, choices[i]),
+                  label: settlementChoiceLabel(strings, choices[i]),
                   selected: choice == choices[i],
                   enabled: !_submitting,
                   onTap: () => setState(() {
@@ -407,8 +411,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
                 TextFormField(
                   controller: _rateController,
                   enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.next,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
@@ -459,7 +464,8 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (requiresReason && (value == null || value.trim().isEmpty)) {
+                  if (requiresReason &&
+                      (value == null || value.trim().isEmpty)) {
                     return strings.settlementReasonRequiredError;
                   }
                   return null;
@@ -483,7 +489,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
               ],
               const SizedBox(height: 18),
               FilledButton.icon(
-                onPressed: _submitting ? null : () => _proposeSettlement(balance),
+                onPressed: _submitting
+                    ? null
+                    : () => _proposeSettlement(balance),
                 icon: _submitting
                     ? const SizedBox(
                         width: 24,
@@ -667,7 +675,11 @@ class _PendingNoticeBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, size: 20, color: scheme.onSecondaryContainer),
+          Icon(
+            Icons.info_outline,
+            size: 20,
+            color: scheme.onSecondaryContainer,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -882,10 +894,7 @@ class _ExplanationCard extends StatelessWidget {
                     ),
                   );
                 }
-                return Text(
-                  snapshot.data!,
-                  style: theme.textTheme.bodyMedium,
-                );
+                return Text(snapshot.data!, style: theme.textTheme.bodyMedium);
               },
             ),
           ],
@@ -896,10 +905,7 @@ class _ExplanationCard extends StatelessWidget {
 }
 
 class _DisputeHelpCard extends StatelessWidget {
-  const _DisputeHelpCard({
-    required this.future,
-    required this.onRetry,
-  });
+  const _DisputeHelpCard({required this.future, required this.onRetry});
 
   final Future<DisputeHelp> future;
   final VoidCallback onRetry;
@@ -978,7 +984,10 @@ class _DisputeHelpCard extends StatelessWidget {
                     for (final pos in help.positions) ...[
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $pos', style: theme.textTheme.bodyMedium),
+                        child: Text(
+                          '• $pos',
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -1002,7 +1011,7 @@ class _DisputeHelpCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              opt.option,
+                              disputeOptionLabel(strings, opt.option),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1093,7 +1102,7 @@ class _SettlementStatusCard extends StatelessWidget {
             if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                _formatSettlementNote(strings, entry.note!),
+                entryNoteText(strings, entry),
                 style: theme.textTheme.bodyLarge,
               ),
             ],
@@ -1238,10 +1247,8 @@ class _EntryStatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
-            ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: fg, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -1437,7 +1444,10 @@ String _formatWastageBp(int bp) {
   final whole = bp ~/ 100;
   final frac = bp % 100;
   if (frac == 0) return '$whole';
-  final trimmed = frac.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '');
+  final trimmed = frac
+      .toString()
+      .padLeft(2, '0')
+      .replaceFirst(RegExp(r'0$'), '');
   return '$whole.$trimmed';
 }
 
@@ -1455,28 +1465,4 @@ String _formatPaise(int paise) {
   final rupees = abs ~/ 100;
   final rem = (abs % 100).toString().padLeft(2, '0');
   return '$sign₹$rupees.$rem';
-}
-
-String _choiceLabel(AppLocalizations strings, SettlementChoice choice) {
-  return switch (choice) {
-    SettlementChoice.karigarReturnsGold => strings.settlementChoiceReturnGold,
-    SettlementChoice.deductFromLabour => strings.settlementChoiceDeductLabour,
-    SettlementChoice.acceptWithReason => strings.settlementChoiceAcceptReason,
-    SettlementChoice.noExcess => strings.settlementChoiceNoExcess,
-  };
-}
-
-String _formatSettlementNote(AppLocalizations strings, String rawNote) {
-  for (final choice in SettlementChoice.values) {
-    final prefix = '${choice.name}: ';
-    if (rawNote == choice.name) {
-      return _choiceLabel(strings, choice);
-    }
-    if (rawNote.startsWith(prefix)) {
-      final detail = rawNote.substring(prefix.length).trim();
-      final label = _choiceLabel(strings, choice);
-      return detail.isEmpty ? label : '$label: $detail';
-    }
-  }
-  return rawNote;
 }

@@ -7,6 +7,7 @@ import '../../core/router.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../login/home_account_actions.dart';
 
 /// Jeweller's home screen: lists all active jobs with status, due date,
 /// karigar name, and a "waiting" badge when entries need confirmation.
@@ -45,12 +46,6 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
     }
   }
 
-  Future<void> _logOut() async {
-    await ref.read(authRepositoryProvider).signOut();
-    if (mounted) {
-      context.go(AppRoutes.login);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,13 +61,7 @@ class _JewellerHomeScreenState extends ConsumerState<JewellerHomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(strings.jewellerHomeTitle),
-            actions: [
-              TextButton.icon(
-                onPressed: _logOut,
-                icon: const Icon(Icons.logout),
-                label: Text(strings.logOut),
-              ),
-            ],
+            actions: const [HomeAccountActions()],
           ),
           floatingActionButton: showFab
               ? FloatingActionButton.extended(

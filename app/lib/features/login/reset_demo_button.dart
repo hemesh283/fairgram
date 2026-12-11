@@ -9,10 +9,9 @@ import '../../l10n/app_localizations.dart';
 /// jobs and starts a fresh A-214 through [DemoRepository]. Nothing is
 /// deleted: on Supabase the old entries stay in the ledger, just hidden.
 ///
-/// Temporary labels until Karthik adds the Reset demo strings to the .arb
-/// files: the button says "Try again" (retry), and the dialog shows a reset
-/// icon with Cancel / Confirm. Success shows a tick; a failure shows the
-/// reason from the repository.
+/// The dialog says what a reset does, with Cancel / Reset. Success shows a
+/// tick and "Demo reset…"; a failure shows the reason from the repository.
+/// All labels come from the .arb files (`resetDemo…`).
 class ResetDemoButton extends ConsumerWidget {
   const ResetDemoButton({super.key, this.enabled = true, this.onBusy});
 
@@ -32,7 +31,7 @@ class ResetDemoButton extends ConsumerWidget {
       ),
       onPressed: enabled ? () => _confirmAndReset(context, ref) : null,
       icon: const Icon(Icons.restart_alt),
-      label: Text(strings.retry),
+      label: Text(strings.resetDemoButton),
     );
   }
 
@@ -43,6 +42,8 @@ class ResetDemoButton extends ConsumerWidget {
         final strings = AppLocalizations.of(dialogContext);
         return AlertDialog(
           icon: const Icon(Icons.restart_alt, size: 48),
+          title: Text(strings.resetDemoDialogTitle),
+          content: Text(strings.resetDemoDialogBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -50,7 +51,7 @@ class ResetDemoButton extends ConsumerWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(strings.confirmButton),
+              child: Text(strings.resetDemoConfirm),
             ),
           ],
         );
@@ -58,13 +59,20 @@ class ResetDemoButton extends ConsumerWidget {
     );
     if (yes != true || !context.mounted) return;
 
+    final strings = AppLocalizations.of(context);
     onBusy?.call(true);
     Widget message;
     try {
       await ref.read(demoRepositoryProvider).resetDemo();
-      message = const Icon(Icons.check_circle, color: Colors.white);
+      message = Row(
+        children: [
+          const Icon(Icons.check_circle, color: Colors.white),
+          const SizedBox(width: 12),
+          Expanded(child: Text(strings.resetDemoDone)),
+        ],
+      );
     } catch (error) {
-      message = Text('$error');
+      message = Text(strings.resetDemoFailed('$error'));
     } finally {
       onBusy?.call(false);
     }

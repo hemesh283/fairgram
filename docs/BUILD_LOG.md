@@ -6,6 +6,47 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 17:42 · Hemesh · P1.2 · Translated settlement labels, Reset demo text, Switch role on both homes
+**What:**
+- **Settlement labels:** settlement choices are now always shown as translated labels. The timeline and the karigar's waiting cards used to show the raw note, such as `karigarReturnsGold: by Friday`. The dispute agent's three fixed options are translated too.
+- **Reset demo:** the button now says "Reset demo" (it said "Try again"). Its dialog has a title, says what a reset does, and offers Cancel / Reset. Success shows a tick with "Demo reset. A fresh A-214 is ready.".
+- **Switch role:** both home screens' app bars have Switch role next to Log out.
+**Why:**
+- **One place for the labels:** a settlement's choice is saved at the start of its note (`deductFromLabour: …`), because a ledger entry has no column for it. Only Reconcile translated it back, in private helpers. Those helpers moved to `app/lib/widgets/settlement_labels.dart`, and every screen showing a note now uses `entryNoteText`, which only touches settlement entries.
+- **The ⋮ menu on phones:** Switch role and Log out with their labels don't fit beside the title at 360 px in Hindi (the 360 px tests caught the overflow). So below 600 px wide they go into a ⋮ menu where each row still has an icon and a label and is 56 px tall. Wide screens show both buttons inline.
+- **Rejected:** icon-only buttons, because karigar screens need labels; and shortening the title.
+- **Dispute options:** the Lyzr agent must answer with one of three fixed English phrases (`SETTLE_OPTIONS`), so those map exactly to the existing labels. Any other text, such as the fake's sample options, is shown as written.
+**Files:**
+- `app/lib/widgets/settlement_labels.dart` (new): `settlementChoiceLabel`, `settlementNoteText`, `entryNoteText`, `disputeOptionLabel`
+- `app/lib/features/reconcile/reconcile_screen.dart`: uses the shared helpers (its private copies removed) and translates dispute options
+- `app/lib/features/jobs/job_timeline_screen.dart`, `app/lib/features/karigar/karigar_home_screen.dart`: entry notes go through `entryNoteText`; the karigar home app bar uses `HomeAccountActions`
+- `app/lib/features/jobs/jeweller_home_screen.dart`: app bar uses `HomeAccountActions`
+- `app/lib/features/login/home_account_actions.dart` (new): `HomeAccountActions` (inline or ⋮ menu) and `logOutToLogin`; both homes' own `_logOut` were removed
+- `app/lib/features/login/switch_role_button.dart`: the switching moved into `switchToOtherRole`, shared by the login button and the app bar; the login button itself looks the same
+- `app/lib/features/login/reset_demo_button.dart`: the new strings
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 7 new strings
+- `app/test/widgets/settlement_labels_test.dart` (new, 6 tests): every choice has its own label, never its raw name (en and kn); a bare name, a name with detail, and other notes; only settlement notes are translated; dispute options mapped, unknown text kept
+- `app/test/features/settlement_labels_screens_test.dart` (new, 2 tests): the timeline and the karigar's waiting card show "Karigar returns extra gold: by Friday", and no "karigarReturnsGold" anywhere
+- `app/test/home_account_actions_test.dart` (new, 6 tests): at 800 px, Switch role from the jeweller home opens the karigar home and back, and both buttons are ≥ 56 px; at 360 px the ⋮ menu has both actions with icons and labels and no overflow, and Switch role and Log out from it work
+- `app/test/reset_demo_button_test.dart`: one new test (the button says "Reset demo", not "Try again"; the dialog has a title, a body, Cancel and Reset). **Changed tests:** three now tap "Reset" instead of "Confirm", and the failure test expects "Could not reset the demo: Only the demo accounts can reset the demo.", because the dialog button and the message intentionally changed. The success test also checks the new message.
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (277 = 262 + 15 new).
+**To check (Hemesh):** new Kannada strings:
+- `resetDemoButton` "Reset demo": ಡೆಮೊ ಮರುಹೊಂದಿಸಿ
+- `resetDemoDialogTitle` "Reset the demo?": ಡೆಮೊ ಮರುಹೊಂದಿಸಬೇಕೆ?
+- `resetDemoDialogBody` "The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.": ಡೆಮೊ ಕೆಲಸಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಕಾರಿಗರ್‌ಗಾಗಿ ಕಾಯುವ ಹೊಸ A-214 ಆರಂಭವಾಗುತ್ತದೆ. ಲೆಡ್ಜರ್‌ನಿಂದ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ.
+- `resetDemoConfirm` "Reset": ಮರುಹೊಂದಿಸಿ
+- `resetDemoDone` "Demo reset. A fresh A-214 is ready.": ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ. ಹೊಸ A-214 ಸಿದ್ಧವಾಗಿದೆ.
+- `resetDemoFailed` "Could not reset the demo: {reason}": ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: {reason}
+- `switchRoleButton` "Switch role": ಪಾತ್ರ ಬದಲಿಸಿ
+
+Hindi (best effort): डेमो रीसेट करें · डेमो रीसेट करें? · डेमो काम छिप जाते हैं और कारीगर की पुष्टि के लिए नया A-214 शुरू होता है। बही से कुछ भी मिटाया नहीं जाता। · रीसेट करें · डेमो रीसेट हो गया। नया A-214 तैयार है। · डेमो रीसेट नहीं हो सका: {reason} · भूमिका बदलें
+**Learned:** `MediaQuery.sizeOf(context).width` gives the screen width, so one widget can choose a different layout for phones and laptops. A `PopupMenuButton` is the ⋮ menu: `itemBuilder` lists its rows and `onSelected` gets the chosen value.
+**Problems:**
+- 8 tests failed at first: the 360 px tests found the app-bar overflow (fixed with the ⋮ menu), and the Reset demo tests still used the old labels (updated as described above).
+- `dart format lib/features` also re-wrapped three files this step doesn't touch. Those were put back from the last commit, so their content is unchanged. `git status` may still list `new_job_screen.dart` and `return_screen.dart` because of line endings only (`git diff` shows nothing), so they're left out of the commit.
+- **Generated l10n files:** the P1.1 commit holds the form `flutter run` writes (`flutter_localizations` imports). This step keeps the generator's output as it is instead of patching the imports back, so `flutter run` no longer leaves a change behind.
+
 ### 2026-12-11 16:58 · Hemesh · P1.1 · The karigar sees all his jobs and can open any of them
 **What:** The karigar home now has two sections. **Waiting for you** keeps the big entry cards, and tapping a card (anywhere but its buttons) opens that entry's job. **My jobs** lists every job he has, each with its code, description, jeweller, a status chip (Open / Returned / Settled, each with an icon) and a "Waiting (n)" chip when entries wait for him. Tapping a job opens its timeline, which already shows Return and Reconcile to both roles, so he reaches Reconcile the same way the jeweller does.
 **Why:** Product rule 4 ("the karigar sees his full account"). Before this he could only see entries waiting for him, so after confirming everything he had no way back to a job or its reconciliation (noted in H4.5).

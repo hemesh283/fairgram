@@ -62,6 +62,23 @@ void main() {
     expect(tester.getSize(resetButton).height, greaterThanOrEqualTo(56));
   });
 
+  testWidgets('labelled "Reset demo"; the dialog says what a reset does', (
+    tester,
+  ) async {
+    await startApp(tester);
+    expect(
+      find.descendant(of: resetButton, matching: find.text('Reset demo')),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsNothing);
+
+    await openDialog(tester);
+    expect(find.text('Reset the demo?'), findsOneWidget);
+    expect(find.textContaining('Nothing is deleted'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
   testWidgets('Cancel closes the dialog and resets nothing', (tester) async {
     final demo = RecordingDemo();
     await startApp(
@@ -82,7 +99,7 @@ void main() {
     final oldA214 = store.jobs.single;
 
     await openDialog(tester);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);
@@ -97,6 +114,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('Demo reset. A fresh A-214 is ready.'), findsOneWidget);
   });
 
   testWidgets('a failed reset shows the reason and the buttons work again', (
@@ -110,12 +128,14 @@ void main() {
       overrides: [demoRepositoryProvider.overrideWithValue(demo)],
     );
     await openDialog(tester);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
 
     expect(demo.calls, 1);
     expect(
-      find.text('Only the demo accounts can reset the demo.'),
+      find.text(
+        'Could not reset the demo: Only the demo accounts can reset the demo.',
+      ),
       findsOneWidget,
     );
     expect(filledButtonWith(tester, 'Try as Jeweller').onPressed, isNotNull);
@@ -142,7 +162,7 @@ void main() {
       overrides: [demoRepositoryProvider.overrideWithValue(demo)],
     );
     await openDialog(tester);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Reset'));
     await tester.pump(); // the dialog closes, the reset is still running
     await tester.pump(const Duration(milliseconds: 300));
 

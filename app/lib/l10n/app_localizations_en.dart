@@ -525,4 +525,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get karigarOpenJob => 'Open job';
+
+  @override
+  String get resetDemoButton => 'Reset demo';
+
+  @override
+  String get resetDemoDialogTitle => 'Reset the demo?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.';
+
+  @override
+  String get resetDemoConfirm => 'Reset';
+
+  @override
+  String get resetDemoDone => 'Demo reset. A fresh A-214 is ready.';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'Could not reset the demo: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'Switch role';
 }

@@ -153,5 +153,12 @@
   "karigarMyJobsTitle": "ನನ್ನ ಕೆಲಸಗಳು",
   "karigarNoJobs": "ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.",
   "karigarHomeLoadFailed": "ನಿಮ್ಮ ನಮೂದುಗಳು ಮತ್ತು ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  "karigarOpenJob": "ಕೆಲಸ ತೆರೆಯಿರಿ"
+  "karigarOpenJob": "ಕೆಲಸ ತೆರೆಯಿರಿ",
+  "resetDemoButton": "ಡೆಮೊ ಮರುಹೊಂದಿಸಿ",
+  "resetDemoDialogTitle": "ಡೆಮೊ ಮರುಹೊಂದಿಸಬೇಕೆ?",
+  "resetDemoDialogBody": "ಡೆಮೊ ಕೆಲಸಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಕಾರಿಗರ್‌ಗಾಗಿ ಕಾಯುವ ಹೊಸ A-214 ಆರಂಭವಾಗುತ್ತದೆ. ಲೆಡ್ಜರ್‌ನಿಂದ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ.",
+  "resetDemoConfirm": "ಮರುಹೊಂದಿಸಿ",
+  "resetDemoDone": "ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ. ಹೊಸ A-214 ಸಿದ್ಧವಾಗಿದೆ.",
+  "resetDemoFailed": "ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: {reason}",
+  "switchRoleButton": "ಪಾತ್ರ ಬದಲಿಸಿ"
 }

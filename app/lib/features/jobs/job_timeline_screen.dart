@@ -9,6 +9,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/settlement_labels.dart';
 
 /// One job's timeline: every entry with two-party status, tamper verification
 /// banner, and Return / Reconcile navigation (task K4).
@@ -144,7 +145,8 @@ class _JobTimelineScreenState extends ConsumerState<JobTimelineScreen> {
       future: _timelineFuture,
       builder: (context, snapshot) {
         final data = snapshot.data;
-        final hasLoaded = snapshot.hasData && !snapshot.hasError && data != null;
+        final hasLoaded =
+            snapshot.hasData && !snapshot.hasError && data != null;
         final title =
             data?.job?.code ??
             (data?.entries.isNotEmpty == true
@@ -409,7 +411,8 @@ class _TimelineEntryCard extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final dateText = DateFormat.yMMMd(strings.localeName).format(entry.createdAt);
+    final dateText = DateFormat.yMMMd(strings.localeName)
+        .format(entry.createdAt);
 
     return Card(
       child: Padding(
@@ -449,7 +452,10 @@ class _TimelineEntryCard extends StatelessWidget {
               spacing: 14,
               runSpacing: 4,
               children: [
-                _MetaItem(icon: Icons.person_outline, text: entry.createdByName),
+                _MetaItem(
+                  icon: Icons.person_outline,
+                  text: entry.createdByName,
+                ),
                 _MetaItem(icon: Icons.event_outlined, text: dateText),
               ],
             ),
@@ -459,7 +465,10 @@ class _TimelineEntryCard extends StatelessWidget {
             ],
             if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(entry.note!, style: theme.textTheme.bodyMedium),
+              Text(
+                entryNoteText(strings, entry),
+                style: theme.textTheme.bodyMedium,
+              ),
             ],
             if (entry.status == EntryStatus.flagged &&
                 entry.flagComment != null &&
@@ -724,7 +733,9 @@ class _AmountOrWeightPanel extends StatelessWidget {
                     ),
                   if (entry.stoneMg > 0)
                     Text(
-                      strings.stoneWeightPreview(engine.formatMg(entry.stoneMg)),
+                      strings.stoneWeightPreview(
+                        engine.formatMg(entry.stoneMg),
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -797,7 +808,10 @@ class _TimelineActionsBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      icon: const Icon(Icons.assignment_return_outlined, size: 22),
+                      icon: const Icon(
+                        Icons.assignment_return_outlined,
+                        size: 22,
+                      ),
                       label: Text(
                         strings.returnGoldButton,
                         maxLines: 2,
@@ -1054,7 +1068,10 @@ String _formatWastageBp(int bp) {
   final whole = bp ~/ 100;
   final frac = bp % 100;
   if (frac == 0) return '$whole';
-  final trimmed = frac.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '');
+  final trimmed = frac
+      .toString()
+      .padLeft(2, '0')
+      .replaceFirst(RegExp(r'0$'), '');
   return '$whole.$trimmed';
 }
 

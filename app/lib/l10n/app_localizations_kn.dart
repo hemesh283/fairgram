@@ -532,4 +532,28 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get karigarOpenJob => 'ಕೆಲಸ ತೆರೆಯಿರಿ';
+
+  @override
+  String get resetDemoButton => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get resetDemoDialogTitle => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಬೇಕೆ?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'ಡೆಮೊ ಕೆಲಸಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಕಾರಿಗರ್‌ಗಾಗಿ ಕಾಯುವ ಹೊಸ A-214 ಆರಂಭವಾಗುತ್ತದೆ. ಲೆಡ್ಜರ್‌ನಿಂದ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get resetDemoConfirm => 'ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get resetDemoDone => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ. ಹೊಸ A-214 ಸಿದ್ಧವಾಗಿದೆ.';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'ಪಾತ್ರ ಬದಲಿಸಿ';
 }
