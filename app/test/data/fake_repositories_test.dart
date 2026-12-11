@@ -64,7 +64,7 @@ void main() {
       expect(r.demo, isA<FakeDemoRepository>());
     });
 
-    test('real data: Supabase for auth, jobs and ledger; AI and demo fake',
+    test('real data: Supabase for auth, jobs, ledger and demo; AI fake',
         () async {
       // A client that is never used to connect: only the wiring is checked.
       final client = SupabaseClient('http://localhost:54321', 'test-key');
@@ -79,7 +79,7 @@ void main() {
       expect(r.jobs, isA<SupabaseJobsRepository>());
       expect(r.ledger, isA<SupabaseLedgerRepository>());
       expect(r.ai, isA<FakeAiRepository>());
-      expect(r.demo, isA<FakeDemoRepository>());
+      expect(r.demo, isA<SupabaseDemoRepository>());
       // The fake AI answers for a Supabase job id it has never seen.
       const realJobId = '44444444-4444-4444-4444-444444444444';
       expect(await r.ai.explainBalance(realJobId, 'kn'), isNotEmpty);

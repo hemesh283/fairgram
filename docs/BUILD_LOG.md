@@ -6,6 +6,22 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 11:51 · Hemesh · H3.2 · Real DemoRepository calls reset-demo
+**What:** Added `SupabaseDemoRepository`. Its `resetDemo()` calls the `reset-demo` Edge Function through `supabase_flutter`'s built-in `functions.invoke`, so no new package is needed. `providers.dart` uses it when `env.json` is set; without `env.json` the fake stays. Failures turn into a `DemoResetException` with the function's status and a plain message.
+**Why:** The function only accepts a demo login, but the Reset button (H3.3) is on the login screen, where nobody may be logged in. So if nobody is logged in, the repository logs in as the demo jeweller just for the call and always logs out again. If someone is already logged in, it uses that login.
+- **The contract doesn't change:** it's still `resetDemo()`, so screens don't change.
+- **Success means `ok: true`:** a 200 without it still counts as a failure.
+- **Rejected:** making the login screen log in first. That would put this rule in a screen instead of the data layer.
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: `InvokeFunction`, `DemoResetException` (with messages for 0/401/403/409/other), `SupabaseDemoRepository` (the real one and a `.withInvoke` version for tests)
+- `app/lib/data/providers.dart`: `demoRepositoryProvider` is real when Supabase is configured
+- `app/test/data/supabase_demo_repository_test.dart`: 8 tests with the network call replaced: calls `reset-demo` once; keeps an existing login; logs in as the jeweller and back out when nobody is logged in, even if the call fails; 401/403/409/500 and no connection become `DemoResetException`; a 200 without `ok: true` fails
+- `app/test/data/fake_repositories_test.dart`: the real-data wiring test now expects `SupabaseDemoRepository` (two lines)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (238 = 230 + 8 new). Nothing in the app calls it yet; it is checked against the real project in H3.3, when the Reset demo button exists.
+**Learned:** `functions.invoke('name')` sends the logged-in user's token automatically, and throws a `FunctionException` for any non-2xx answer (status 0 = no answer at all). A `try`/`finally` runs the `finally` part whether the code succeeds or throws, which is how the temporary login is always undone. A function type (`typedef InvokeFunction`) passed into the constructor lets a test swap in a fake network call without any mocking package.
+**Problems:** `dart format` on the test folder reformatted the whole of `fake_repositories_test.dart`. It was restored from the last commit and only the two intended lines were changed.
+
 ### 2026-12-11 11:02 · Hemesh · H3.1 · Edge Function reset-demo
 **What:** Added the first Edge Function, `reset-demo`. Only the two demo accounts can call it (401 without a valid login, 403 for anyone else). It sets `archived_at` on the demo pair's live jobs, then makes a fresh job A-214 exactly like `seed.sql`: 50.000 g of 22K issued, confirmed by the jeweller only. It isn't wired into the app yet; that's H3.2 and H3.3.
 **Why:** The ledger is append-only, so a reset archives jobs and never deletes entries. Old entries stay in the database, still hash-chained, and the app just hides them. The function uses the service role key that Supabase gives every Edge Function automatically, so no key is copied anywhere.

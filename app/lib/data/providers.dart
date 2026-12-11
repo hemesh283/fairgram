@@ -62,9 +62,15 @@ final aiRepositoryProvider = Provider<AiRepository>((ref) {
   return FakeAiRepository();
 });
 
-/// Fake until the reset-demo Edge Function exists (H3), even on real data.
-/// On real data it only resets the in-memory store, so it changes nothing
-/// in Supabase.
+/// On real data, calls the reset-demo Edge Function, which archives the demo
+/// jobs in Supabase and makes a fresh A-214. It uses the auth repository to
+/// log in as the demo jeweller when nobody is logged in.
 final demoRepositoryProvider = Provider<DemoRepository>((ref) {
-  return FakeDemoRepository(ref.watch(fakeStoreProvider));
+  if (ref.watch(useFakeDataProvider)) {
+    return FakeDemoRepository(ref.watch(fakeStoreProvider));
+  }
+  return SupabaseDemoRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(authRepositoryProvider),
+  );
 });

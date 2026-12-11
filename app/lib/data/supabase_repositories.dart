@@ -595,3 +595,67 @@ class SupabaseLedgerRepository implements LedgerRepository {
     });
   }
 }
+
+// ---------------------------------------------------------------------------
+// Reset demo: calls the Edge Function supabase/functions/reset-demo
+// ---------------------------------------------------------------------------
+
+/// Calls an Edge Function by name. The real one is
+/// `client.functions.invoke`; tests pass a stand-in so no network is needed.
+typedef InvokeFunction = Future<FunctionResponse> Function(String functionName);
+
+/// Why a reset failed. [status] is the function's HTTP status, or 0 when
+/// Supabase couldn't be reached at all.
+class DemoResetException implements Exception {
+  const DemoResetException(this.status);
+  final int status;
+
+  String get message => switch (status) {
+    0 => 'Could not reach the server. Check the internet connection.',
+    401 => 'Reset needs a demo login.',
+    403 => 'Only the demo accounts can reset the demo.',
+    409 => 'Demo data is missing on the server (run supabase/seed.sql).',
+    _ => 'Reset failed (error $status). Try again.',
+  };
+
+  @override
+  String toString() => message;
+}
+
+class SupabaseDemoRepository implements DemoRepository {
+  /// The real one: calls the function through [client].
+  SupabaseDemoRepository(SupabaseClient client, this.auth)
+    : invoke = ((name) => client.functions.invoke(name));
+
+  /// For tests: [invoke] stands in for the network call.
+  SupabaseDemoRepository.withInvoke(this.invoke, this.auth);
+
+  final InvokeFunction invoke;
+  final AuthRepository auth;
+
+  /// Asks the server to archive the demo jobs and make a fresh A-214.
+  ///
+  /// The function only accepts a demo login. The Reset button is on the
+  /// login screen, where nobody may be logged in yet, so in that case this
+  /// logs in as the demo jeweller just for the call and logs out again.
+  @override
+  Future<void> resetDemo() async {
+    final signedInHere = auth.currentProfile == null;
+    if (signedInHere) await auth.signInAsDemo(Role.jeweller);
+    try {
+      final FunctionResponse response;
+      try {
+        response = await invoke('reset-demo');
+      } on FunctionException catch (e) {
+        // Any non-2xx answer, or no answer at all (status 0).
+        throw DemoResetException(e.status);
+      }
+      final data = response.data;
+      if (response.status != 200 || data is! Map || data['ok'] != true) {
+        throw DemoResetException(response.status);
+      }
+    } finally {
+      if (signedInHere) await auth.signOut();
+    }
+  }
+}
