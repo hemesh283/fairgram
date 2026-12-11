@@ -549,4 +549,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchRoleButton => 'Switch role';
+
+  @override
+  String get themeUseDark => 'Dark theme';
+
+  @override
+  String get themeUseLight => 'Light theme';
 }

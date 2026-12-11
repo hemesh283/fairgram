@@ -901,5 +901,13 @@
   "switchRoleButton": "Switch role",
   "@switchRoleButton": {
     "description": "App-bar button on both home screens: signs in as the other demo role."
+  },
+  "themeUseDark": "Dark theme",
+  "@themeUseDark": {
+    "description": "Theme switch in the app bar: turns on the dark look."
+  },
+  "themeUseLight": "Light theme",
+  "@themeUseLight": {
+    "description": "Theme switch in the app bar: turns on the light look."
   }
 }

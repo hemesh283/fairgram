@@ -6,6 +6,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/theme_toggle.dart';
 import '../../widgets/settlement_labels.dart';
 
 /// A job's balance, explanation, dispute help, and two-party settlement
@@ -245,7 +246,10 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.reconcileScreenTitle)),
+      appBar: AppBar(
+        title: Text(strings.reconcileScreenTitle),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<_ReconcileData>(
         future: _dataFuture,
         builder: (context, snapshot) {
@@ -598,9 +602,10 @@ class _VerdictBanner extends StatelessWidget {
       title = strings.verdictLooksWrongTitle;
       subtitle = strings.verdictLooksWrongSubtitle;
     } else if (balance.withinAllowance) {
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF1B5E20);
-      border = const Color(0xFFA5D6A7);
+      final agreed = StatusColors.of(context).agreed;
+      bg = agreed.container;
+      fg = agreed.onContainer;
+      border = agreed.foreground;
       icon = Icons.check_circle_outline;
       title = strings.verdictWithinAllowanceTitle;
       subtitle = strings.verdictWithinAllowanceSubtitle;
@@ -611,9 +616,10 @@ class _VerdictBanner extends StatelessWidget {
       final purityLabel = _shortPurityLabel(strings, balance.purityPpt);
       final fineWeight = engine.formatMg(balance.excessMg);
       final wastageText = '${_formatWastageBp(balance.wastageBp)}%';
-      bg = const Color(0xFFFFF3E0);
-      fg = const Color(0xFFE65100);
-      border = const Color(0xFFFFCC80);
+      final pending = StatusColors.of(context).pending;
+      bg = pending.container;
+      fg = pending.onContainer;
+      border = pending.foreground;
       icon = Icons.warning_amber_rounded;
       title = strings.verdictExcessTitle(excessInPurity, purityLabel);
       subtitle = strings.verdictExcessSubtitle(fineWeight, wastageText);
@@ -816,7 +822,7 @@ class _BalanceRow extends StatelessWidget {
     final theme = Theme.of(context);
     final valueStyle = theme.textTheme.bodyMedium?.copyWith(
       fontWeight: highlight ? FontWeight.bold : FontWeight.w600,
-      color: highlight ? const Color(0xFFE65100) : null,
+      color: highlight ? StatusColors.of(context).pending.foreground : null,
       fontSize: 16,
     );
 
@@ -1214,7 +1220,6 @@ class _EntryStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     late final String label;
     late final Color bg;
@@ -1222,12 +1227,12 @@ class _EntryStatusPill extends StatelessWidget {
 
     if (entry.status == EntryStatus.agreed) {
       label = strings.statusBothAgreed;
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF1B5E20);
+      bg = StatusColors.of(context).agreed.container;
+      fg = StatusColors.of(context).agreed.onContainer;
     } else if (entry.status == EntryStatus.flagged) {
       label = strings.statusFlagged;
-      bg = scheme.errorContainer;
-      fg = scheme.onErrorContainer;
+      bg = StatusColors.of(context).flagged.container;
+      fg = StatusColors.of(context).flagged.onContainer;
     } else {
       label = switch ((entry.jewellerConfirmed, entry.karigarConfirmed)) {
         (false, false) => strings.statusWaitingForBoth,
@@ -1235,8 +1240,8 @@ class _EntryStatusPill extends StatelessWidget {
         (false, true) => strings.statusWaitingForJeweller,
         (true, true) => strings.statusBothAgreed,
       };
-      bg = const Color(0xFFFFF3E0);
-      fg = const Color(0xFFE65100);
+      bg = StatusColors.of(context).pending.container;
+      fg = StatusColors.of(context).pending.onContainer;
     }
 
     return Container(

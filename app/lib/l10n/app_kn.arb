@@ -160,5 +160,7 @@
   "resetDemoConfirm": "ಮರುಹೊಂದಿಸಿ",
   "resetDemoDone": "ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ. ಹೊಸ A-214 ಸಿದ್ಧವಾಗಿದೆ.",
   "resetDemoFailed": "ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: {reason}",
-  "switchRoleButton": "ಪಾತ್ರ ಬದಲಿಸಿ"
+  "switchRoleButton": "ಪಾತ್ರ ಬದಲಿಸಿ",
+  "themeUseDark": "ಗಾಢ ಥೀಮ್",
+  "themeUseLight": "ತಿಳಿ ಥೀಮ್"
 }

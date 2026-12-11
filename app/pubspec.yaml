@@ -79,6 +79,22 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
+  # FairGram's bundled fonts (task P2.1), from github.com/google/fonts under
+  # the SIL Open Font License (the licences are next to the files). Each is
+  # a variable font: one file holds every weight, and Flutter picks the
+  # weight from TextStyle.fontWeight. Inter covers Latin letters and digits;
+  # the two Noto fonts fill in Kannada and Devanagari (see core/theme.dart).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: NotoSansKannada
+      fonts:
+        - asset: assets/fonts/NotoSansKannada.ttf
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari.ttf
+
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
   # "family" key with the font family name, and a "fonts" key with a

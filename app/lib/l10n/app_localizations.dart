@@ -1059,6 +1059,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch role'**
   String get switchRoleButton;
+
+  /// Theme switch in the app bar: turns on the dark look.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get themeUseDark;
+
+  /// Theme switch in the app bar: turns on the light look.
+  ///
+  /// In en, this message translates to:
+  /// **'Light theme'**
+  String get themeUseLight;
 }
 
 class _AppLocalizationsDelegate

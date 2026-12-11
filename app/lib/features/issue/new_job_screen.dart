@@ -9,6 +9,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/theme_toggle.dart';
 
 /// New job: pick a karigar, enter job details, purity, wastage, dates, and
 /// issue gold weight (task K2).
@@ -174,7 +175,10 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.newJob)),
+      appBar: AppBar(
+        title: Text(strings.newJob),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<List<KarigarOption>>(
         future: _karigarsFuture,
         builder: (context, snapshot) {

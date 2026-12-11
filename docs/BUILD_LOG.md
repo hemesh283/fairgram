@@ -6,6 +6,52 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 21:17 · Hemesh · P2.1 · Design system: dark and light themes, status colours, bundled fonts, theme switch
+**What:** The app has two looks.
+- **Dark:** near-black charcoal surfaces, warm-white text, gold accent, thin subtle borders.
+- **Light:** cream page, white cards, the same gold in a deeper shade.
+- **Choosing one:** it follows the device; a sun/moon button switches it for the session.
+- **Status colours:** agreed = green, pending = amber, flagged = red, in both themes, always with the existing word labels.
+- **Fonts:** Inter for Latin letters and digits, with Noto Sans Kannada and Noto Sans Devanagari for kn and hi, bundled with the app. Digits are tabular, so weights line up.
+**Why:**
+- **Status colours in one place:** the timeline and Reconcile hard-coded light greens and oranges, which would glow on a dark background. They now read `StatusColors.of(context)`, a theme extension with a light and a dark set.
+- **Bundled fonts:** without them, Kannada and Hindi depend on whatever fonts the phone or browser has, and look different everywhere.
+- **Variable fonts:** `github.com/google/fonts` (the source Hemesh approved) only has *variable* versions of these three families, one file per family holding every weight. A throwaway test confirmed that Flutter 3.50 sets a variable font's weight from `fontWeight`: w700 measured exactly the same width as forcing the weight axis to 700. So the 3 variable files are used instead of 9 static ones (2.1 MB in total), each with its OFL licence.
+- **Contrast is tested, not eyeballed:** `test/core/theme_test.dart` computes the WCAG ratio for every text colour on every surface (≥ 4.5:1) and for outlines (≥ 3:1). It caught three colours just under the line (light gold text on the darker cream panels, and both themes' outlines); they were darkened or lightened until they passed.
+- **Where the theme switch sits:** an icon button with its label as a tooltip in every app bar and on the login screen. On phones the home screens put it in the ⋮ menu with its label, next to Switch role and Log out.
+- **Rejected:** floating snackbars. They covered the Confirm button at the bottom of Reconcile (a test caught it), so snackbars stay Flutter's default.
+- **The choice isn't saved between visits:** that would need a new package (`shared_preferences`).
+**Files:**
+- `app/assets/fonts/Inter.ttf`, `NotoSansKannada.ttf`, `NotoSansDevanagari.ttf` and their `*-OFL.txt` licences (new): downloaded from `github.com/google/fonts` (`ofl/inter`, `ofl/notosanskannada`, `ofl/notosansdevanagari`)
+- `app/pubspec.yaml`: a `fonts:` section for the three families (assets only, no new package)
+- `app/lib/core/theme.dart`: `lightColors` / `darkColors`, `StatusColors` (agreed / pending / flagged, each with foreground, container and onContainer), `buildAppTheme()` (light) and the new `buildDarkTheme()`; fonts and tabular digits on every text style; cards with thin borders, flat app bars, dialogs, menus and input fields to match; the large karigar text sizes kept
+- `app/lib/widgets/theme_toggle.dart` (new): `themeModeProvider` (starts at "follow the device"), `ThemeToggleButton` (56 px, tooltip), `themeToggleLabel`, `themeToggleIcon`
+- `app/lib/main.dart`: `darkTheme` and `themeMode` on `MaterialApp`
+- `app/lib/features/login/home_account_actions.dart`: the theme switch inline on wide screens and in the ⋮ menu on phones
+- `app/lib/features/login/login_screen.dart`: the theme switch at the top right
+- `app/lib/features/issue/new_job_screen.dart`, `jobs/job_timeline_screen.dart`, `reconcile/reconcile_screen.dart`, `returns/return_screen.dart`: the theme switch in the app bar; timeline and Reconcile use `StatusColors` instead of fixed colours
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 2 new strings
+- `app/test/core/theme_test.dart` (new, 15 tests): contrast for both themes, fonts and tabular digits, karigar sizes kept, status colours different, `StatusColors.of`
+- `app/test/widgets/theme_toggle_test.dart` (new, 9 tests): starts at system; toggling picks the opposite; a light or dark device gets the matching theme; on login, moon → dark → sun → light, 56 px with tooltip; on a dark device the first tap gives light; the choice stays across screens; the toggle is in both homes' and the timeline's app bars; the phone ⋮ menu has "Dark theme" and it works
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (309 = 285 + 24 new). No existing test needed changing.
+**To check (Hemesh):** new Kannada strings:
+- `themeUseDark` "Dark theme": ಗಾಢ ಥೀಮ್
+- `themeUseLight` "Light theme": ತಿಳಿ ಥೀಮ್
+
+Hindi (best effort): डार्क थीम · लाइट थीम
+**Learned:**
+- **Theme extension:** a `ThemeExtension` adds your own colours to Flutter's theme, so they switch with light/dark like the built-in ones.
+- **`ThemeMode.system`:** follows the phone's or browser's dark-mode setting.
+- **Variable font:** one file holds every weight, and Flutter picks the weight from `fontWeight`.
+- **`fontFamilyFallback`:** lists fonts to try for letters the main font doesn't have (Inter has no Kannada, so Noto Sans Kannada draws those).
+- **WCAG contrast ratio:** (lighter + 0.05) / (darker + 0.05) of the two colours' luminance. AA needs 4.5 for text and 3 for outlines.
+**Problems:**
+- The first contrast run failed on 3 colours (fixed, see Why).
+- A floating snackbar covered a button in a Reconcile test (reverted to the default).
+- The four app-bar edits first lost a bracket (caught by `flutter analyze`, fixed).
+- `jeweller_home_screen_test.dart` is listed by `git status` for line endings only (`git diff` shows nothing), so it's left out of the commit.
+
 ### 2026-12-11 18:01 · Hemesh · P1.3 · Screen language follows the logged-in profile
 **What:** After login, every screen is in the logged-in person's own language (`Profile.language`): the demo karigar sees Kannada even on an English phone. Before login, and after Log out, the device's language is used (English if the device's language isn't en/kn/hi). Switch role changes the language with the person.
 **Why:**

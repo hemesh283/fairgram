@@ -9,6 +9,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/theme_toggle.dart';
 import '../../widgets/settlement_labels.dart';
 
 /// One job's timeline: every entry with two-party status, tamper verification
@@ -154,7 +155,10 @@ class _JobTimelineScreenState extends ConsumerState<JobTimelineScreen> {
                 : strings.jobTimelineTitle);
 
         return Scaffold(
-          appBar: AppBar(title: Text(title)),
+          appBar: AppBar(
+            title: Text(title),
+            actions: const [ThemeToggleButton()],
+          ),
           bottomNavigationBar: hasLoaded
               ? _TimelineActionsBar(
                   onReturn: () =>
@@ -254,9 +258,10 @@ class _VerificationBanner extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     if (tamperedEntryNumbers.isEmpty) {
-      const bg = Color(0xFFE8F5E9);
-      const fg = Color(0xFF1B5E20);
-      const border = Color(0xFFA5D6A7);
+      final agreed = StatusColors.of(context).agreed;
+      final bg = agreed.container;
+      final fg = agreed.onContainer;
+      final border = agreed.foreground;
 
       return Align(
         alignment: Alignment.centerLeft,
@@ -270,7 +275,7 @@ class _VerificationBanner extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.verified_user_outlined, size: 18, color: fg),
+              Icon(Icons.verified_user_outlined, size: 18, color: fg),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -575,21 +580,20 @@ class _EntryStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     if (entry.status == EntryStatus.agreed) {
       return _PillBadge(
         label: strings.statusBothAgreed,
-        backgroundColor: const Color(0xFFE8F5E9),
-        foregroundColor: const Color(0xFF1B5E20),
+        backgroundColor: StatusColors.of(context).agreed.container,
+        foregroundColor: StatusColors.of(context).agreed.onContainer,
       );
     }
 
     if (entry.status == EntryStatus.flagged) {
       return _PillBadge(
         label: strings.statusFlagged,
-        backgroundColor: scheme.errorContainer,
-        foregroundColor: scheme.onErrorContainer,
+        backgroundColor: StatusColors.of(context).flagged.container,
+        foregroundColor: StatusColors.of(context).flagged.onContainer,
       );
     }
 
@@ -605,8 +609,8 @@ class _EntryStatusBadge extends StatelessWidget {
 
     return _PillBadge(
       label: waitingLabel,
-      backgroundColor: const Color(0xFFFFF3E0),
-      foregroundColor: const Color(0xFFE65100),
+      backgroundColor: StatusColors.of(context).pending.container,
+      foregroundColor: StatusColors.of(context).pending.onContainer,
       icon: Icons.hourglass_top,
     );
   }

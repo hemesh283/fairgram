@@ -10,6 +10,7 @@ import 'data/app_config.dart';
 import 'data/models.dart';
 import 'data/providers.dart';
 import 'l10n/app_localizations.dart';
+import 'widgets/theme_toggle.dart';
 
 Future<void> main() async {
   // Needed before any plugin (here Supabase's login storage) is used.
@@ -88,15 +89,19 @@ class _FairGramAppState extends ConsumerState<FairGramApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     _listenTo(router);
-    return _app(router, _locale);
+    return _app(router, _locale, ref.watch(themeModeProvider));
   }
 
-  Widget _app(GoRouter router, Locale? locale) {
+  Widget _app(GoRouter router, Locale? locale, ThemeMode themeMode) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The logged-in person's language; null = the device's language.
       locale: locale,
+      // Light and dark looks; themeMode starts as "follow the device" and
+      // the sun/moon button in the app bars switches it.
       theme: buildAppTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: themeMode,
       routerConfig: router,
       // Our strings plus Flutter's own (back-button tooltips, dates) in
       // English, Kannada and Hindi.

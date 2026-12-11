@@ -552,4 +552,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get switchRoleButton => 'भूमिका बदलें';
+
+  @override
+  String get themeUseDark => 'डार्क थीम';
+
+  @override
+  String get themeUseLight => 'लाइट थीम';
 }

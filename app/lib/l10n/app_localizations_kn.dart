@@ -556,4 +556,10 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get switchRoleButton => 'ಪಾತ್ರ ಬದಲಿಸಿ';
+
+  @override
+  String get themeUseDark => 'ಗಾಢ ಥೀಮ್';
+
+  @override
+  String get themeUseLight => 'ತಿಳಿ ಥೀಮ್';
 }

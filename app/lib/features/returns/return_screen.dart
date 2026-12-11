@@ -8,6 +8,7 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/theme_toggle.dart';
 
 /// Record returned pieces or scrap for a job (task K5).
 class ReturnScreen extends ConsumerStatefulWidget {
@@ -124,7 +125,10 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.returnScreenTitle)),
+      appBar: AppBar(
+        title: Text(strings.returnScreenTitle),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<JobSummary?>(
         future: _jobFuture,
         builder: (context, snapshot) {

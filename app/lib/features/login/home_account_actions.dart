@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/theme_toggle.dart';
 import 'switch_role_button.dart';
 
 /// Signs out and goes back to the login screen.
@@ -15,10 +16,11 @@ Future<void> logOutToLogin(BuildContext context, WidgetRef ref) async {
   if (context.mounted) context.go(AppRoutes.login);
 }
 
-enum _AccountAction { switchRole, logOut }
+enum _AccountAction { theme, switchRole, logOut }
 
-/// The account buttons in both home screens' app bars: "Switch role" and
-/// "Log out", each an icon with a label.
+/// The buttons in both home screens' app bars: the sun/moon theme switch,
+/// "Switch role" and "Log out", each an icon with a label (the theme switch's
+/// label is its tooltip on a wide screen).
 ///
 /// On a wide screen (600 px or more) both are shown in the bar. On a phone
 /// they don't fit next to the title in Kannada or Hindi, so they sit in a
@@ -32,6 +34,7 @@ class HomeAccountActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final me = ref.read(authRepositoryProvider).currentProfile;
     final canSwitch = me != null;
     final tryAsOther = me == null
@@ -44,6 +47,7 @@ class HomeAccountActions extends ConsumerWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const ThemeToggleButton(),
           if (canSwitch)
             Tooltip(
               message: tryAsOther,
@@ -73,10 +77,21 @@ class HomeAccountActions extends ConsumerWidget {
       // 24 px icon + 2 × 16 px padding = a 56 px touch target.
       padding: const EdgeInsets.all(16),
       onSelected: (action) => switch (action) {
+        _AccountAction.theme =>
+          ref.read(themeModeProvider.notifier).toggleFrom(brightness),
         _AccountAction.switchRole => switchToOtherRole(context, ref),
         _AccountAction.logOut => logOutToLogin(context, ref),
       },
       itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _AccountAction.theme,
+          height: minTouchTarget,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(themeToggleIcon(brightness)),
+            title: Text(themeToggleLabel(strings, brightness)),
+          ),
+        ),
         if (canSwitch)
           PopupMenuItem(
             value: _AccountAction.switchRole,

@@ -160,5 +160,7 @@
   "resetDemoConfirm": "रीसेट करें",
   "resetDemoDone": "डेमो रीसेट हो गया। नया A-214 तैयार है।",
   "resetDemoFailed": "डेमो रीसेट नहीं हो सका: {reason}",
-  "switchRoleButton": "भूमिका बदलें"
+  "switchRoleButton": "भूमिका बदलें",
+  "themeUseDark": "डार्क थीम",
+  "themeUseLight": "लाइट थीम"
 }
