@@ -654,4 +654,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String nothingReturnedIssued(String weight, String purity) {
     return 'बाहर सोना: $purity का $weight';
   }
+
+  @override
+  String get formSectionJob => 'काम का विवरण';
+
+  @override
+  String get formSectionTerms => 'सोना और शर्तें';
+
+  @override
+  String get formSectionWeight => 'वज़न';
+
+  @override
+  String get formSectionReturnKind => 'क्या वापस आ रहा है';
 }

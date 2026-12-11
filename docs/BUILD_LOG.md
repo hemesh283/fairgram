@@ -6,6 +6,47 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-11 22:54 · Hemesh · P2.3(e) · New job and return forms: sections, choice tiles, gold preview
+**What:** Both forms are grouped into titled cards (`FormSection`).
+- **New job:** "Job details" (karigar, code, description), "Gold and terms" (purity, wastage, due and occasion dates) and "Weight" (gold, stone, live preview).
+- **Return:** the job card at the top, then "What is coming back" (Pieces / Scrap side by side, then purity) and "Weight" (gold, stone, note, live preview).
+- **Choice tiles:** purity and Pieces/Scrap are now large tiles. Each is at least 56 px, and the chosen one has a gold border, a gold tint and a ✓.
+- **Live preview:** a gold-tinted card with the fine gold in large gold text.
+- **Submit:** "Create job & issue gold" and "Record return" are `GoldButton`s with the busy spinner.
+**Why:**
+- **The return form is used by karigars,** so its choices need 56 px targets with an icon and a word; the old `ChoiceChip`s were smaller.
+- **Sections** make a long form easier to scan on a phone.
+- **No new maths:** the preview still shows `formatMg(fineMg(...))` from the engine, now in `WeightPreviewCard` (shared, instead of a copy in each screen). Validation is unchanged.
+- **Rejected:** a step-by-step wizard. It would add navigation inside a fixed route and more taps for the demo.
+**Files:**
+- `app/lib/widgets/form_parts.dart` (new): `FormSection`, `FieldLabel`, `ChoiceTiles<T>` (wrap or equal-width row, selected semantics), `WeightPreviewCard`
+- `app/lib/features/issue/new_job_screen.dart`: three sections, `ChoiceTiles` for purity, `GoldButton`; private `_WeightPreviewCard` removed
+- `app/lib/features/returns/return_screen.dart`: two sections, `ChoiceTiles` for kind and purity, job card on `AppCard`, `GoldButton`; private `_ReturnKindButton` and `_WeightPreviewCard` removed
+- `app/lib/l10n/app_en.arb`, `app_kn.arb`, `app_hi.arb` and the generated `app_localizations*.dart`: 4 new strings
+- `app/test/widgets/form_parts_test.dart` (new, 8 tests):
+  - `ChoiceTiles`: tiles ≥ 56 px and a tap picks the value; ✓ on the chosen tile; screen readers hear "selected"; disabled ignores taps; equal width and height in a scrolling form with a wrapping Kannada label
+  - `FormSection`: heading semantics and order
+  - `WeightPreviewCard`: fine gold large and gold; no fine line until it can be worked out
+- `app/test/features/forms_redesign_test.dart` (new, 8 tests):
+  - new job: three sections in order with the right fields; typing 50 shows "Fine gold: 45.800 g" in Weight; gold submit button
+  - return: sections; ✓ moves from Pieces to Scrap; gold submit button; karigar phone in en/kn/hi has Pieces and Scrap side by side, equal and ≥ 56 px
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** `flutter analyze`: "No issues found!". `flutter test`: "All tests passed!" (425 = 409 + 16 new). No existing test changed.
+**To check (Hemesh):** new Kannada strings:
+- `formSectionJob` "Job details": ಕೆಲಸದ ವಿವರ
+- `formSectionTerms` "Gold and terms": ಚಿನ್ನ ಮತ್ತು ಷರತ್ತುಗಳು
+- `formSectionWeight` "Weight": ತೂಕ
+- `formSectionReturnKind` "What is coming back": ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ
+
+Hindi (best effort): काम का विवरण · सोना और शर्तें · वज़न · क्या वापस आ रहा है
+**Learned:** A `Row` with `crossAxisAlignment: stretch` inside a scroll view has no height limit, so Flutter can't stretch its children ("forces an infinite height"). `IntrinsicHeight` measures the tallest tile first, then stretches the others to match. It works here because the tiles contain no `LayoutBuilder` (see P2.3c).
+**Problems:**
+- The Pieces/Scrap row first crashed with "BoxConstraints forces an infinite height" in every return test, and one full run hung on it. I stopped that run and fixed it with `IntrinsicHeight`.
+- Three new tests had mistakes:
+  - the preview text is "Weight: …", not "Entered: …"
+  - the field label is "Gold weight (g)"
+  - "selected" in screen-reader data is a `Tristate` from `dart:ui`, not a `bool`
+
 ### 2026-12-11 22:33 · Hemesh · P2.3(d) · Reconcile: hero result card, animated wastage gauge, "Nothing returned yet"
 **What:** Reconcile opens with a hero result card.
 - **The card:** a coloured band with the verdict (amber "Over the agreed wastage", green "Within agreed wastage", red "Check entries"), then the excess in the job's purity as the big number ("0.250 g", caption "Excess loss in 22K"), the one-line explanation, and a gauge. The gauge runs from no loss to twice the allowance, with the allowance marked in the middle: gold up to the mark, red past it. It grows in over 380 ms, or appears at once with reduced motion.

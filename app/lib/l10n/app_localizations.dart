@@ -1233,6 +1233,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gold out: {weight} of {purity}'**
   String nothingReturnedIssued(String weight, String purity);
+
+  /// Form section: karigar, job code and description.
+  ///
+  /// In en, this message translates to:
+  /// **'Job details'**
+  String get formSectionJob;
+
+  /// Form section: purity, wastage and dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold and terms'**
+  String get formSectionTerms;
+
+  /// Form section: gold and stone weight with the live fine gold preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get formSectionWeight;
+
+  /// Return form section: pieces or scrap, and purity.
+  ///
+  /// In en, this message translates to:
+  /// **'What is coming back'**
+  String get formSectionReturnKind;
 }
 
 class _AppLocalizationsDelegate

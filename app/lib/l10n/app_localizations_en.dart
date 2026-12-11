@@ -651,4 +651,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String nothingReturnedIssued(String weight, String purity) {
     return 'Gold out: $weight of $purity';
   }
+
+  @override
+  String get formSectionJob => 'Job details';
+
+  @override
+  String get formSectionTerms => 'Gold and terms';
+
+  @override
+  String get formSectionWeight => 'Weight';
+
+  @override
+  String get formSectionReturnKind => 'What is coming back';
 }

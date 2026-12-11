@@ -189,5 +189,9 @@
   "gaugeAllowanceValue": "ಮಿತಿ {weight}",
   "nothingReturnedTitle": "ಇನ್ನೂ ಏನೂ ಹಿಂತಿರುಗಿಲ್ಲ",
   "nothingReturnedSubtitle": "ಹಿಂತಿರುಗಿಸಿದ ಚಿನ್ನವನ್ನು ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ.",
-  "nothingReturnedIssued": "ಹೊರಗಿರುವ ಚಿನ್ನ: {purity} ನ {weight}"
+  "nothingReturnedIssued": "ಹೊರಗಿರುವ ಚಿನ್ನ: {purity} ನ {weight}",
+  "formSectionJob": "ಕೆಲಸದ ವಿವರ",
+  "formSectionTerms": "ಚಿನ್ನ ಮತ್ತು ಷರತ್ತುಗಳು",
+  "formSectionWeight": "ತೂಕ",
+  "formSectionReturnKind": "ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ"
 }

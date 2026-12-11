@@ -189,5 +189,9 @@
   "gaugeAllowanceValue": "छीजत {weight}",
   "nothingReturnedTitle": "अभी कुछ वापस नहीं आया",
   "nothingReturnedSubtitle": "वापसी की दोनों के पुष्टि करने के बाद नतीजा दिखेगा।",
-  "nothingReturnedIssued": "बाहर सोना: {purity} का {weight}"
+  "nothingReturnedIssued": "बाहर सोना: {purity} का {weight}",
+  "formSectionJob": "काम का विवरण",
+  "formSectionTerms": "सोना और शर्तें",
+  "formSectionWeight": "वज़न",
+  "formSectionReturnKind": "क्या वापस आ रहा है"
 }

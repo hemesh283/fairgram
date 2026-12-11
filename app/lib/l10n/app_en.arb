@@ -1054,5 +1054,21 @@
         "type": "String"
       }
     }
+  },
+  "formSectionJob": "Job details",
+  "@formSectionJob": {
+    "description": "Form section: karigar, job code and description."
+  },
+  "formSectionTerms": "Gold and terms",
+  "@formSectionTerms": {
+    "description": "Form section: purity, wastage and dates."
+  },
+  "formSectionWeight": "Weight",
+  "@formSectionWeight": {
+    "description": "Form section: gold and stone weight with the live fine gold preview."
+  },
+  "formSectionReturnKind": "What is coming back",
+  "@formSectionReturnKind": {
+    "description": "Return form section: pieces or scrap, and purity."
   }
 }

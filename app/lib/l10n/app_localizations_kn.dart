@@ -658,4 +658,16 @@ class AppLocalizationsKn extends AppLocalizations {
   String nothingReturnedIssued(String weight, String purity) {
     return 'ಹೊರಗಿರುವ ಚಿನ್ನ: $purity ನ $weight';
   }
+
+  @override
+  String get formSectionJob => 'ಕೆಲಸದ ವಿವರ';
+
+  @override
+  String get formSectionTerms => 'ಚಿನ್ನ ಮತ್ತು ಷರತ್ತುಗಳು';
+
+  @override
+  String get formSectionWeight => 'ತೂಕ';
+
+  @override
+  String get formSectionReturnKind => 'ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ';
 }
