@@ -6,6 +6,31 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 23:50 · Hemesh · H7.2 · Release APK built (1.0.0, one file for any phone)
+**What:** Hemesh built the release APK in his own terminal, and the file was then checked from here: the right name, ID and version, signed, and it contains the code for every common phone type. It hasn't been installed on a phone yet; that's H7.3.
+**Why:**
+- **One universal APK** (56.3 MB) and not one per phone type: a judge can't pick the wrong file. The price is a bigger download.
+- **Debug signing kept on purpose** (decided by Hemesh): no keystore to lose or leak. What that means:
+  - The debug key is on Hemesh's PC. An APK built on another PC has another key, so phones refuse it as an update until the old app is uninstalled. Build every release on the same PC.
+  - The Play Store doesn't accept debug signing. We share the file directly, so that doesn't matter now.
+  - Phones warn about installing apps from outside the Play Store. That happens with any key.
+
+**Security: the APK gives away the same things as the web app.** It contains the publishable key and both demo logins, and anyone who has the file can take them out. That's acceptable for the same reasons as in H6.2: row level security, demo accounts that only see the demo pair, an append-only ledger and Reset demo. The service_role, Lyzr and Sarvam keys are not in it. The limits listed in H6.2 apply here too, and **the demo accounts must never hold real data.**
+**Files:**
+- `app/android/app/build.gradle.kts`: a comment that the debug signing is on purpose, in place of the TODO (nothing else changed)
+- `docs/BUILD_LOG.md`: this entry
+- Not in Git: `app/build/app/outputs/flutter-apk/app-release.apk` (the `build/` folder is ignored)
+**How to check:**
+- `flutter build apk --release --dart-define-from-file=env.json` (Hemesh's terminal): "√ Built build\app\outputs\flutter-apk\app-release.apk (56.3MB)", 295 s
+- `aapt2 dump badging`: `com.igniteex.fairgram`, versionCode 1, versionName 1.0.0, label "FairGram", Android 7 (API 24) or newer. Permissions: INTERNET, plus one that an Android library adds for the app's own use, which asks the user nothing.
+- Phone types in the file: arm64-v8a, armeabi-v7a, x86_64
+- `apksigner verify`: "Verifies", signed by "Android Debug"
+- The Kannada, Devanagari and Tamil fonts are inside, and `env.json` is not in it as a file (its values are compiled into the app).
+- SHA-256 of this file: `6413bf504b68a716440f21de20f8342770397ca6a2b398ad7af163424d0fc30d`
+- `flutter analyze` and `flutter test` passed in H7.1 (516). Only a Gradle comment changed since then.
+**Learned:** Android checks the signature to decide whether a new APK may replace an installed app: same ID and same key means an update, the same ID with another key is refused.
+**Problems:** —
+
 ### 2026-12-12 23:41 · Hemesh · H7.1 · Android app name and FairGram launcher icon
 **What:** On a phone the app is now called "FairGram" and has the gold coin mark as its icon, in place of "fairgram" and Flutter's blue logo. The application ID, version and internet permission were already right, so they didn't change.
 **Why:** Judges install this APK, so the name and icon are the first thing they see.
