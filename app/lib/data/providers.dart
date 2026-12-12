@@ -12,6 +12,7 @@ import 'app_config.dart';
 import 'fake_repositories.dart';
 import 'repositories.dart';
 import 'supabase_repositories.dart';
+import 'voice_player.dart';
 
 /// The switch: true = fake demo data in memory, false = Supabase.
 /// Real when the app was started with a filled-in `env.json`
@@ -19,6 +20,10 @@ import 'supabase_repositories.dart';
 /// is what tests, CI and screen-building in Chrome get.
 /// Tests can override it with `useFakeDataProvider.overrideWithValue(...)`.
 final useFakeDataProvider = Provider<bool>((ref) => !AppConfig.hasSupabase);
+
+/// Whether the karigar sees the "Listen" (read aloud) button.
+/// Comes from [AppConfig.voiceEnabled]; tests override it to try both states.
+final voiceEnabledProvider = Provider<bool>((ref) => AppConfig.voiceEnabled);
 
 /// The fake data shared by all five fake repositories, so a confirmation made
 /// as the karigar shows up for the jeweller. One per `ProviderScope`, so
@@ -52,19 +57,38 @@ final ledgerRepositoryProvider = Provider<LedgerRepository>((ref) {
   return SupabaseLedgerRepository(ref.watch(supabaseClientProvider));
 });
 
-/// Fake until Lyzr and Sarvam are wired in (H4, H5), even on real data.
-/// With real data the job ids come from Supabase, which the fake store
-/// doesn't know, so the fake then answers without looking them up.
+/// Plays voice summaries. One for the whole app, so only one summary
+/// plays at a time. Screens read it to stop playback and to know when it
+/// ends; tests override it with a fake (no sound).
+final voicePlayerProvider = Provider<VoicePlayer>((ref) {
+  final player = AudioplayersVoicePlayer();
+  ref.onDispose(player.dispose);
+  return player;
+});
+
+/// On real data, explainBalance and disputeHelp call the agent-reconcile and
+/// agent-dispute Edge Functions, which ask the Lyzr agents, and readAloud
+/// calls read-aloud (Sarvam) and plays the answer with [voicePlayerProvider].
+/// The fake's readAloud plays nothing.
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAiRepository(ref.watch(fakeStoreProvider));
   }
-  return FakeAiRepository();
+  return SupabaseAiRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(voicePlayerProvider),
+  );
 });
 
-/// Fake until the reset-demo Edge Function exists (H3), even on real data.
-/// On real data it only resets the in-memory store, so it changes nothing
-/// in Supabase.
+/// On real data, calls the reset-demo Edge Function, which archives the demo
+/// jobs in Supabase and makes a fresh A-214. It uses the auth repository to
+/// log in as the demo jeweller when nobody is logged in.
 final demoRepositoryProvider = Provider<DemoRepository>((ref) {
-  return FakeDemoRepository(ref.watch(fakeStoreProvider));
+  if (ref.watch(useFakeDataProvider)) {
+    return FakeDemoRepository(ref.watch(fakeStoreProvider));
+  }
+  return SupabaseDemoRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(authRepositoryProvider),
+  );
 });

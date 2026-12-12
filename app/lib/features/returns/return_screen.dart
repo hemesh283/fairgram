@@ -3,11 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router.dart';
-import '../../core/theme.dart';
 import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/form_parts.dart';
+import '../../widgets/theme_toggle.dart';
 
 /// Record returned pieces or scrap for a job (task K5).
 class ReturnScreen extends ConsumerStatefulWidget {
@@ -88,7 +91,9 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     final noteText = _noteController.text.trim();
     setState(() => _submitting = true);
     try {
-      await ref.read(ledgerRepositoryProvider).addReturn(
+      await ref
+          .read(ledgerRepositoryProvider)
+          .addReturn(
             widget.jobId,
             _kind,
             grossMg: grossMg,
@@ -124,7 +129,10 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.returnScreenTitle)),
+      appBar: AppBar(
+        title: Text(strings.returnScreenTitle),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<JobSummary?>(
         future: _jobFuture,
         builder: (context, snapshot) {
@@ -160,10 +168,8 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     final grossMg = engine.parseGramsToMg(_goldWeightController.text);
     final stoneText = _stoneWeightController.text.trim();
     final stoneMg = stoneText.isEmpty ? 0 : engine.parseGramsToMg(stoneText);
-    final canPreviewFine = grossMg != null &&
-        grossMg > 0 &&
-        stoneMg != null &&
-        stoneMg <= grossMg;
+    final canPreviewFine =
+        grossMg != null && grossMg > 0 && stoneMg != null && stoneMg <= grossMg;
 
     final purityOptions = <int>[916, 750, 999];
     if (job != null && !purityOptions.contains(job.purityPpt)) {
@@ -185,135 +191,129 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
                   _JobContextBanner(job: job),
                   const SizedBox(height: 16),
                 ],
-                Text(
-                  strings.returnKindLabel,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Row(
+                FormSection(
+                  title: strings.formSectionReturnKind,
+                  icon: Icons.assignment_return_outlined,
                   children: [
-                    Expanded(
-                      child: _ReturnKindButton(
-                        label: strings.returnPiecesOption,
-                        icon: Icons.diamond_outlined,
-                        selected: _kind == EntryKind.returnPiece,
-                        enabled: !_submitting,
-                        onPressed: () =>
-                            setState(() => _kind = EntryKind.returnPiece),
-                      ),
+                    FieldLabel(strings.returnKindLabel),
+                    ChoiceTiles<EntryKind>(
+                      expand: true,
+                      options: [
+                        (
+                          value: EntryKind.returnPiece,
+                          label: strings.returnPiecesOption,
+                          icon: Icons.diamond_outlined,
+                        ),
+                        (
+                          value: EntryKind.returnScrap,
+                          label: strings.returnScrapOption,
+                          icon: Icons.grain,
+                        ),
+                      ],
+                      selected: _kind,
+                      enabled: !_submitting,
+                      onChanged: (kind) => setState(() => _kind = kind),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _ReturnKindButton(
-                        label: strings.returnScrapOption,
-                        icon: Icons.grain,
-                        selected: _kind == EntryKind.returnScrap,
-                        enabled: !_submitting,
-                        onPressed: () =>
-                            setState(() => _kind = EntryKind.returnScrap),
-                      ),
+                    FieldLabel(strings.purityLabel),
+                    ChoiceTiles<int>(
+                      options: [
+                        for (final ppt in purityOptions)
+                          (
+                            value: ppt,
+                            label: _purityLabel(strings, ppt),
+                            icon: null,
+                          ),
+                      ],
+                      selected: _purityPpt,
+                      enabled: !_submitting,
+                      onChanged: (ppt) => setState(() => _purityPpt = ppt),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  strings.purityLabel,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                FormSection(
+                  title: strings.formSectionWeight,
+                  icon: Icons.scale_outlined,
                   children: [
-                    for (final ppt in purityOptions)
-                      ChoiceChip(
-                        label: Text(_purityLabel(strings, ppt)),
-                        selected: _purityPpt == ppt,
-                        onSelected: _submitting
-                            ? null
-                            : (selected) {
-                                if (selected) {
-                                  setState(() => _purityPpt = ppt);
-                                }
-                              },
+                    TextFormField(
+                      controller: _goldWeightController,
+                      enabled: !_submitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: strings.goldWeightLabel,
+                        hintText: strings.goldWeightHint,
+                        suffixText: 'g',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final parsed = engine.parseGramsToMg(value ?? '');
+                        if (parsed == null) return strings.goldWeightInvalid;
+                        if (parsed <= 0) {
+                          return strings.goldWeightMustBePositive;
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _stoneWeightController,
+                      enabled: !_submitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: strings.stoneWeightLabel,
+                        hintText: strings.stoneWeightHint,
+                        suffixText: 'g',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final trimmed = (value ?? '').trim();
+                        if (trimmed.isEmpty) return null;
+                        final parsedStone = engine.parseGramsToMg(trimmed);
+                        if (parsedStone == null) {
+                          return strings.stoneWeightInvalid;
+                        }
+                        final parsedGross = engine.parseGramsToMg(
+                          _goldWeightController.text,
+                        );
+                        if (parsedGross != null && parsedStone > parsedGross) {
+                          return strings.stoneWeightExceedsGold;
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _noteController,
+                      enabled: !_submitting,
+                      maxLines: 2,
+                      minLines: 1,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        labelText: strings.returnNoteLabel,
+                        hintText: strings.returnNoteHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (grossMg != null && grossMg > 0)
+                      WeightPreviewCard(
+                        grossFormatted: engine.formatMg(grossMg),
+                        stoneFormatted: stoneMg != null && stoneMg > 0
+                            ? engine.formatMg(stoneMg)
+                            : null,
+                        fineFormatted: canPreviewFine
+                            ? engine.formatMg(
+                                engine.fineMg(grossMg, stoneMg, _purityPpt),
+                              )
+                            : null,
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _goldWeightController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: strings.goldWeightLabel,
-                    hintText: strings.goldWeightHint,
-                    suffixText: 'g',
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final parsed = engine.parseGramsToMg(value ?? '');
-                    if (parsed == null) return strings.goldWeightInvalid;
-                    if (parsed <= 0) return strings.goldWeightMustBePositive;
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _stoneWeightController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: strings.stoneWeightLabel,
-                    hintText: strings.stoneWeightHint,
-                    suffixText: 'g',
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final trimmed = (value ?? '').trim();
-                    if (trimmed.isEmpty) return null;
-                    final parsedStone = engine.parseGramsToMg(trimmed);
-                    if (parsedStone == null) return strings.stoneWeightInvalid;
-                    final parsedGross =
-                        engine.parseGramsToMg(_goldWeightController.text);
-                    if (parsedGross != null && parsedStone > parsedGross) {
-                      return strings.stoneWeightExceedsGold;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _noteController,
-                  enabled: !_submitting,
-                  maxLines: 2,
-                  minLines: 1,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: strings.returnNoteLabel,
-                    hintText: strings.returnNoteHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                if (grossMg != null && grossMg > 0) ...[
-                  const SizedBox(height: 16),
-                  _WeightPreviewCard(
-                    grossFormatted: engine.formatMg(grossMg),
-                    stoneFormatted: stoneMg != null && stoneMg > 0
-                        ? engine.formatMg(stoneMg)
-                        : null,
-                    fineFormatted: canPreviewFine
-                        ? engine.formatMg(
-                            engine.fineMg(grossMg, stoneMg, _purityPpt),
-                          )
-                        : null,
-                  ),
-                ],
                 if (_submitError != null) ...[
                   const SizedBox(height: 16),
                   Container(
@@ -331,16 +331,11 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
                   ),
                 ],
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _submitting ? null : _submit,
-                  icon: _submitting
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_circle_outline),
-                  label: Text(strings.saveReturnButton),
+                GoldButton(
+                  icon: Icons.check_circle_outline,
+                  label: strings.saveReturnButton,
+                  busy: _submitting,
+                  onPressed: _submit,
                 ),
                 const SizedBox(height: 24),
               ],
@@ -362,158 +357,33 @@ class _JobContextBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Card(
-      color: scheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Icon(Icons.work_outline, color: scheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Icon(Icons.work_outline, color: scheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  job.code,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (job.description.isNotEmpty)
                   Text(
-                    job.code,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    job.description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  if (job.description.isNotEmpty)
-                    Text(
-                      job.description,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReturnKindButton extends StatelessWidget {
-  const _ReturnKindButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    );
-    const textStyle = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
-    final onTap = enabled ? onPressed : null;
-
-    if (selected) {
-      return Semantics(
-        selected: true,
-        child: FilledButton.icon(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(minTouchTarget, minTouchTarget),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            textStyle: textStyle,
-            iconSize: 22,
-            shape: shape,
           ),
-          icon: Icon(icon),
-          label: Text(
-            label,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      );
-    }
-
-    return Semantics(
-      selected: false,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(minTouchTarget, minTouchTarget),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          textStyle: textStyle,
-          shape: shape,
-        ),
-        icon: Icon(icon, size: 22),
-        label: Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-  }
-}
-
-class _WeightPreviewCard extends StatelessWidget {
-  const _WeightPreviewCard({
-    required this.grossFormatted,
-    required this.stoneFormatted,
-    required this.fineFormatted,
-  });
-
-  final String grossFormatted;
-  final String? stoneFormatted;
-  final String? fineFormatted;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Card(
-      color: scheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.enteredWeightPreview(grossFormatted),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (stoneFormatted != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                strings.stoneWeightPreview(stoneFormatted!),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            if (fineFormatted != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                strings.fineGoldPreview(fineFormatted!),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
-        ),
+        ],
       ),
     );
   }

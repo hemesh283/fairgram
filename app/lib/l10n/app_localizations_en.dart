@@ -225,6 +225,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceReadyMessage => 'Voice summary ready.';
 
   @override
+  String get listenPlayingButton => 'Playing · tap to stop';
+
+  @override
   String get listenFailedMessage =>
       'Could not load voice summary. Please try again.';
 
@@ -509,4 +512,176 @@ class AppLocalizationsEn extends AppLocalizations {
   String settlementDeductionAmount(String amount) {
     return 'Amount: $amount';
   }
+
+  @override
+  String get karigarWaitingSectionTitle => 'Waiting for you';
+
+  @override
+  String get karigarMyJobsTitle => 'My jobs';
+
+  @override
+  String get karigarNoJobs => 'No jobs yet.';
+
+  @override
+  String get karigarHomeLoadFailed =>
+      'Could not load your entries and jobs. Please try again.';
+
+  @override
+  String get karigarOpenJob => 'Open job';
+
+  @override
+  String get resetDemoButton => 'Reset demo';
+
+  @override
+  String get resetDemoDialogTitle => 'Reset the demo?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.';
+
+  @override
+  String get resetDemoConfirm => 'Reset';
+
+  @override
+  String get resetDemoDone => 'Demo reset. A fresh A-214 is ready.';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'Could not reset the demo: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'Switch role';
+
+  @override
+  String get themeUseDark => 'Dark theme';
+
+  @override
+  String get themeUseLight => 'Light theme';
+
+  @override
+  String get stepIssued => 'Issued';
+
+  @override
+  String get stepReturned => 'Returned';
+
+  @override
+  String get stepBothConfirmed => 'Both confirmed';
+
+  @override
+  String get stepSettled => 'Settled';
+
+  @override
+  String get stepDone => 'done';
+
+  @override
+  String get stepNow => 'now';
+
+  @override
+  String get stepNeedsAttention => 'needs attention';
+
+  @override
+  String get dashboardOpenJobs => 'Open jobs';
+
+  @override
+  String get dashboardGoldOut => 'Gold out with karigars';
+
+  @override
+  String get dashboardGoldOutCaption => 'fine gold, agreed entries';
+
+  @override
+  String get dashboardFlagged => 'Entries flagged';
+
+  @override
+  String get dashboardFlaggedChip => 'Flagged';
+
+  @override
+  String get dashboardJobsTitle => 'Jobs';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'Step $step of 4 · $stage';
+  }
+
+  @override
+  String get timelineOverviewTitle => 'Overview';
+
+  @override
+  String get timelineEntriesTitle => 'Timeline';
+
+  @override
+  String get partyJeweller => 'Jeweller';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party confirmed';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: not yet';
+  }
+
+  @override
+  String get verdictOverAllowanceTitle => 'Over the agreed wastage';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return 'Excess loss in $purity';
+  }
+
+  @override
+  String get gaugeTitle => 'Loss against allowance';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'Loss $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'Allowance $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'Nothing returned yet';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'The result appears once a return is confirmed by both of you.';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'Gold out: $weight of $purity';
+  }
+
+  @override
+  String get formSectionJob => 'Job details';
+
+  @override
+  String get formSectionTerms => 'Gold and terms';
+
+  @override
+  String get formSectionWeight => 'Weight';
+
+  @override
+  String get formSectionReturnKind => 'What is coming back';
+
+  @override
+  String get languageButton => 'Language';
+
+  @override
+  String get languageSheetTitle => 'Choose language';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }

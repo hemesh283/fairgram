@@ -34,12 +34,19 @@ Future<void> signInAndGoHome(
   }
 }
 
-/// "Switch role": signs out, then back in as the other demo role, so one
-/// phone can play both sides of the demo. Shown only while someone is
-/// signed in. Karthik can also put it in a home screen's app bar.
-///
-/// Its label reuses "Try as …" for the other role until a "Switch role"
-/// string is added to the .arb files.
+/// Signs out, then back in as the other demo role, and opens that role's
+/// home. Used by [SwitchRoleButton] on the login screen and by the "Switch
+/// role" action in the home screens' app bars (`HomeAccountActions`).
+Future<void> switchToOtherRole(BuildContext context, WidgetRef ref) async {
+  final me = ref.read(authRepositoryProvider).currentProfile;
+  if (me == null) return;
+  await ref.read(authRepositoryProvider).signOut();
+  if (context.mounted) await signInAndGoHome(context, ref, otherRole(me.role));
+}
+
+/// "Switch role" on the login screen: so one phone can play both sides of
+/// the demo. Shown only while someone is signed in, labelled "Try as" plus
+/// the other role.
 class SwitchRoleButton extends ConsumerWidget {
   const SwitchRoleButton({super.key, this.enabled = true, this.onBusy});
 
@@ -65,8 +72,7 @@ class SwitchRoleButton extends ConsumerWidget {
           ? null
           : () async {
               onBusy?.call(true);
-              await ref.read(authRepositoryProvider).signOut();
-              if (context.mounted) await signInAndGoHome(context, ref, other);
+              await switchToOtherRole(context, ref);
               onBusy?.call(false);
             },
       icon: const Icon(Icons.swap_horiz),

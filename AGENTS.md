@@ -19,6 +19,7 @@ If the task isn't in `docs/TEAM_PLAN.md`, or it conflicts with these rules, stop
 | Hemesh | Claude Code | `hemesh` | `supabase/`, `.github/`, `app/lib/data/`, `app/lib/main.dart`, `app/lib/features/login/`, `app/pubspec.yaml`, `app/lib/core/weight_engine.dart` |
 | Karthik | Antigravity | `karthik` | `app/lib/features/jobs/`, `issue/`, `karigar/`, `returns/`, `reconcile/`, `app/lib/core/theme.dart`, `app/lib/l10n/*.arb`, `app/test/features/` |
 
+- **Ownership change, 11 Dec 2026 (decided by Hemesh):** Karthik is unavailable, so Hemesh took over K7 and the UI redesign. Until further notice, Hemesh's Claude Code session edits Karthik's files on the `hemesh` branch: `app/lib/features/jobs|issue|karigar|returns|reconcile`, `app/lib/core/theme.dart`, `app/lib/l10n/*.arb` and the generated l10n files, `app/test/features/`, and the new `app/lib/widgets/`. `app/lib/core/router.dart` stays frozen. Karthik: check `docs/BUILD_LOG.md` before editing these files again.
 - **Only edit files your human owns.** If the task needs a change in someone else's files, stop and write the exact change needed so your human can pass it on.
 - Shared files nobody edits without both agreeing: `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/TEAM_PLAN.md`, `docs/PROJECT_OVERVIEW.md`, `app/lib/core/router.dart` (routes are fixed in task H1).
 - Both humans are new to Flutter, Supabase and this stack. Keep code simple and explain what you did in plain words.

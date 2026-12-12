@@ -364,6 +364,10 @@
     "description": "Snackbar message shown when the audio summary URL is fetched."
   },
 
+  "listenPlayingButton": "Playing · tap to stop",
+  "@listenPlayingButton": {
+    "description": "Label of the Listen button while the voice summary plays; tapping it stops the audio."
+  },
   "listenFailedMessage": "Could not load voice summary. Please try again.",
   "@listenFailedMessage": {
     "description": "Snackbar message shown when fetching the audio summary fails."
@@ -848,5 +852,257 @@
         "type": "String"
       }
     }
+  },
+  "karigarWaitingSectionTitle": "Waiting for you",
+  "@karigarWaitingSectionTitle": {
+    "description": "Karigar home: heading above the entries he still has to confirm or flag."
+  },
+  "karigarMyJobsTitle": "My jobs",
+  "@karigarMyJobsTitle": {
+    "description": "Karigar home: heading above the list of all his jobs."
+  },
+  "karigarNoJobs": "No jobs yet.",
+  "@karigarNoJobs": {
+    "description": "Karigar home: shown under My jobs when he has no jobs."
+  },
+  "karigarHomeLoadFailed": "Could not load your entries and jobs. Please try again.",
+  "@karigarHomeLoadFailed": {
+    "description": "Karigar home: error when his waiting entries or his jobs could not be loaded."
+  },
+  "karigarOpenJob": "Open job",
+  "@karigarOpenJob": {
+    "description": "Karigar home: label on a job card; tapping the card opens the job's timeline."
+  },
+  "resetDemoButton": "Reset demo",
+  "@resetDemoButton": {
+    "description": "Login screen button that starts the demo again with a fresh job A-214."
+  },
+  "resetDemoDialogTitle": "Reset the demo?",
+  "@resetDemoDialogTitle": {
+    "description": "Title of the dialog asking for a yes before resetting the demo."
+  },
+  "resetDemoDialogBody": "The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.",
+  "@resetDemoDialogBody": {
+    "description": "Body of the reset-demo dialog: what the reset does."
+  },
+  "resetDemoConfirm": "Reset",
+  "@resetDemoConfirm": {
+    "description": "Button in the reset-demo dialog that starts the reset."
+  },
+  "resetDemoDone": "Demo reset. A fresh A-214 is ready.",
+  "@resetDemoDone": {
+    "description": "Message after the demo was reset."
+  },
+  "resetDemoFailed": "Could not reset the demo: {reason}",
+  "@resetDemoFailed": {
+    "description": "Message when the reset failed; reason is the error text.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "switchRoleButton": "Switch role",
+  "@switchRoleButton": {
+    "description": "App-bar button on both home screens: signs in as the other demo role."
+  },
+  "themeUseDark": "Dark theme",
+  "@themeUseDark": {
+    "description": "Theme switch in the app bar: turns on the dark look."
+  },
+  "themeUseLight": "Light theme",
+  "@themeUseLight": {
+    "description": "Theme switch in the app bar: turns on the light look."
+  },
+  "stepIssued": "Issued",
+  "@stepIssued": {
+    "description": "Job progress step 1: gold issued to the karigar."
+  },
+  "stepReturned": "Returned",
+  "@stepReturned": {
+    "description": "Job progress step 2: pieces or scrap returned and agreed."
+  },
+  "stepBothConfirmed": "Both confirmed",
+  "@stepBothConfirmed": {
+    "description": "Job progress step 3: every entry confirmed by jeweller and karigar."
+  },
+  "stepSettled": "Settled",
+  "@stepSettled": {
+    "description": "Job progress step 4: the settlement is agreed."
+  },
+  "stepDone": "done",
+  "@stepDone": {
+    "description": "Read by screen readers after a finished progress step."
+  },
+  "stepNow": "now",
+  "@stepNow": {
+    "description": "Read by screen readers after the current progress step."
+  },
+  "stepNeedsAttention": "needs attention",
+  "@stepNeedsAttention": {
+    "description": "Read by screen readers after the current progress step when an entry is flagged."
+  },
+  "dashboardOpenJobs": "Open jobs",
+  "@dashboardOpenJobs": {
+    "description": "Dashboard tile: number of jobs not settled yet."
+  },
+  "dashboardGoldOut": "Gold out with karigars",
+  "@dashboardGoldOut": {
+    "description": "Dashboard tile: fine gold issued and not yet returned, across unsettled jobs."
+  },
+  "dashboardGoldOutCaption": "fine gold, agreed entries",
+  "@dashboardGoldOutCaption": {
+    "description": "Caption under the gold-out number: it is pure gold and counts only entries both confirmed."
+  },
+  "dashboardFlagged": "Entries flagged",
+  "@dashboardFlagged": {
+    "description": "Dashboard tile: number of entries someone marked as wrong."
+  },
+  "dashboardFlaggedChip": "Flagged",
+  "@dashboardFlaggedChip": {
+    "description": "Chip on a job card when one of its entries is marked as wrong."
+  },
+  "dashboardJobsTitle": "Jobs",
+  "@dashboardJobsTitle": {
+    "description": "Heading above the list of job cards on the jeweller dashboard."
+  },
+  "jobStageStep": "Step {step} of 4 · {stage}",
+  "@jobStageStep": {
+    "description": "Line under the progress bar on a job card, e.g. Step 2 of 4 · Returned.",
+    "placeholders": {
+      "step": {"type": "int"},
+      "stage": {"type": "String"}
+    }
+  },
+  "timelineOverviewTitle": "Overview",
+  "@timelineOverviewTitle": {
+    "description": "Section heading on the job timeline: the job at a glance."
+  },
+  "timelineEntriesTitle": "Timeline",
+  "@timelineEntriesTitle": {
+    "description": "Section heading on the job timeline: the list of entries in order."
+  },
+  "partyJeweller": "Jeweller",
+  "@partyJeweller": {
+    "description": "The jeweller, in the who-confirmed line of an entry."
+  },
+  "partyConfirmed": "{party} confirmed",
+  "@partyConfirmed": {
+    "description": "On an entry: this person has confirmed it.",
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNotYet": "{party}: not yet",
+  "@partyNotYet": {
+    "description": "On an entry: this person has not confirmed it yet.",
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "verdictOverAllowanceTitle": "Over the agreed wastage",
+  "@verdictOverAllowanceTitle": {
+    "description": "Reconcile result when the loss is more than the agreed wastage allows."
+  },
+  "heroExcessCaption": "Excess loss in {purity}",
+  "@heroExcessCaption": {
+    "description": "Caption under the big excess number on Reconcile, e.g. Excess loss in 22K.",
+    "placeholders": {
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+  "gaugeTitle": "Loss against allowance",
+  "@gaugeTitle": {
+    "description": "Title of the gauge comparing the actual loss with the agreed allowance."
+  },
+  "gaugeLossValue": "Loss {weight}",
+  "@gaugeLossValue": {
+    "description": "The actual loss in fine gold on the gauge.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gaugeAllowanceValue": "Allowance {weight}",
+  "@gaugeAllowanceValue": {
+    "description": "The agreed allowance in fine gold, under the gauge's middle mark.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingReturnedTitle": "Nothing returned yet",
+  "@nothingReturnedTitle": {
+    "description": "Reconcile before any return is agreed by both sides."
+  },
+  "nothingReturnedSubtitle": "The result appears once a return is confirmed by both of you.",
+  "@nothingReturnedSubtitle": {
+    "description": "Explains why no result is shown yet on Reconcile."
+  },
+  "nothingReturnedIssued": "Gold out: {weight} of {purity}",
+  "@nothingReturnedIssued": {
+    "description": "Agreed gold issued on this job, shown while nothing is returned yet.",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+  "formSectionJob": "Job details",
+  "@formSectionJob": {
+    "description": "Form section: karigar, job code and description."
+  },
+  "formSectionTerms": "Gold and terms",
+  "@formSectionTerms": {
+    "description": "Form section: purity, wastage and dates."
+  },
+  "formSectionWeight": "Weight",
+  "@formSectionWeight": {
+    "description": "Form section: gold and stone weight with the live fine gold preview."
+  },
+  "formSectionReturnKind": "What is coming back",
+  "@formSectionReturnKind": {
+    "description": "Return form section: pieces or scrap, and purity."
+  },
+
+  "languageButton": "Language",
+  "@languageButton": {
+    "description": "Globe button on the login screen and home app bars that opens the language list. Tooltip and screen-reader label."
+  },
+
+  "languageSheetTitle": "Choose language",
+  "@languageSheetTitle": {
+    "description": "Heading of the language list."
+  },
+
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "A language's name written in its own script; the same in every language file."
+  },
+
+  "languageNameKn": "ಕನ್ನಡ",
+  "@languageNameKn": {
+    "description": "A language's name written in its own script; the same in every language file."
+  },
+
+  "languageNameHi": "हिन्दी",
+  "@languageNameHi": {
+    "description": "A language's name written in its own script; the same in every language file."
+  },
+
+  "languageNameTa": "தமிழ்",
+  "@languageNameTa": {
+    "description": "A language's name written in its own script; the same in every language file."
   }
 }

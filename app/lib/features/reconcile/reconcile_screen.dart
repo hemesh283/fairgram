@@ -4,11 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
+import '../../data/language_choice.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/settlement_labels.dart';
+import '../../widgets/status_chip.dart';
+import '../../widgets/theme_toggle.dart';
 
 /// A job's balance, explanation, dispute help, and two-party settlement
 /// (task K5).
+///
+/// Look (P2.3d): a hero result card first, with the excess as the big
+/// number and an animated gauge of loss against the allowance, then the
+/// balance table, the AI explanation and the settle options.
+/// Until a return has been agreed by both, the screen shows a calm
+/// "Nothing returned yet" card instead: no verdict, no gauge, no AI text,
+/// no dispute help and no settle options, because without a return every
+/// gram issued would look like "excess".
 class ReconcileScreen extends ConsumerStatefulWidget {
   const ReconcileScreen({super.key, required this.jobId});
 
@@ -49,8 +64,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     super.dispose();
   }
 
-  String _currentLanguage() =>
-      ref.read(authRepositoryProvider).currentProfile?.language ?? 'en';
+  /// The language on screen (picked, else profile, else device), so the
+  /// AI explains in the language the person is reading.
+  String _currentLanguage() => aiLanguage(ref);
 
   Future<_ReconcileData> _loadData() async {
     final ledger = ref.read(ledgerRepositoryProvider);
@@ -154,7 +170,9 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
 
     setState(() => _submitting = true);
     try {
-      await ref.read(ledgerRepositoryProvider).settle(
+      await ref
+          .read(ledgerRepositoryProvider)
+          .settle(
             widget.jobId,
             choice,
             amountPaise: amountPaise,
@@ -162,6 +180,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
           );
       if (!mounted) return;
       final strings = AppLocalizations.of(context);
+      showSuccessTick(context);
       _showSnackBar(strings.settlementProposedMessage);
       _noteController.clear();
       _rateController.clear();
@@ -170,8 +189,8 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
       if (!mounted) return;
       final reason = error is StateError ? error.message : error.toString();
       setState(() {
-        _submitError =
-            AppLocalizations.of(context).settlementSubmitFailed(reason);
+        _submitError = AppLocalizations.of(context)
+            .settlementSubmitFailed(reason);
       });
     } finally {
       if (mounted) {
@@ -187,6 +206,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     try {
       await ref.read(ledgerRepositoryProvider).confirm(entry.id);
       if (!mounted) return;
+      showSuccessTick(context);
       _showSnackBar(strings.entryConfirmedMessage);
       await _refresh();
     } catch (_) {
@@ -242,7 +262,10 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.reconcileScreenTitle)),
+      appBar: AppBar(
+        title: Text(strings.reconcileScreenTitle),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<_ReconcileData>(
         future: _dataFuture,
         builder: (context, snapshot) {
@@ -275,16 +298,18 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
   ) {
     final balance = data.balance;
     final pendingCount = data.entries
-        .where((e) =>
-            e.kind != EntryKind.settlement &&
-            e.status == EntryStatus.pending)
+        .where(
+          (e) =>
+              e.kind != EntryKind.settlement && e.status == EntryStatus.pending,
+        )
         .length;
     final latestSettlement = data.entries
         .where((e) => e.kind == EntryKind.settlement)
         .lastOrNull;
-    final hasAgreedWeights =
-        balance.issuedFineMg > 0 || balance.returnedFineMg > 0;
-    final canProposeSettlement = hasAgreedWeights &&
+    // Nothing can be reconciled until a return is agreed by both sides.
+    final hasAgreedReturn = balance.returnedFineMg > 0;
+    final canProposeSettlement =
+        hasAgreedReturn &&
         (latestSettlement == null ||
             latestSettlement.status == EntryStatus.flagged);
 
@@ -301,37 +326,38 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
                 _JobHeaderChip(job: data.job!),
                 const SizedBox(height: 12),
               ],
-              _VerdictBanner(balance: balance),
+              if (hasAgreedReturn)
+                FadeSlideIn(child: _ResultHero(balance: balance))
+              else
+                _NothingReturnedCard(balance: balance),
               if (pendingCount > 0) ...[
                 const SizedBox(height: 12),
                 _PendingNoticeBanner(count: pendingCount),
               ],
-              const SizedBox(height: 16),
-              _BalanceBreakdownCard(balance: balance),
-              const SizedBox(height: 16),
-              _ExplanationCard(future: _explanationFuture),
-              const SizedBox(height: 16),
-              if (_disputeHelpFuture == null)
-                OutlinedButton.icon(
-                  onPressed: () => _askDisputeHelp(data.language),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(minTouchTarget, minTouchTarget),
-                    textStyle: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  icon: const Icon(Icons.support_agent_outlined, size: 22),
-                  label: Text(strings.helpUsSettleButton),
-                )
-              else
-                _DisputeHelpCard(
-                  future: _disputeHelpFuture!,
-                  onRetry: () => _askDisputeHelp(data.language),
+              if (hasAgreedReturn) ...[
+                const SizedBox(height: 16),
+                FadeSlideIn(
+                  index: 1,
+                  child: _BalanceBreakdownCard(balance: balance),
                 ),
+                const SizedBox(height: 16),
+                FadeSlideIn(
+                  index: 2,
+                  child: _ExplanationCard(future: _explanationFuture),
+                ),
+                const SizedBox(height: 16),
+                if (_disputeHelpFuture == null)
+                  SecondaryButton(
+                    icon: Icons.support_agent_outlined,
+                    label: strings.helpUsSettleButton,
+                    onPressed: () => _askDisputeHelp(data.language),
+                  )
+                else
+                  _DisputeHelpCard(
+                    future: _disputeHelpFuture!,
+                    onRetry: () => _askDisputeHelp(data.language),
+                  ),
+              ],
               if (latestSettlement != null) ...[
                 const SizedBox(height: 16),
                 _SettlementStatusCard(
@@ -368,133 +394,125 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
     final ratePaise = isDeductLabour
         ? _parseRupeesToPaise(_rateController.text)
         : null;
-    final previewDeductionPaise = isDeductLabour &&
-            ratePaise != null &&
-            ratePaise > 0
+    final previewDeductionPaise =
+        isDeductLabour && ratePaise != null && ratePaise > 0
         ? engine.valuePaise(balance.excessMg, ratePaise)
         : null;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                strings.settlementSectionTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+    return AppCard(
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings.settlementSectionTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 12),
-              for (var i = 0; i < choices.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                _SettlementChoiceTile(
-                  label: _choiceLabel(strings, choices[i]),
-                  selected: choice == choices[i],
-                  enabled: !_submitting,
-                  onTap: () => setState(() {
-                    _selectedChoice = choices[i];
-                    _submitError = null;
-                  }),
-                ),
-              ],
-              if (isDeductLabour) ...[
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _rateController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: strings.goldRatePerGramLabel,
-                    hintText: strings.goldRatePerGramHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final parsed = _parseRupeesToPaise(value ?? '');
-                    if (parsed == null || parsed <= 0) {
-                      return strings.goldRateInvalid;
-                    }
-                    return null;
-                  },
-                ),
-                if (previewDeductionPaise != null) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      strings.deductionAmountPreview(
-                        _formatPaise(previewDeductionPaise),
-                      ),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < choices.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              _SettlementChoiceTile(
+                label: settlementChoiceLabel(strings, choices[i]),
+                selected: choice == choices[i],
+                enabled: !_submitting,
+                onTap: () => setState(() {
+                  _selectedChoice = choices[i];
+                  _submitError = null;
+                }),
+              ),
+            ],
+            if (isDeductLabour) ...[
               const SizedBox(height: 16),
               TextFormField(
-                controller: _noteController,
+                controller: _rateController,
                 enabled: !_submitting,
-                maxLines: 2,
-                minLines: 1,
-                textInputAction: TextInputAction.done,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: requiresReason
-                      ? strings.settlementReasonRequiredLabel
-                      : strings.settlementNoteLabel,
-                  hintText: strings.settlementNoteHint,
+                  labelText: strings.goldRatePerGramLabel,
+                  hintText: strings.goldRatePerGramHint,
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (requiresReason && (value == null || value.trim().isEmpty)) {
-                    return strings.settlementReasonRequiredError;
+                  final parsed = _parseRupeesToPaise(value ?? '');
+                  if (parsed == null || parsed <= 0) {
+                    return strings.goldRateInvalid;
                   }
                   return null;
                 },
               ),
-              if (_submitError != null) ...[
-                const SizedBox(height: 14),
+              if (previewDeductionPaise != null) ...[
+                const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: scheme.errorContainer,
+                    color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    _submitError!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onErrorContainer,
+                    strings.deductionAmountPreview(
+                      _formatPaise(previewDeductionPaise),
+                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: _submitting ? null : () => _proposeSettlement(balance),
-                icon: _submitting
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.handshake_outlined),
-                label: Text(strings.proposeSettlementButton),
+            ],
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _noteController,
+              enabled: !_submitting,
+              maxLines: 2,
+              minLines: 1,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: requiresReason
+                    ? strings.settlementReasonRequiredLabel
+                    : strings.settlementNoteLabel,
+                hintText: strings.settlementNoteHint,
+                border: const OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (requiresReason && (value == null || value.trim().isEmpty)) {
+                  return strings.settlementReasonRequiredError;
+                }
+                return null;
+              },
+            ),
+            if (_submitError != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  _submitError!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
               ),
             ],
-          ),
+            const SizedBox(height: 18),
+            GoldButton(
+              icon: Icons.handshake_outlined,
+              label: strings.proposeSettlementButton,
+              busy: _submitting,
+              onPressed: () => _proposeSettlement(balance),
+            ),
+          ],
         ),
       ),
     );
@@ -557,8 +575,12 @@ class _JobHeaderChip extends StatelessWidget {
   }
 }
 
-class _VerdictBanner extends StatelessWidget {
-  const _VerdictBanner({required this.balance});
+/// The result, first and large. Over the allowance: amber, the excess in
+/// the job's purity as the big number. Within: green, 0.000 g. Returns
+/// bigger than the issue: red "check entries", no number. Every number
+/// comes from the balance through the weight engine.
+class _ResultHero extends StatelessWidget {
+  const _ResultHero({required this.balance});
 
   final JobBalance balance;
 
@@ -567,78 +589,402 @@ class _VerdictBanner extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final status = StatusColors.of(context);
+    final purityLabel = _shortPurityLabel(strings, balance.purityPpt);
+    final wastageText = '${_formatWastageBp(balance.wastageBp)}%';
+    final excessInPurity = engine.formatMg(
+      engine.fineToGrossMg(balance.excessMg, balance.purityPpt),
+    );
 
-    late final Color bg;
-    late final Color fg;
-    late final Color border;
-    late final IconData icon;
-    late final String title;
-    late final String subtitle;
+    final (Color bg, Color fg, Color accent, IconData icon) = balance.looksWrong
+        ? (
+            status.flagged.container,
+            status.flagged.onContainer,
+            status.flagged.foreground,
+            Icons.error_outline,
+          )
+        : balance.withinAllowance
+        ? (
+            status.agreed.container,
+            status.agreed.onContainer,
+            status.agreed.foreground,
+            Icons.check_circle_outline,
+          )
+        : (
+            status.pending.container,
+            status.pending.onContainer,
+            status.pending.foreground,
+            Icons.warning_amber_rounded,
+          );
 
-    if (balance.issuedFineMg == 0 && balance.returnedFineMg == 0) {
-      bg = scheme.surfaceContainerHighest;
-      fg = scheme.onSurface;
-      border = scheme.outlineVariant;
-      icon = Icons.hourglass_empty;
-      title = strings.verdictNoAgreedEntriesTitle;
-      subtitle = strings.verdictNoAgreedEntriesSubtitle;
-    } else if (balance.looksWrong) {
-      bg = scheme.errorContainer;
-      fg = scheme.onErrorContainer;
-      border = scheme.error;
-      icon = Icons.error_outline;
+    final String title;
+    final String subtitle;
+    if (balance.looksWrong) {
       title = strings.verdictLooksWrongTitle;
       subtitle = strings.verdictLooksWrongSubtitle;
     } else if (balance.withinAllowance) {
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF1B5E20);
-      border = const Color(0xFFA5D6A7);
-      icon = Icons.check_circle_outline;
       title = strings.verdictWithinAllowanceTitle;
       subtitle = strings.verdictWithinAllowanceSubtitle;
     } else {
-      final excessInPurity = engine.formatMg(
-        engine.fineToGrossMg(balance.excessMg, balance.purityPpt),
+      title = strings.verdictOverAllowanceTitle;
+      subtitle = strings.verdictExcessSubtitle(
+        engine.formatMg(balance.excessMg),
+        wastageText,
       );
-      final purityLabel = _shortPurityLabel(strings, balance.purityPpt);
-      final fineWeight = engine.formatMg(balance.excessMg);
-      final wastageText = '${_formatWastageBp(balance.wastageBp)}%';
-      bg = const Color(0xFFFFF3E0);
-      fg = const Color(0xFFE65100);
-      border = const Color(0xFFFFCC80);
-      icon = Icons.warning_amber_rounded;
-      title = strings.verdictExcessTitle(excessInPurity, purityLabel);
-      subtitle = strings.verdictExcessSubtitle(fineWeight, wastageText);
     }
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border, width: 1.5),
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: accent, width: 1.5),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Coloured band with the verdict.
+          Container(
+            color: bg,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(
+              children: [
+                Icon(icon, color: fg, size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!balance.looksWrong) ...[
+                  Semantics(
+                    container: true,
+                    label: strings.verdictExcessTitle(
+                      excessInPurity,
+                      purityLabel,
+                    ),
+                    excludeSemantics: true,
+                    child: _BigWeight(text: excessInPurity, color: accent),
+                  ),
+                  Text(
+                    strings.heroExcessCaption(purityLabel),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(subtitle, style: theme.textTheme.bodyMedium),
+                if (!balance.looksWrong) ...[
+                  const SizedBox(height: 18),
+                  _WastageGauge(balance: balance),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A weight such as "0.250 g" with the number large and the unit small.
+/// [text] comes from `formatMg`; this only splits off the unit to style it.
+class _BigWeight extends StatelessWidget {
+  const _BigWeight({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const unit = ' g';
+    final number = text.endsWith(unit)
+        ? text.substring(0, text.length - unit.length)
+        : text;
+    final hasUnit = number != text;
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            number,
+            style: theme.textTheme.displayMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+            ),
+          ),
+          if (hasUnit)
+            Text(
+              unit,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A bar from no loss to twice the allowance, with the allowance marked in
+/// the middle. The filled part grows in (under 400 ms; instantly when the
+/// device asks for reduced motion). Up to the mark it is gold; past it, red.
+/// How full it is comes from `engine.wastageGaugePermille`.
+class _WastageGauge extends StatelessWidget {
+  const _WastageGauge({required this.balance});
+
+  final JobBalance balance;
+
+  static const animationDuration = Duration(milliseconds: 380);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final status = StatusColors.of(context);
+    final permille = engine.wastageGaugePermille(
+      balance.lossMg,
+      balance.allowanceMg,
+    );
+    final lossText = strings.gaugeLossValue(engine.formatMg(balance.lossMg));
+    final allowanceText = strings.gaugeAllowanceValue(
+      engine.formatMg(balance.allowanceMg),
+    );
+    final over = !balance.withinAllowance;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Semantics(
+      container: true,
+      label: '${strings.gaugeTitle}: $lossText, $allowanceText',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              Text(
+                strings.gaugeTitle,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                lossText,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: over
+                      ? status.flagged.foreground
+                      : status.agreed.foreground,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 16,
+            child: TweenAnimationBuilder<double>(
+              key: const ValueKey('wastage-gauge'),
+              tween: Tween(begin: 0, end: permille / 1000),
+              duration: reduceMotion ? Duration.zero : animationDuration,
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => CustomPaint(
+                painter: _GaugePainter(
+                  value: value,
+                  track: scheme.surfaceContainerHighest,
+                  within: scheme.primary,
+                  over: status.flagged.foreground,
+                  marker: scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          // The allowance label, centred under the middle mark.
+          Align(
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.arrow_drop_up,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+                Flexible(
+                  child: Text(
+                    allowanceText,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 14,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GaugePainter extends CustomPainter {
+  _GaugePainter({
+    required this.value,
+    required this.track,
+    required this.within,
+    required this.over,
+    required this.marker,
+  });
+
+  /// 0 to 1; 0.5 is the allowance.
+  final double value;
+  final Color track;
+  final Color within;
+  final Color over;
+  final Color marker;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = Radius.circular(size.height / 2);
+    final whole = RRect.fromRectAndRadius(Offset.zero & size, radius);
+    canvas.drawRRect(whole, Paint()..color = track);
+
+    canvas.save();
+    canvas.clipRRect(whole);
+    final middle = size.width / 2;
+    final end = size.width * value.clamp(0.0, 1.0);
+    canvas.drawRect(
+      Rect.fromLTRB(0, 0, end < middle ? end : middle, size.height),
+      Paint()..color = within,
+    );
+    if (end > middle) {
+      canvas.drawRect(
+        Rect.fromLTRB(middle, 0, end, size.height),
+        Paint()..color = over,
+      );
+    }
+    canvas.restore();
+
+    // The allowance mark.
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: Offset(middle, size.height / 2),
+        width: 3,
+        height: size.height + 6,
+      ),
+      Paint()..color = marker,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GaugePainter old) =>
+      old.value != value ||
+      old.track != track ||
+      old.within != within ||
+      old.over != over ||
+      old.marker != marker;
+}
+
+/// Shown until a return is agreed by both: a calm card, no verdict.
+/// With an agreed issue it says how much went out; with nothing agreed at
+/// all it asks to confirm entries on the timeline.
+class _NothingReturnedCard extends StatelessWidget {
+  const _NothingReturnedCard({required this.balance});
+
+  final JobBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final nothingAgreed = balance.issuedFineMg == 0;
+
+    return AppCard(
+      padding: const EdgeInsets.all(20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: fg, size: 28),
-          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              nothingAgreed
+                  ? Icons.hourglass_empty
+                  : Icons.inventory_2_outlined,
+              color: scheme.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  nothingAgreed
+                      ? strings.verdictNoAgreedEntriesTitle
+                      : strings.nothingReturnedTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: fg,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
-                  subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                  nothingAgreed
+                      ? strings.verdictNoAgreedEntriesSubtitle
+                      : strings.nothingReturnedSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
+                if (!nothingAgreed) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    strings.nothingReturnedIssued(
+                      engine.formatMg(
+                        engine.fineToGrossMg(
+                          balance.issuedFineMg,
+                          balance.purityPpt,
+                        ),
+                      ),
+                      _shortPurityLabel(strings, balance.purityPpt),
+                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -667,7 +1013,11 @@ class _PendingNoticeBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, size: 20, color: scheme.onSecondaryContainer),
+          Icon(
+            Icons.info_outline,
+            size: 20,
+            color: scheme.onSecondaryContainer,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -696,91 +1046,85 @@ class _BalanceBreakdownCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final purityHeader = _shortPurityLabel(strings, balance.purityPpt);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              strings.balanceTableTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            strings.balanceTableTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Expanded(flex: 3, child: SizedBox.shrink()),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    strings.balanceFineColumn,
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Expanded(flex: 3, child: SizedBox.shrink()),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  strings.balanceFineColumn,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    strings.balanceJobPurityColumn(purityHeader),
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  strings.balanceJobPurityColumn(purityHeader),
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ],
-            ),
-            const Divider(height: 16),
-            _BalanceRow(
-              label: strings.balanceIssuedLabel,
-              fineText: engine.formatMg(balance.issuedFineMg),
-              purityText: engine.formatMg(
-                engine.fineToGrossMg(balance.issuedFineMg, balance.purityPpt),
               ),
+            ],
+          ),
+          const Divider(height: 16),
+          _BalanceRow(
+            label: strings.balanceIssuedLabel,
+            fineText: engine.formatMg(balance.issuedFineMg),
+            purityText: engine.formatMg(
+              engine.fineToGrossMg(balance.issuedFineMg, balance.purityPpt),
             ),
-            const SizedBox(height: 8),
-            _BalanceRow(
-              label: strings.balanceReturnedLabel,
-              fineText: engine.formatMg(balance.returnedFineMg),
-              purityText: engine.formatMg(
-                engine.fineToGrossMg(balance.returnedFineMg, balance.purityPpt),
-              ),
+          ),
+          const SizedBox(height: 8),
+          _BalanceRow(
+            label: strings.balanceReturnedLabel,
+            fineText: engine.formatMg(balance.returnedFineMg),
+            purityText: engine.formatMg(
+              engine.fineToGrossMg(balance.returnedFineMg, balance.purityPpt),
             ),
-            const SizedBox(height: 8),
-            _BalanceRow(
-              label: strings.balanceLossLabel,
-              fineText: engine.formatMg(balance.lossMg),
-              purityText: _formatSignedGrossMg(
-                balance.lossMg,
-                balance.purityPpt,
-              ),
+          ),
+          const SizedBox(height: 8),
+          _BalanceRow(
+            label: strings.balanceLossLabel,
+            fineText: engine.formatMg(balance.lossMg),
+            purityText: _formatSignedGrossMg(balance.lossMg, balance.purityPpt),
+          ),
+          const SizedBox(height: 8),
+          _BalanceRow(
+            label: strings.balanceAllowanceLabel,
+            fineText: engine.formatMg(balance.allowanceMg),
+            purityText: engine.formatMg(
+              engine.fineToGrossMg(balance.allowanceMg, balance.purityPpt),
             ),
-            const SizedBox(height: 8),
-            _BalanceRow(
-              label: strings.balanceAllowanceLabel,
-              fineText: engine.formatMg(balance.allowanceMg),
-              purityText: engine.formatMg(
-                engine.fineToGrossMg(balance.allowanceMg, balance.purityPpt),
-              ),
+          ),
+          const Divider(height: 16),
+          _BalanceRow(
+            label: strings.balanceExcessLabel,
+            fineText: engine.formatMg(balance.excessMg),
+            purityText: engine.formatMg(
+              engine.fineToGrossMg(balance.excessMg, balance.purityPpt),
             ),
-            const Divider(height: 16),
-            _BalanceRow(
-              label: strings.balanceExcessLabel,
-              fineText: engine.formatMg(balance.excessMg),
-              purityText: engine.formatMg(
-                engine.fineToGrossMg(balance.excessMg, balance.purityPpt),
-              ),
-              highlight: balance.excessMg > 0,
-            ),
-          ],
-        ),
+            highlight: balance.excessMg > 0,
+          ),
+        ],
       ),
     );
   }
@@ -804,7 +1148,7 @@ class _BalanceRow extends StatelessWidget {
     final theme = Theme.of(context);
     final valueStyle = theme.textTheme.bodyMedium?.copyWith(
       fontWeight: highlight ? FontWeight.bold : FontWeight.w600,
-      color: highlight ? const Color(0xFFE65100) : null,
+      color: highlight ? StatusColors.of(context).pending.foreground : null,
       fontSize: 16,
     );
 
@@ -845,7 +1189,20 @@ class _ExplanationCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Card(
+    // A gold edge marks the AI's words apart from the ledger's numbers.
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          colors: [
+            scheme.primary.withValues(alpha: 0.14),
+            scheme.surfaceContainerLow,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -853,8 +1210,19 @@ class _ExplanationCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome_outlined, color: scheme.primary),
-                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.auto_awesome,
+                    size: 18,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     strings.explanationCardTitle,
@@ -882,10 +1250,7 @@ class _ExplanationCard extends StatelessWidget {
                     ),
                   );
                 }
-                return Text(
-                  snapshot.data!,
-                  style: theme.textTheme.bodyMedium,
-                );
+                return Text(snapshot.data!, style: theme.textTheme.bodyMedium);
               },
             ),
           ],
@@ -896,10 +1261,7 @@ class _ExplanationCard extends StatelessWidget {
 }
 
 class _DisputeHelpCard extends StatelessWidget {
-  const _DisputeHelpCard({
-    required this.future,
-    required this.onRetry,
-  });
+  const _DisputeHelpCard({required this.future, required this.onRetry});
 
   final Future<DisputeHelp> future;
   final VoidCallback onRetry;
@@ -978,7 +1340,10 @@ class _DisputeHelpCard extends StatelessWidget {
                     for (final pos in help.positions) ...[
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $pos', style: theme.textTheme.bodyMedium),
+                        child: Text(
+                          '• $pos',
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -1002,7 +1367,7 @@ class _DisputeHelpCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              opt.option,
+                              disputeOptionLabel(strings, opt.option),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1060,138 +1425,99 @@ class _SettlementStatusCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final isAgreed = entry.status == EntryStatus.agreed;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  isAgreed
-                      ? strings.settlementAgreedTitle
-                      : strings.settlementEntryTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+    return AppCard(
+      highlighted: entry.waitingForMe,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                isAgreed
+                    ? strings.settlementAgreedTitle
+                    : strings.settlementEntryTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-                _EntryStatusPill(entry: entry),
-              ],
+              ),
+              _EntryStatusPill(entry: entry),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            entry.createdByName,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
             ),
+          ),
+          if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              entry.createdByName,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+              entryNoteText(strings, entry),
+              style: theme.textTheme.bodyLarge,
+            ),
+          ],
+          if (entry.amountPaise != null && entry.amountPaise! > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              strings.settlementDeductionAmount(
+                _formatPaise(entry.amountPaise!),
+              ),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            if (entry.note != null && entry.note!.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                _formatSettlementNote(strings, entry.note!),
-                style: theme.textTheme.bodyLarge,
-              ),
-            ],
-            if (entry.amountPaise != null && entry.amountPaise! > 0) ...[
-              const SizedBox(height: 6),
-              Text(
-                strings.settlementDeductionAmount(
-                  _formatPaise(entry.amountPaise!),
-                ),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            if (entry.status == EntryStatus.flagged &&
-                entry.flagComment != null &&
-                entry.flagComment!.trim().isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: scheme.errorContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  strings.flaggedReasonLabel(entry.flagComment!),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onErrorContainer,
-                  ),
-                ),
-              ),
-            ],
-            if (entry.waitingForMe) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: busy ? null : onFlag,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(minTouchTarget, minTouchTarget),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        foregroundColor: scheme.error,
-                        side: BorderSide(color: scheme.error),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.flag_outlined, size: 20),
-                      label: Text(
-                        strings.flagButton,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: busy ? null : onConfirm,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(minTouchTarget, minTouchTarget),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        iconSize: 20,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.check),
-                      label: Text(
-                        strings.confirmButton,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
-        ),
+          if (entry.status == EntryStatus.flagged &&
+              entry.flagComment != null &&
+              entry.flagComment!.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: scheme.errorContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                strings.flaggedReasonLabel(entry.flagComment!),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onErrorContainer,
+                ),
+              ),
+            ),
+          ],
+          if (entry.waitingForMe) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: SecondaryButton(
+                    icon: Icons.flag_outlined,
+                    label: strings.flagButton,
+                    destructive: true,
+                    dense: true,
+                    onPressed: busy ? null : onFlag,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GoldButton(
+                    icon: Icons.check,
+                    label: strings.confirmButton,
+                    busy: busy,
+                    dense: true,
+                    onPressed: onConfirm,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -1205,45 +1531,24 @@ class _EntryStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    late final String label;
-    late final Color bg;
-    late final Color fg;
 
     if (entry.status == EntryStatus.agreed) {
-      label = strings.statusBothAgreed;
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF1B5E20);
-    } else if (entry.status == EntryStatus.flagged) {
-      label = strings.statusFlagged;
-      bg = scheme.errorContainer;
-      fg = scheme.onErrorContainer;
-    } else {
-      label = switch ((entry.jewellerConfirmed, entry.karigarConfirmed)) {
-        (false, false) => strings.statusWaitingForBoth,
-        (true, false) => strings.statusWaitingForKarigar,
-        (false, true) => strings.statusWaitingForJeweller,
-        (true, true) => strings.statusBothAgreed,
-      };
-      bg = const Color(0xFFFFF3E0);
-      fg = const Color(0xFFE65100);
+      return StatusChip(
+        label: strings.statusBothAgreed,
+        kind: StatusKind.agreed,
+        icon: Icons.handshake_outlined,
+      );
     }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
-            ),
-      ),
-    );
+    if (entry.status == EntryStatus.flagged) {
+      return StatusChip(label: strings.statusFlagged, kind: StatusKind.flagged);
+    }
+    final label = switch ((entry.jewellerConfirmed, entry.karigarConfirmed)) {
+      (false, false) => strings.statusWaitingForBoth,
+      (true, false) => strings.statusWaitingForKarigar,
+      (false, true) => strings.statusWaitingForJeweller,
+      (true, true) => strings.statusBothAgreed,
+    };
+    return StatusChip(label: label, kind: StatusKind.pending);
   }
 }
 
@@ -1437,7 +1742,10 @@ String _formatWastageBp(int bp) {
   final whole = bp ~/ 100;
   final frac = bp % 100;
   if (frac == 0) return '$whole';
-  final trimmed = frac.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '');
+  final trimmed = frac
+      .toString()
+      .padLeft(2, '0')
+      .replaceFirst(RegExp(r'0$'), '');
   return '$whole.$trimmed';
 }
 
@@ -1455,28 +1763,4 @@ String _formatPaise(int paise) {
   final rupees = abs ~/ 100;
   final rem = (abs % 100).toString().padLeft(2, '0');
   return '$sign₹$rupees.$rem';
-}
-
-String _choiceLabel(AppLocalizations strings, SettlementChoice choice) {
-  return switch (choice) {
-    SettlementChoice.karigarReturnsGold => strings.settlementChoiceReturnGold,
-    SettlementChoice.deductFromLabour => strings.settlementChoiceDeductLabour,
-    SettlementChoice.acceptWithReason => strings.settlementChoiceAcceptReason,
-    SettlementChoice.noExcess => strings.settlementChoiceNoExcess,
-  };
-}
-
-String _formatSettlementNote(AppLocalizations strings, String rawNote) {
-  for (final choice in SettlementChoice.values) {
-    final prefix = '${choice.name}: ';
-    if (rawNote == choice.name) {
-      return _choiceLabel(strings, choice);
-    }
-    if (rawNote.startsWith(prefix)) {
-      final detail = rawNote.substring(prefix.length).trim();
-      final label = _choiceLabel(strings, choice);
-      return detail.isEmpty ? label : '$label: $detail';
-    }
-  }
-  return rawNote;
 }

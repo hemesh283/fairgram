@@ -2,6 +2,9 @@ import 'package:fairgram/core/router.dart';
 import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
+import 'package:fairgram/data/repositories.dart';
+import 'package:fairgram/data/supabase_repositories.dart';
+import 'package:fairgram/data/voice_player.dart';
 import 'package:fairgram/features/jobs/job_timeline_screen.dart';
 import 'package:fairgram/features/reconcile/reconcile_screen.dart';
 import 'package:fairgram/features/returns/return_screen.dart';
@@ -9,6 +12,11 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show FunctionResponse;
+
+import '../../helpers/fake_voice_player.dart';
+import '../../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<ProviderContainer> _openTimeline(
@@ -17,13 +25,24 @@ Future<ProviderContainer> _openTimeline(
   Role role = Role.jeweller,
   bool signIn = true,
   String? jobId,
+  bool? voiceEnabled,
+  VoicePlayer? voicePlayer,
+  AiRepository? aiRepository,
 }) async {
   final fakeStore = store ?? FakeStore(clock: () => DateTime(2026, 12, 9));
   final targetJobId = jobId ?? fakeStore.jobs.single.id;
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [fakeStoreProvider.overrideWithValue(fakeStore)],
+      overrides: [
+        fakeStoreProvider.overrideWithValue(speakDeviceLanguage(fakeStore)),
+        if (voiceEnabled != null)
+          voiceEnabledProvider.overrideWithValue(voiceEnabled),
+        if (voicePlayer != null)
+          voicePlayerProvider.overrideWithValue(voicePlayer),
+        if (aiRepository != null)
+          aiRepositoryProvider.overrideWithValue(aiRepository),
+      ],
       child: const FairGramApp(),
     ),
   );
@@ -42,6 +61,63 @@ Future<ProviderContainer> _openTimeline(
 }
 
 void main() {
+  testWidgets('voice on: every entry has a Listen button, 56 px tall', (
+    tester,
+  ) async {
+    await _openTimeline(tester, voiceEnabled: true);
+
+    final listen = find.text('Listen');
+    expect(listen, findsOneWidget); // A-214 has one entry
+    final button = find.ancestor(
+      of: listen,
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+  });
+
+  testWidgets('voice off: no Listen button on the timeline', (tester) async {
+    await _openTimeline(tester, voiceEnabled: false);
+    expect(find.text('Listen'), findsNothing);
+  });
+
+  testWidgets('timeline Listen plays this entry, and a second tap stops it', (
+    tester,
+  ) async {
+    const url = 'https://x.supabase.co/storage/v1/object/sign/voice/a.wav';
+    final store = FakeStore(clock: () => DateTime(2026, 12, 9));
+    final player = FakeVoicePlayer();
+    final calls = <Map<String, dynamic>>[];
+    final repo = SupabaseAiRepository.withInvoke((name, body) async {
+      calls.add({'name': name, ...body});
+      return FunctionResponse(
+        data: {'ok': true, 'url': url, 'cached': false},
+        status: 200,
+      );
+    }, player);
+    await _openTimeline(
+      tester,
+      store: store,
+      voiceEnabled: true,
+      voicePlayer: player,
+      aiRepository: repo,
+    );
+
+    await tester.ensureVisible(find.text('Listen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+
+    expect(calls.single['name'], 'read-aloud');
+    expect(calls.single['entryId'], store.entries.single.id);
+    expect(player.played, [Uri.parse(url)]);
+    expect(find.text('Playing · tap to stop'), findsOneWidget);
+
+    await tester.tap(find.text('Playing · tap to stop'));
+    await tester.pumpAndSettle();
+    expect(player.stops, 1);
+    expect(find.text('Listen'), findsOneWidget);
+  });
+
   testWidgets(
       'shows A-214 timeline with Record verified and Waiting for karigar',
       (tester) async {
@@ -285,11 +361,18 @@ void main() {
     );
 
     expect(find.text('Record tampered'), findsOneWidget);
+    // P2.3(c): the Overview (banner, job card with stepper) now comes
+    // first, so on a 640 px tall phone the first entry is below the fold.
+    await tester.scrollUntilVisible(
+      find.text('Entry #1'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Entry #1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('renders without error in "$code" locale', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(code)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

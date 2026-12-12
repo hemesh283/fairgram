@@ -28,6 +28,12 @@ class AppConfig {
   static const demoKarigarPassword =
       String.fromEnvironment('DEMO_KARIGAR_PASSWORD');
 
+  /// The voice switch: shows or hides the "Listen" buttons (karigar home
+  /// and job timeline). On since H5.2, when read-aloud (Sarvam) was wired
+  /// in. Set it back to false to hide voice without removing any code.
+  /// Tests flip it with `voiceEnabledProvider.overrideWithValue(...)`.
+  static const voiceEnabled = true;
+
   /// True when the app was started with a filled-in `env.json`.
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

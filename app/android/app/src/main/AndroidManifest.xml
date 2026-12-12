@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this to reach Supabase and play voice audio
+         (debug builds get it automatically). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="fairgram"
         android:name="${applicationName}"

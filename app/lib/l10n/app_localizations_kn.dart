@@ -225,6 +225,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get voiceReadyMessage => 'ಧ್ವನಿ ಸಾರಾಂಶ ಸಿದ್ಧವಾಗಿದೆ.';
 
   @override
+  String get listenPlayingButton => 'ಕೇಳಿಸುತ್ತಿದೆ · ನಿಲ್ಲಿಸಲು ಒತ್ತಿ';
+
+  @override
   String get listenFailedMessage =>
       'ಧ್ವನಿ ಸಾರಾಂಶವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
@@ -516,4 +519,176 @@ class AppLocalizationsKn extends AppLocalizations {
   String settlementDeductionAmount(String amount) {
     return 'ಮೊತ್ತ: $amount';
   }
+
+  @override
+  String get karigarWaitingSectionTitle => 'ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕೆ ಬಾಕಿ';
+
+  @override
+  String get karigarMyJobsTitle => 'ನನ್ನ ಕೆಲಸಗಳು';
+
+  @override
+  String get karigarNoJobs => 'ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.';
+
+  @override
+  String get karigarHomeLoadFailed =>
+      'ನಿಮ್ಮ ನಮೂದುಗಳು ಮತ್ತು ಕೆಲಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get karigarOpenJob => 'ಕೆಲಸ ತೆರೆಯಿರಿ';
+
+  @override
+  String get resetDemoButton => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get resetDemoDialogTitle => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಬೇಕೆ?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'ಡೆಮೊ ಕೆಲಸಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಕಾರಿಗರ್‌ಗಾಗಿ ಕಾಯುವ ಹೊಸ A-214 ಆರಂಭವಾಗುತ್ತದೆ. ಲೆಡ್ಜರ್‌ನಿಂದ ಏನನ್ನೂ ಅಳಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get resetDemoConfirm => 'ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get resetDemoDone => 'ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ. ಹೊಸ A-214 ಸಿದ್ಧವಾಗಿದೆ.';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'ಡೆಮೊ ಮರುಹೊಂದಿಸಲು ಆಗಲಿಲ್ಲ: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'ಪಾತ್ರ ಬದಲಿಸಿ';
+
+  @override
+  String get themeUseDark => 'ಗಾಢ ಥೀಮ್';
+
+  @override
+  String get themeUseLight => 'ತಿಳಿ ಥೀಮ್';
+
+  @override
+  String get stepIssued => 'ನೀಡಲಾಗಿದೆ';
+
+  @override
+  String get stepReturned => 'ಹಿಂತಿರುಗಿದೆ';
+
+  @override
+  String get stepBothConfirmed => 'ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ';
+
+  @override
+  String get stepSettled => 'ಇತ್ಯರ್ಥವಾಗಿದೆ';
+
+  @override
+  String get stepDone => 'ಮುಗಿದಿದೆ';
+
+  @override
+  String get stepNow => 'ಈಗ';
+
+  @override
+  String get stepNeedsAttention => 'ಗಮನ ಬೇಕು';
+
+  @override
+  String get dashboardOpenJobs => 'ತೆರೆದ ಕೆಲಸಗಳು';
+
+  @override
+  String get dashboardGoldOut => 'ಕಾರಿಗರ ಬಳಿ ಇರುವ ಚಿನ್ನ';
+
+  @override
+  String get dashboardGoldOutCaption => 'ಶುದ್ಧ ಚಿನ್ನ, ಒಪ್ಪಿದ ನಮೂದುಗಳು';
+
+  @override
+  String get dashboardFlagged => 'ತಪ್ಪು ಎಂದು ಗುರುತಿಸಿದ ನಮೂದುಗಳು';
+
+  @override
+  String get dashboardFlaggedChip => 'ತಪ್ಪು ಗುರುತಿಸಲಾಗಿದೆ';
+
+  @override
+  String get dashboardJobsTitle => 'ಕೆಲಸಗಳು';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'ಹಂತ $step/4 · $stage';
+  }
+
+  @override
+  String get timelineOverviewTitle => 'ಅವಲೋಕನ';
+
+  @override
+  String get timelineEntriesTitle => 'ನಮೂದುಗಳ ಕ್ರಮ';
+
+  @override
+  String get partyJeweller => 'ಜ್ಯುವೆಲರ್';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party ದೃಢೀಕರಿಸಿದ್ದಾರೆ';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: ಇನ್ನೂ ಇಲ್ಲ';
+  }
+
+  @override
+  String get verdictOverAllowanceTitle => 'ಒಪ್ಪಿದ ತ್ಯಾಜ್ಯ ಮಿತಿ ಮೀರಿದೆ';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return '$purity ನಲ್ಲಿ ಹೆಚ್ಚುವರಿ ನಷ್ಟ';
+  }
+
+  @override
+  String get gaugeTitle => 'ಮಿತಿಗೆ ಹೋಲಿಸಿದರೆ ನಷ್ಟ';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'ನಷ್ಟ $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'ಮಿತಿ $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'ಇನ್ನೂ ಏನೂ ಹಿಂತಿರುಗಿಲ್ಲ';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'ಹಿಂತಿರುಗಿಸಿದ ಚಿನ್ನವನ್ನು ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ.';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'ಹೊರಗಿರುವ ಚಿನ್ನ: $purity ನ $weight';
+  }
+
+  @override
+  String get formSectionJob => 'ಕೆಲಸದ ವಿವರ';
+
+  @override
+  String get formSectionTerms => 'ಚಿನ್ನ ಮತ್ತು ಷರತ್ತುಗಳು';
+
+  @override
+  String get formSectionWeight => 'ತೂಕ';
+
+  @override
+  String get formSectionReturnKind => 'ಏನು ಹಿಂತಿರುಗುತ್ತಿದೆ';
+
+  @override
+  String get languageButton => 'ಭಾಷೆ';
+
+  @override
+  String get languageSheetTitle => 'ಭಾಷೆ ಆರಿಸಿ';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }

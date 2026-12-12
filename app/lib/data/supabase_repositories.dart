@@ -26,6 +26,7 @@ import '../core/weight_engine.dart' as engine;
 import 'app_config.dart';
 import 'models.dart';
 import 'repositories.dart';
+import 'voice_player.dart';
 
 /// One row from Supabase, as a JSON map.
 typedef DbRow = Map<String, dynamic>;
@@ -593,5 +594,208 @@ class SupabaseLedgerRepository implements LedgerRepository {
       'amount_paise': amountPaise,
       'note': settlementNote(choice, note),
     });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reset demo: calls the Edge Function supabase/functions/reset-demo
+// ---------------------------------------------------------------------------
+
+/// Calls an Edge Function by name. The real one is
+/// `client.functions.invoke`; tests pass a stand-in so no network is needed.
+typedef InvokeFunction = Future<FunctionResponse> Function(String functionName);
+
+/// Why a reset failed. [status] is the function's HTTP status, or 0 when
+/// Supabase couldn't be reached at all.
+class DemoResetException implements Exception {
+  const DemoResetException(this.status);
+  final int status;
+
+  String get message => switch (status) {
+    0 => 'Could not reach the server. Check the internet connection.',
+    401 => 'Reset needs a demo login.',
+    403 => 'Only the demo accounts can reset the demo.',
+    409 => 'Demo data is missing on the server (run supabase/seed.sql).',
+    _ => 'Reset failed (error $status). Try again.',
+  };
+
+  @override
+  String toString() => message;
+}
+
+class SupabaseDemoRepository implements DemoRepository {
+  /// The real one: calls the function through [client].
+  SupabaseDemoRepository(SupabaseClient client, this.auth)
+    : invoke = ((name) => client.functions.invoke(name));
+
+  /// For tests: [invoke] stands in for the network call.
+  SupabaseDemoRepository.withInvoke(this.invoke, this.auth);
+
+  final InvokeFunction invoke;
+  final AuthRepository auth;
+
+  /// Asks the server to archive the demo jobs and make a fresh A-214.
+  ///
+  /// The function only accepts a demo login. The Reset button is on the
+  /// login screen, where nobody may be logged in yet, so in that case this
+  /// logs in as the demo jeweller just for the call and logs out again.
+  @override
+  Future<void> resetDemo() async {
+    final signedInHere = auth.currentProfile == null;
+    if (signedInHere) await auth.signInAsDemo(Role.jeweller);
+    try {
+      final FunctionResponse response;
+      try {
+        response = await invoke('reset-demo');
+      } on FunctionException catch (e) {
+        // Any non-2xx answer, or no answer at all (status 0).
+        throw DemoResetException(e.status);
+      }
+      final data = response.data;
+      if (response.status != 200 || data is! Map || data['ok'] != true) {
+        throw DemoResetException(response.status);
+      }
+    } finally {
+      if (signedInHere) await auth.signOut();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// AI help: calls the Edge Functions supabase/functions/agent-reconcile and
+// agent-dispute, which ask the Lyzr agents. The app never talks to Lyzr and
+// never holds its key; it sends only the job id and the language. The
+// function reads the numbers from the database itself.
+// ---------------------------------------------------------------------------
+
+/// Calls an Edge Function by name with a JSON [body]. The real one is
+/// `client.functions.invoke`; tests pass a stand-in.
+typedef InvokeFunctionWithBody = Future<FunctionResponse> Function(
+  String functionName,
+  Map<String, dynamic> body,
+);
+
+/// Why AI help failed. [status] is the function's HTTP status, or 0 when
+/// Supabase couldn't be reached at all. [serverMessage] is the function's
+/// own `error` text, when it sent one.
+class AiException implements Exception {
+  const AiException(this.status, [this.serverMessage]);
+  final int status;
+  final String? serverMessage;
+
+  String get message => switch (status) {
+    0 => 'Could not reach the server. Check the internet connection.',
+    401 => 'Please log in again.',
+    404 => 'Job not found.',
+    503 => 'The AI helper is not set up on the server yet.',
+    // 502: Lyzr failed or its reply was refused; the function says which.
+    _ => serverMessage ?? 'The AI helper failed (error $status). Try again.',
+  };
+
+  @override
+  String toString() => message;
+}
+
+class SupabaseAiRepository implements AiRepository {
+  /// The real one: calls the functions through [client] and plays voice
+  /// summaries with [player].
+  SupabaseAiRepository(SupabaseClient client, this.player)
+    : invoke = ((name, body) => client.functions.invoke(name, body: body));
+
+  /// For tests: [invoke] stands in for the network call and [player] for
+  /// the speaker.
+  SupabaseAiRepository.withInvoke(this.invoke, this.player);
+
+  final InvokeFunctionWithBody invoke;
+  final VoicePlayer player;
+
+  /// The plain-language explanation of the job's balance.
+  @override
+  Future<String> explainBalance(String jobId, String language) async {
+    final content = await _ask('agent-reconcile', jobId, language);
+    final text = content['text'];
+    if (text is! String || text.trim().isEmpty) throw const AiException(502);
+    return text;
+  }
+
+  /// Both sides' positions and fair settle options. The AI suggests; the
+  /// jeweller and the karigar decide.
+  @override
+  Future<DisputeHelp> disputeHelp(String jobId, String language) async {
+    final content = await _ask('agent-dispute', jobId, language);
+    final positions = content['positions'];
+    final options = content['options'];
+    final note = content['note'];
+    if (positions is! List || options is! List || note is! String) {
+      throw const AiException(502);
+    }
+    return DisputeHelp(
+      positions: [for (final p in positions) p.toString()],
+      options: [
+        for (final o in options)
+          if (o is Map)
+            DisputeOption(
+              option: o['option'].toString(),
+              whenFair: o['when_fair'].toString(),
+            ),
+      ],
+      note: note,
+    );
+  }
+
+  /// Asks the read-aloud Edge Function for a spoken summary of the entry
+  /// (Sarvam speaks a fixed sentence built from the database), starts
+  /// playing it and returns its link. The link works for about 10 minutes.
+  /// Playback runs on; `player.done` says when it ends.
+  @override
+  Future<Uri> readAloud(String entryId, String language) async {
+    final data = await _call('read-aloud', {
+      'entryId': entryId,
+      'language': language,
+    });
+    final url = Uri.tryParse(data['url'] is String ? data['url'] : '');
+    if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
+      throw const AiException(502);
+    }
+    try {
+      await player.play(url);
+    } catch (_) {
+      throw const AiException(502, 'Could not play the voice summary.');
+    }
+    return url;
+  }
+
+  /// Calls [function] and returns the saved answer's `content`.
+  Future<Map<String, dynamic>> _ask(
+    String function,
+    String jobId,
+    String language,
+  ) async {
+    final data = await _call(function, {'jobId': jobId, 'language': language});
+    final content = data['content'];
+    if (content is! Map) throw const AiException(200);
+    return Map<String, dynamic>.from(content);
+  }
+
+  /// Calls [function] with [body]; returns its answer when it is
+  /// `{ ok: true, ... }`, otherwise throws an [AiException].
+  Future<Map<String, dynamic>> _call(
+    String function,
+    Map<String, dynamic> body,
+  ) async {
+    final FunctionResponse response;
+    try {
+      response = await invoke(function, body);
+    } on FunctionException catch (e) {
+      // Any non-2xx answer, or no answer at all (status 0).
+      final details = e.details;
+      final error = details is Map ? details['error'] : null;
+      throw AiException(e.status, error is String ? error : null);
+    }
+    final data = response.data;
+    if (response.status != 200 || data is! Map || data['ok'] != true) {
+      throw AiException(response.status);
+    }
+    return Map<String, dynamic>.from(data);
   }
 }

@@ -8,6 +8,8 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _DelayedJobsRepository extends FakeJobsRepository {
@@ -65,6 +67,7 @@ Future<ProviderContainer> _pumpRoute(
   required String localeCode,
   required String route,
   double textScale = 1.0,
+  bool? voiceEnabled,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1.0;
@@ -75,6 +78,7 @@ Future<ProviderContainer> _pumpRoute(
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+  speakDeviceLanguage(store);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -82,6 +86,8 @@ Future<ProviderContainer> _pumpRoute(
         jobsRepositoryProvider.overrideWithValue(FakeJobsRepository(store)),
         ledgerRepositoryProvider.overrideWithValue(FakeLedgerRepository(store)),
         aiRepositoryProvider.overrideWithValue(FakeAiRepository(store)),
+        if (voiceEnabled != null)
+          voiceEnabledProvider.overrideWithValue(voiceEnabled),
       ],
       child: const FairGramApp(),
     ),
@@ -96,6 +102,14 @@ Future<ProviderContainer> _pumpRoute(
   }
   return container;
 }
+
+
+/// P2.3(d): the Reconcile hero shows the excess as a big number under the
+/// heading "Over the agreed wastage"; the full verdict sentence ("Excess
+/// loss: 0.250 g (22K)") is now the screen-reader label of that number.
+Finder _semanticsLabel(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+);
 
 void main() {
   test('Kannada and Hindi localizations are actually translated and non-empty', () {
@@ -120,7 +134,7 @@ void main() {
     expect(hi.verdictExcessTitle('0.250 g', '22K'), contains('22K'));
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     group('360 px small-screen layout in "$code"', () {
       testWidgets('login screen renders cleanly on 360 px', (tester) async {
         final store = FakeStore(clock: () => DateTime(2026, 12, 9));
@@ -154,6 +168,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearLocalesTestValue);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+        speakDeviceLanguage(store);
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -242,6 +257,8 @@ void main() {
           localeCode: code,
           route: AppRoutes.karigarHome,
           textScale: 1.15,
+          // Voice on, so the Listen button's long kn/hi label is checked too.
+          voiceEnabled: true,
         );
 
         final strings = lookupAppLocalizations(Locale(code));
@@ -327,8 +344,20 @@ void main() {
 
         final strings = lookupAppLocalizations(Locale(code));
         expect(
-          find.text(strings.verdictExcessTitle('0.250 g', '22K')),
+          _semanticsLabel(strings.verdictExcessTitle('0.250 g', '22K')),
           findsOneWidget,
+        );
+        expect(find.text(strings.verdictOverAllowanceTitle), findsOneWidget);
+        expect(
+          find.text(strings.heroExcessCaption('22K')),
+          findsOneWidget,
+        );
+        // P2.3(d): the hero card is taller, so the table is below the
+        // fold on a 360 px phone.
+        await tester.scrollUntilVisible(
+          find.text(strings.balanceTableTitle),
+          200,
+          scrollable: find.byType(Scrollable).first,
         );
         expect(find.text(strings.balanceTableTitle), findsOneWidget);
 

@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_hi.dart';
 import 'app_localizations_kn.dart';
+import 'app_localizations_ta.dart';
 
 // ignore_for_file: type=lint
 
@@ -79,7 +80,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +89,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -95,6 +99,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('hi'),
     Locale('kn'),
+    Locale('ta'),
   ];
 
   /// App name, shown in the title bar and on the login screen.
@@ -480,6 +485,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice summary ready.'**
   String get voiceReadyMessage;
+
+  /// Label of the Listen button while the voice summary plays; tapping it stops the audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing · tap to stop'**
+  String get listenPlayingButton;
 
   /// Snackbar message shown when fetching the audio summary fails.
   ///
@@ -984,6 +995,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amount: {amount}'**
   String settlementDeductionAmount(String amount);
+
+  /// Karigar home: heading above the entries he still has to confirm or flag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get karigarWaitingSectionTitle;
+
+  /// Karigar home: heading above the list of all his jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'My jobs'**
+  String get karigarMyJobsTitle;
+
+  /// Karigar home: shown under My jobs when he has no jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs yet.'**
+  String get karigarNoJobs;
+
+  /// Karigar home: error when his waiting entries or his jobs could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your entries and jobs. Please try again.'**
+  String get karigarHomeLoadFailed;
+
+  /// Karigar home: label on a job card; tapping the card opens the job's timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open job'**
+  String get karigarOpenJob;
+
+  /// Login screen button that starts the demo again with a fresh job A-214.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo'**
+  String get resetDemoButton;
+
+  /// Title of the dialog asking for a yes before resetting the demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the demo?'**
+  String get resetDemoDialogTitle;
+
+  /// Body of the reset-demo dialog: what the reset does.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo jobs are hidden and a fresh A-214 starts, waiting for the karigar. Nothing is deleted from the ledger.'**
+  String get resetDemoDialogBody;
+
+  /// Button in the reset-demo dialog that starts the reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetDemoConfirm;
+
+  /// Message after the demo was reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo reset. A fresh A-214 is ready.'**
+  String get resetDemoDone;
+
+  /// Message when the reset failed; reason is the error text.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the demo: {reason}'**
+  String resetDemoFailed(String reason);
+
+  /// App-bar button on both home screens: signs in as the other demo role.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch role'**
+  String get switchRoleButton;
+
+  /// Theme switch in the app bar: turns on the dark look.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get themeUseDark;
+
+  /// Theme switch in the app bar: turns on the light look.
+  ///
+  /// In en, this message translates to:
+  /// **'Light theme'**
+  String get themeUseLight;
+
+  /// Job progress step 1: gold issued to the karigar.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get stepIssued;
+
+  /// Job progress step 2: pieces or scrap returned and agreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get stepReturned;
+
+  /// Job progress step 3: every entry confirmed by jeweller and karigar.
+  ///
+  /// In en, this message translates to:
+  /// **'Both confirmed'**
+  String get stepBothConfirmed;
+
+  /// Job progress step 4: the settlement is agreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get stepSettled;
+
+  /// Read by screen readers after a finished progress step.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get stepDone;
+
+  /// Read by screen readers after the current progress step.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get stepNow;
+
+  /// Read by screen readers after the current progress step when an entry is flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'needs attention'**
+  String get stepNeedsAttention;
+
+  /// Dashboard tile: number of jobs not settled yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open jobs'**
+  String get dashboardOpenJobs;
+
+  /// Dashboard tile: fine gold issued and not yet returned, across unsettled jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold out with karigars'**
+  String get dashboardGoldOut;
+
+  /// Caption under the gold-out number: it is pure gold and counts only entries both confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'fine gold, agreed entries'**
+  String get dashboardGoldOutCaption;
+
+  /// Dashboard tile: number of entries someone marked as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries flagged'**
+  String get dashboardFlagged;
+
+  /// Chip on a job card when one of its entries is marked as wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged'**
+  String get dashboardFlaggedChip;
+
+  /// Heading above the list of job cards on the jeweller dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get dashboardJobsTitle;
+
+  /// Line under the progress bar on a job card, e.g. Step 2 of 4 · Returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4 · {stage}'**
+  String jobStageStep(int step, String stage);
+
+  /// Section heading on the job timeline: the job at a glance.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get timelineOverviewTitle;
+
+  /// Section heading on the job timeline: the list of entries in order.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineEntriesTitle;
+
+  /// The jeweller, in the who-confirmed line of an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeweller'**
+  String get partyJeweller;
+
+  /// On an entry: this person has confirmed it.
+  ///
+  /// In en, this message translates to:
+  /// **'{party} confirmed'**
+  String partyConfirmed(String party);
+
+  /// On an entry: this person has not confirmed it yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{party}: not yet'**
+  String partyNotYet(String party);
+
+  /// Reconcile result when the loss is more than the agreed wastage allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the agreed wastage'**
+  String get verdictOverAllowanceTitle;
+
+  /// Caption under the big excess number on Reconcile, e.g. Excess loss in 22K.
+  ///
+  /// In en, this message translates to:
+  /// **'Excess loss in {purity}'**
+  String heroExcessCaption(String purity);
+
+  /// Title of the gauge comparing the actual loss with the agreed allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss against allowance'**
+  String get gaugeTitle;
+
+  /// The actual loss in fine gold on the gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss {weight}'**
+  String gaugeLossValue(String weight);
+
+  /// The agreed allowance in fine gold, under the gauge's middle mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance {weight}'**
+  String gaugeAllowanceValue(String weight);
+
+  /// Reconcile before any return is agreed by both sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing returned yet'**
+  String get nothingReturnedTitle;
+
+  /// Explains why no result is shown yet on Reconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'The result appears once a return is confirmed by both of you.'**
+  String get nothingReturnedSubtitle;
+
+  /// Agreed gold issued on this job, shown while nothing is returned yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold out: {weight} of {purity}'**
+  String nothingReturnedIssued(String weight, String purity);
+
+  /// Form section: karigar, job code and description.
+  ///
+  /// In en, this message translates to:
+  /// **'Job details'**
+  String get formSectionJob;
+
+  /// Form section: purity, wastage and dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold and terms'**
+  String get formSectionTerms;
+
+  /// Form section: gold and stone weight with the live fine gold preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get formSectionWeight;
+
+  /// Return form section: pieces or scrap, and purity.
+  ///
+  /// In en, this message translates to:
+  /// **'What is coming back'**
+  String get formSectionReturnKind;
+
+  /// Globe button on the login screen and home app bars that opens the language list. Tooltip and screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageButton;
+
+  /// Heading of the language list.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get languageSheetTitle;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNameEn;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'ಕನ್ನಡ'**
+  String get languageNameKn;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get languageNameHi;
+
+  /// A language's name written in its own script; the same in every language file.
+  ///
+  /// In en, this message translates to:
+  /// **'தமிழ்'**
+  String get languageNameTa;
 }
 
 class _AppLocalizationsDelegate
@@ -997,7 +1314,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'hi', 'kn'].contains(locale.languageCode);
+      <String>['en', 'hi', 'kn', 'ta'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1012,6 +1329,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsHi();
     case 'kn':
       return AppLocalizationsKn();
+    case 'ta':
+      return AppLocalizationsTa();
   }
 
   throw FlutterError(

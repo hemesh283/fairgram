@@ -12,7 +12,10 @@ import 'package:fairgram/features/login/switch_role_button.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:fairgram/data/fake_repositories.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<ProviderContainer> startApp(
@@ -20,7 +23,13 @@ Future<ProviderContainer> startApp(
   List<Override> overrides = const [],
 }) async {
   await tester.pumpWidget(
-    ProviderScope(overrides: overrides, child: const FairGramApp()),
+    ProviderScope(
+      overrides: [
+        fakeStoreProvider.overrideWithValue(speakDeviceLanguage(FakeStore())),
+        ...overrides,
+      ],
+      child: const FairGramApp(),
+    ),
   );
   await tester.pumpAndSettle();
   return ProviderScope.containerOf(tester.element(find.byType(LoginScreen)));

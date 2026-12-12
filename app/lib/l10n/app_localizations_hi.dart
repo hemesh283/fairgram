@@ -226,6 +226,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get voiceReadyMessage => 'आवाज़ सारांश तैयार है।';
 
   @override
+  String get listenPlayingButton => 'चल रहा है · रोकने के लिए दबाएँ';
+
+  @override
   String get listenFailedMessage =>
       'आवाज़ सारांश लोड नहीं हो सका। कृपया फिर से कोशिश करें।';
 
@@ -512,4 +515,176 @@ class AppLocalizationsHi extends AppLocalizations {
   String settlementDeductionAmount(String amount) {
     return 'राशि: $amount';
   }
+
+  @override
+  String get karigarWaitingSectionTitle => 'आपकी पुष्टि के लिए बाकी';
+
+  @override
+  String get karigarMyJobsTitle => 'मेरे काम';
+
+  @override
+  String get karigarNoJobs => 'अभी कोई काम नहीं है।';
+
+  @override
+  String get karigarHomeLoadFailed =>
+      'आपकी प्रविष्टियाँ और काम लोड नहीं हो सके। फिर से कोशिश करें।';
+
+  @override
+  String get karigarOpenJob => 'काम खोलें';
+
+  @override
+  String get resetDemoButton => 'डेमो रीसेट करें';
+
+  @override
+  String get resetDemoDialogTitle => 'डेमो रीसेट करें?';
+
+  @override
+  String get resetDemoDialogBody =>
+      'डेमो काम छिप जाते हैं और कारीगर की पुष्टि के लिए नया A-214 शुरू होता है। बही से कुछ भी मिटाया नहीं जाता।';
+
+  @override
+  String get resetDemoConfirm => 'रीसेट करें';
+
+  @override
+  String get resetDemoDone => 'डेमो रीसेट हो गया। नया A-214 तैयार है।';
+
+  @override
+  String resetDemoFailed(String reason) {
+    return 'डेमो रीसेट नहीं हो सका: $reason';
+  }
+
+  @override
+  String get switchRoleButton => 'भूमिका बदलें';
+
+  @override
+  String get themeUseDark => 'डार्क थीम';
+
+  @override
+  String get themeUseLight => 'लाइट थीम';
+
+  @override
+  String get stepIssued => 'जारी किया';
+
+  @override
+  String get stepReturned => 'वापस मिला';
+
+  @override
+  String get stepBothConfirmed => 'दोनों ने पुष्टि की';
+
+  @override
+  String get stepSettled => 'निपटान हुआ';
+
+  @override
+  String get stepDone => 'पूरा';
+
+  @override
+  String get stepNow => 'अभी';
+
+  @override
+  String get stepNeedsAttention => 'ध्यान दें';
+
+  @override
+  String get dashboardOpenJobs => 'खुले काम';
+
+  @override
+  String get dashboardGoldOut => 'कारीगरों के पास सोना';
+
+  @override
+  String get dashboardGoldOutCaption => 'शुद्ध सोना, सहमत प्रविष्टियाँ';
+
+  @override
+  String get dashboardFlagged => 'गलत बताई गई प्रविष्टियाँ';
+
+  @override
+  String get dashboardFlaggedChip => 'गलत बताया';
+
+  @override
+  String get dashboardJobsTitle => 'काम';
+
+  @override
+  String jobStageStep(int step, String stage) {
+    return 'चरण $step/4 · $stage';
+  }
+
+  @override
+  String get timelineOverviewTitle => 'सारांश';
+
+  @override
+  String get timelineEntriesTitle => 'समयरेखा';
+
+  @override
+  String get partyJeweller => 'ज्वैलर';
+
+  @override
+  String partyConfirmed(String party) {
+    return '$party ने पुष्टि की';
+  }
+
+  @override
+  String partyNotYet(String party) {
+    return '$party: अभी नहीं';
+  }
+
+  @override
+  String get verdictOverAllowanceTitle => 'तय छीजत से ज़्यादा';
+
+  @override
+  String heroExcessCaption(String purity) {
+    return '$purity में अतिरिक्त नुकसान';
+  }
+
+  @override
+  String get gaugeTitle => 'छीजत की तुलना में नुकसान';
+
+  @override
+  String gaugeLossValue(String weight) {
+    return 'नुकसान $weight';
+  }
+
+  @override
+  String gaugeAllowanceValue(String weight) {
+    return 'छीजत $weight';
+  }
+
+  @override
+  String get nothingReturnedTitle => 'अभी कुछ वापस नहीं आया';
+
+  @override
+  String get nothingReturnedSubtitle =>
+      'वापसी की दोनों के पुष्टि करने के बाद नतीजा दिखेगा।';
+
+  @override
+  String nothingReturnedIssued(String weight, String purity) {
+    return 'बाहर सोना: $purity का $weight';
+  }
+
+  @override
+  String get formSectionJob => 'काम का विवरण';
+
+  @override
+  String get formSectionTerms => 'सोना और शर्तें';
+
+  @override
+  String get formSectionWeight => 'वज़न';
+
+  @override
+  String get formSectionReturnKind => 'क्या वापस आ रहा है';
+
+  @override
+  String get languageButton => 'भाषा';
+
+  @override
+  String get languageSheetTitle => 'भाषा चुनें';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameKn => 'ಕನ್ನಡ';
+
+  @override
+  String get languageNameHi => 'हिन्दी';
+
+  @override
+  String get languageNameTa => 'தமிழ்';
 }

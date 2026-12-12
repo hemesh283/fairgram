@@ -1,0 +1,4 @@
+# Secrets: never committed, in any folder
+.env
+*.env
+env.json

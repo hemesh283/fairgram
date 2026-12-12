@@ -185,6 +185,45 @@ Reconciliation reconcile(List<WeightLine> lines, int wastageBp) {
   );
 }
 
+/// Fine gold still out with karigars, in milligrams, for the jeweller's
+/// dashboard: for each job, agreed fine gold issued minus agreed fine gold
+/// returned, never below 0, added up.
+///
+/// Pass only jobs that are not settled yet (a settled job's gold is
+/// accounted for). A job where more came back than went out (a typing
+/// mistake, `looksWrong`) counts as 0, so it can't hide gold out on
+/// another job. Display only: the database has no total like this.
+///
+/// A-214 with only the issue agreed: 45800. After both returns: 1603.
+int goldOutMg(Iterable<({int issuedFineMg, int returnedFineMg})> jobs) {
+  var total = 0;
+  for (final job in jobs) {
+    _checkNotNegative(job.issuedFineMg, 'issuedFineMg');
+    _checkNotNegative(job.returnedFineMg, 'returnedFineMg');
+    final out = job.issuedFineMg - job.returnedFineMg;
+    if (out > 0) total += out;
+  }
+  return total;
+}
+
+/// How full the Reconcile screen's wastage gauge is, in thousandths
+/// (0 to 1000). The gauge runs from no loss to twice the allowance, so the
+/// allowance mark sits exactly in the middle (500):
+/// - 0 when nothing was lost (or more came back than went out);
+/// - 500 when the loss equals the allowance;
+/// - 1000 (full) when the loss is twice the allowance or more, or when
+///   there is a loss and no allowance at all.
+///
+/// `(lossMg * 500 + allowanceMg ~/ 2) ~/ allowanceMg`, rounded half up.
+/// A-214: loss 1603, allowance 1374 -> 583 (just past the middle).
+int wastageGaugePermille(int lossMg, int allowanceMg) {
+  _checkNotNegative(allowanceMg, 'allowanceMg');
+  if (lossMg <= 0) return 0;
+  if (allowanceMg == 0) return 1000;
+  final permille = (lossMg * 500 + allowanceMg ~/ 2) ~/ allowanceMg;
+  return permille > 1000 ? 1000 : permille;
+}
+
 void _checkNotNegative(int value, String name) {
   if (value < 0) throw ArgumentError.value(value, name, 'must not be negative');
 }

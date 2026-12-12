@@ -322,4 +322,85 @@ void main() {
           throwsArgumentError);
     });
   });
+
+  group('goldOutMg (jeweller dashboard)', () {
+    test('A-214 with only the issue agreed: all 45.800 g fine is out', () {
+      expect(goldOutMg([(issuedFineMg: 45800, returnedFineMg: 0)]), 45800);
+    });
+
+    test('A-214 after both returns: 1.603 g fine still out', () {
+      expect(goldOutMg([(issuedFineMg: 45800, returnedFineMg: 44197)]), 1603);
+    });
+
+    test('jobs are added up', () {
+      expect(
+        goldOutMg([
+          (issuedFineMg: 45800, returnedFineMg: 44197),
+          (issuedFineMg: 18320, returnedFineMg: 0),
+        ]),
+        1603 + 18320,
+      );
+    });
+
+    test('more back than out counts as 0, not minus', () {
+      expect(
+        goldOutMg([
+          (issuedFineMg: 1000, returnedFineMg: 1500),
+          (issuedFineMg: 45800, returnedFineMg: 0),
+        ]),
+        45800,
+      );
+    });
+
+    test('no jobs: 0', () {
+      expect(goldOutMg(const []), 0);
+    });
+
+    test('negative weights are refused', () {
+      expect(
+        () => goldOutMg([(issuedFineMg: -1, returnedFineMg: 0)]),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('wastageGaugePermille (Reconcile gauge)', () {
+    test('A-214: loss 1.603 g against allowance 1.374 g -> 583', () {
+      expect(wastageGaugePermille(1603, 1374), 583);
+    });
+
+    test('loss equal to the allowance sits in the middle', () {
+      expect(wastageGaugePermille(1374, 1374), 500);
+    });
+
+    test('within the allowance stays below the middle', () {
+      // A-214 with 48.500 g + 0.500 g returned: loss 45800 - 44884 = 916.
+      expect(wastageGaugePermille(916, 1374), 333);
+    });
+
+    test('twice the allowance or more is full', () {
+      expect(wastageGaugePermille(2748, 1374), 1000);
+      expect(wastageGaugePermille(45800, 1374), 1000);
+    });
+
+    test('no loss, or more back than out, is empty', () {
+      expect(wastageGaugePermille(0, 1374), 0);
+      expect(wastageGaugePermille(-916, 1374), 0);
+    });
+
+    test('a loss with no allowance is full; nothing at all is empty', () {
+      expect(wastageGaugePermille(10, 0), 1000);
+      expect(wastageGaugePermille(0, 0), 0);
+    });
+
+    test('rounds half up', () {
+      // 1 * 500 / 3 = 166.67 -> 167; 1 * 500 / 1000 = 0.5 -> 1.
+      expect(wastageGaugePermille(1, 3), 167);
+      expect(wastageGaugePermille(1, 1000), 1);
+    });
+
+    test('a negative allowance is refused', () {
+      expect(() => wastageGaugePermille(10, -1), throwsArgumentError);
+    });
+  });
 }

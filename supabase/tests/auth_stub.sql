@@ -62,3 +62,34 @@ alter default privileges in schema public
   grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public
   grant all on functions to anon, authenticated, service_role;
+
+-- Supabase Storage: the two tables the voice bucket migration uses.
+-- Like Supabase, anon and authenticated have table rights and row level
+-- security is on with no policies (so they see nothing until a policy says
+-- so). Unlike Supabase, service_role gets nothing here, so the tests check
+-- that the migrations grant what the Edge Functions need (see H3.1).
+create schema storage;
+grant usage on schema storage to anon, authenticated;
+
+create table storage.buckets (
+  id                 text primary key,
+  name               text not null unique,
+  public             boolean not null default false,
+  file_size_limit    bigint,
+  allowed_mime_types text[],
+  created_at         timestamptz not null default now()
+);
+
+create table storage.objects (
+  id         uuid primary key default gen_random_uuid(),
+  bucket_id  text references storage.buckets (id),
+  name       text not null,
+  owner      uuid,
+  metadata   jsonb,
+  created_at timestamptz not null default now(),
+  unique (bucket_id, name)
+);
+
+grant all on storage.buckets, storage.objects to anon, authenticated;
+alter table storage.buckets enable row level security;
+alter table storage.objects enable row level security;

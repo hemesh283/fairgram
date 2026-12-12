@@ -9,6 +9,8 @@ import 'package:fairgram/l10n/app_localizations.dart';
 import 'package:fairgram/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/profile_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<ProviderContainer> _openNewJobScreen(
@@ -20,7 +22,7 @@ Future<ProviderContainer> _openNewJobScreen(
   final fakeStore = store ?? FakeStore(clock: () => DateTime(2026, 12, 9));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [fakeStoreProvider.overrideWithValue(fakeStore)],
+      overrides: [fakeStoreProvider.overrideWithValue(speakDeviceLanguage(fakeStore))],
       child: const FairGramApp(),
     ),
   );
@@ -221,7 +223,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final code in ['kn', 'hi']) {
+  for (final code in ['kn', 'hi', 'ta']) {
     testWidgets('renders without error in "$code" locale', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(code)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

@@ -9,6 +9,9 @@ import '../../core/weight_engine.dart' as engine;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/form_parts.dart';
+import '../../widgets/theme_toggle.dart';
 
 /// New job: pick a karigar, enter job details, purity, wastage, dates, and
 /// issue gold weight (task K2).
@@ -20,7 +23,9 @@ class NewJobScreen extends ConsumerStatefulWidget {
 }
 
 class _NewJobScreenState extends ConsumerState<NewJobScreen> {
-  static final RegExp _wastagePattern = RegExp(r'^(\d{1,3})(?:[.,](\d{1,2}))?$');
+  static final RegExp _wastagePattern = RegExp(
+    r'^(\d{1,3})(?:[.,](\d{1,2}))?$',
+  );
 
   late Future<List<KarigarOption>> _karigarsFuture;
   final _formKey = GlobalKey<FormState>();
@@ -96,7 +101,10 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
     final whole = bp ~/ 100;
     final frac = bp % 100;
     if (frac == 0) return '$whole';
-    final trimmed = frac.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '');
+    final trimmed = frac
+        .toString()
+        .padLeft(2, '0')
+        .replaceFirst(RegExp(r'0$'), '');
     return '$whole.$trimmed';
   }
 
@@ -137,7 +145,9 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
 
     setState(() => _submitting = true);
     try {
-      final jobId = await ref.read(jobsRepositoryProvider).createJobWithIssue(
+      final jobId = await ref
+          .read(jobsRepositoryProvider)
+          .createJobWithIssue(
             NewJob(
               relationshipId: karigar.relationshipId,
               code: _codeController.text.trim(),
@@ -174,7 +184,10 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
     final strings = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.newJob)),
+      appBar: AppBar(
+        title: Text(strings.newJob),
+        actions: const [ThemeToggleButton()],
+      ),
       body: FutureBuilder<List<KarigarOption>>(
         future: _karigarsFuture,
         builder: (context, snapshot) {
@@ -222,10 +235,8 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
     final grossMg = engine.parseGramsToMg(_goldWeightController.text);
     final stoneText = _stoneWeightController.text.trim();
     final stoneMg = stoneText.isEmpty ? 0 : engine.parseGramsToMg(stoneText);
-    final canPreviewFine = grossMg != null &&
-        grossMg > 0 &&
-        stoneMg != null &&
-        stoneMg <= grossMg;
+    final canPreviewFine =
+        grossMg != null && grossMg > 0 && stoneMg != null && stoneMg <= grossMg;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -238,192 +249,203 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DropdownButtonFormField<KarigarOption>(
-                  initialValue: _selectedKarigar,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: strings.karigarLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final k in karigars)
-                      DropdownMenuItem(
-                        value: k,
-                        child: Text(k.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: _submitting ? null : _onKarigarChanged,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _codeController,
-                  enabled: !_submitting,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: strings.jobCodeLabel,
-                    hintText: strings.jobCodeHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final trimmed = (value ?? '').trim();
-                    if (trimmed.isEmpty) return strings.jobCodeRequired;
-                    if (trimmed.length > 20) return strings.jobCodeTooLong;
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _descriptionController,
-                  enabled: !_submitting,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: strings.jobDescriptionLabel,
-                    hintText: strings.jobDescriptionHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  strings.purityLabel,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                FormSection(
+                  title: strings.formSectionJob,
+                  icon: Icons.work_outline,
                   children: [
-                    for (final option in [
-                      (ppt: 916, label: strings.purity22k),
-                      (ppt: 750, label: strings.purity18k),
-                      (ppt: 999, label: strings.purity24k),
-                    ])
-                      ChoiceChip(
-                        label: Text(option.label),
-                        selected: _purityPpt == option.ppt,
-                        onSelected: _submitting
-                            ? null
-                            : (selected) {
-                                if (selected) {
-                                  setState(() => _purityPpt = option.ppt);
-                                }
-                              },
+                    DropdownButtonFormField<KarigarOption>(
+                      initialValue: _selectedKarigar,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: strings.karigarLabel,
+                        border: const OutlineInputBorder(),
                       ),
+                      items: [
+                        for (final k in karigars)
+                          DropdownMenuItem(
+                            value: k,
+                            child: Text(
+                              k.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: _submitting ? null : _onKarigarChanged,
+                    ),
+                    TextFormField(
+                      controller: _codeController,
+                      enabled: !_submitting,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: strings.jobCodeLabel,
+                        hintText: strings.jobCodeHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final trimmed = (value ?? '').trim();
+                        if (trimmed.isEmpty) return strings.jobCodeRequired;
+                        if (trimmed.length > 20) return strings.jobCodeTooLong;
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _descriptionController,
+                      enabled: !_submitting,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: strings.jobDescriptionLabel,
+                        hintText: strings.jobDescriptionHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _wastageController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: strings.wastagePercentLabel,
-                    hintText: strings.wastagePercentHint,
-                    suffixText: '%',
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (_parseWastagePercentToBp(value ?? '') == null) {
-                      return strings.wastagePercentInvalid;
-                    }
-                    return null;
-                  },
+                FormSection(
+                  title: strings.formSectionTerms,
+                  icon: Icons.workspace_premium_outlined,
+                  children: [
+                    FieldLabel(strings.purityLabel),
+                    ChoiceTiles<int>(
+                      options:
+                          [
+                                (ppt: 916, label: strings.purity22k),
+                                (ppt: 750, label: strings.purity18k),
+                                (ppt: 999, label: strings.purity24k),
+                              ]
+                              .map(
+                                (o) =>
+                                    (value: o.ppt, label: o.label, icon: null),
+                              )
+                              .toList(),
+                      selected: _purityPpt,
+                      enabled: !_submitting,
+                      onChanged: (ppt) => setState(() => _purityPpt = ppt),
+                    ),
+                    TextFormField(
+                      controller: _wastageController,
+                      enabled: !_submitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: strings.wastagePercentLabel,
+                        hintText: strings.wastagePercentHint,
+                        suffixText: '%',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (_parseWastagePercentToBp(value ?? '') == null) {
+                          return strings.wastagePercentInvalid;
+                        }
+                        return null;
+                      },
+                    ),
+                    _DatePickerField(
+                      label: strings.dueDateFieldLabel,
+                      value: _dueDate,
+                      notSetText: strings.dateNotSet,
+                      clearTooltip: strings.clearDateTooltip,
+                      localeName: strings.localeName,
+                      enabled: !_submitting,
+                      onTap: () => _pickDate(
+                        current: _dueDate,
+                        onPicked: (date) => _dueDate = date,
+                      ),
+                      onClear: _dueDate == null
+                          ? null
+                          : () => setState(() => _dueDate = null),
+                    ),
+                    _DatePickerField(
+                      label: strings.occasionDateFieldLabel,
+                      value: _occasionDate,
+                      notSetText: strings.dateNotSet,
+                      clearTooltip: strings.clearDateTooltip,
+                      localeName: strings.localeName,
+                      enabled: !_submitting,
+                      onTap: () => _pickDate(
+                        current: _occasionDate,
+                        onPicked: (date) => _occasionDate = date,
+                      ),
+                      onClear: _occasionDate == null
+                          ? null
+                          : () => setState(() => _occasionDate = null),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
-                _DatePickerField(
-                  label: strings.dueDateFieldLabel,
-                  value: _dueDate,
-                  notSetText: strings.dateNotSet,
-                  clearTooltip: strings.clearDateTooltip,
-                  localeName: strings.localeName,
-                  enabled: !_submitting,
-                  onTap: () => _pickDate(
-                    current: _dueDate,
-                    onPicked: (date) => _dueDate = date,
-                  ),
-                  onClear: _dueDate == null
-                      ? null
-                      : () => setState(() => _dueDate = null),
+                FormSection(
+                  title: strings.formSectionWeight,
+                  icon: Icons.scale_outlined,
+                  children: [
+                    TextFormField(
+                      controller: _goldWeightController,
+                      enabled: !_submitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: strings.goldWeightLabel,
+                        hintText: strings.goldWeightHint,
+                        suffixText: 'g',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final parsed = engine.parseGramsToMg(value ?? '');
+                        if (parsed == null) return strings.goldWeightInvalid;
+                        if (parsed <= 0) {
+                          return strings.goldWeightMustBePositive;
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _stoneWeightController,
+                      enabled: !_submitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: strings.stoneWeightLabel,
+                        hintText: strings.stoneWeightHint,
+                        suffixText: 'g',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final trimmed = (value ?? '').trim();
+                        if (trimmed.isEmpty) return null;
+                        final parsedStone = engine.parseGramsToMg(trimmed);
+                        if (parsedStone == null) {
+                          return strings.stoneWeightInvalid;
+                        }
+                        final parsedGross = engine.parseGramsToMg(
+                          _goldWeightController.text,
+                        );
+                        if (parsedGross != null && parsedStone > parsedGross) {
+                          return strings.stoneWeightExceedsGold;
+                        }
+                        return null;
+                      },
+                    ),
+                    if (grossMg != null && grossMg > 0)
+                      WeightPreviewCard(
+                        grossFormatted: engine.formatMg(grossMg),
+                        stoneFormatted: stoneMg != null && stoneMg > 0
+                            ? engine.formatMg(stoneMg)
+                            : null,
+                        fineFormatted: canPreviewFine
+                            ? engine.formatMg(
+                                engine.fineMg(grossMg, stoneMg, _purityPpt),
+                              )
+                            : null,
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                _DatePickerField(
-                  label: strings.occasionDateFieldLabel,
-                  value: _occasionDate,
-                  notSetText: strings.dateNotSet,
-                  clearTooltip: strings.clearDateTooltip,
-                  localeName: strings.localeName,
-                  enabled: !_submitting,
-                  onTap: () => _pickDate(
-                    current: _occasionDate,
-                    onPicked: (date) => _occasionDate = date,
-                  ),
-                  onClear: _occasionDate == null
-                      ? null
-                      : () => setState(() => _occasionDate = null),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _goldWeightController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: strings.goldWeightLabel,
-                    hintText: strings.goldWeightHint,
-                    suffixText: 'g',
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final parsed = engine.parseGramsToMg(value ?? '');
-                    if (parsed == null) return strings.goldWeightInvalid;
-                    if (parsed <= 0) return strings.goldWeightMustBePositive;
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _stoneWeightController,
-                  enabled: !_submitting,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: strings.stoneWeightLabel,
-                    hintText: strings.stoneWeightHint,
-                    suffixText: 'g',
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final trimmed = (value ?? '').trim();
-                    if (trimmed.isEmpty) return null;
-                    final parsedStone = engine.parseGramsToMg(trimmed);
-                    if (parsedStone == null) return strings.stoneWeightInvalid;
-                    final parsedGross =
-                        engine.parseGramsToMg(_goldWeightController.text);
-                    if (parsedGross != null && parsedStone > parsedGross) {
-                      return strings.stoneWeightExceedsGold;
-                    }
-                    return null;
-                  },
-                ),
-                if (grossMg != null && grossMg > 0) ...[
-                  const SizedBox(height: 16),
-                  _WeightPreviewCard(
-                    grossFormatted: engine.formatMg(grossMg),
-                    stoneFormatted: stoneMg != null && stoneMg > 0
-                        ? engine.formatMg(stoneMg)
-                        : null,
-                    fineFormatted: canPreviewFine
-                        ? engine.formatMg(
-                            engine.fineMg(grossMg, stoneMg, _purityPpt),
-                          )
-                        : null,
-                  ),
-                ],
                 if (_submitError != null) ...[
                   const SizedBox(height: 16),
                   Container(
@@ -441,16 +463,11 @@ class _NewJobScreenState extends ConsumerState<NewJobScreen> {
                   ),
                 ],
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _submitting ? null : _submit,
-                  icon: _submitting
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_circle_outline),
-                  label: Text(strings.issueGoldButton),
+                GoldButton(
+                  icon: Icons.outbox_outlined,
+                  label: strings.issueGoldButton,
+                  busy: _submitting,
+                  onPressed: _submit,
                 ),
                 const SizedBox(height: 24),
               ],
@@ -486,8 +503,9 @@ class _DatePickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final formatted =
-        value == null ? notSetText : DateFormat.yMMMd(localeName).format(value!);
+    final formatted = value == null
+        ? notSetText
+        : DateFormat.yMMMd(localeName).format(value!);
 
     return InkWell(
       onTap: enabled ? onTap : null,
@@ -518,60 +536,6 @@ class _DatePickerField extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WeightPreviewCard extends StatelessWidget {
-  const _WeightPreviewCard({
-    required this.grossFormatted,
-    required this.stoneFormatted,
-    required this.fineFormatted,
-  });
-
-  final String grossFormatted;
-  final String? stoneFormatted;
-  final String? fineFormatted;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Card(
-      color: scheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.enteredWeightPreview(grossFormatted),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (stoneFormatted != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                strings.stoneWeightPreview(stoneFormatted!),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            if (fineFormatted != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                strings.fineGoldPreview(fineFormatted!),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
         ),
       ),
     );
