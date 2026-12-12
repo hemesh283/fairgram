@@ -6,6 +6,24 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 21:49 · Hemesh · H6.1 · The release web build works under /fairgram/
+**What:** Built the web app the way GitHub Pages will serve it (release mode, base path `/fairgram/`, real `env.json`), served it locally and opened it in a browser against the real Supabase project. Nothing broke because of release mode or the sub-path, so no code changed.
+**Why:** GitHub Pages serves the app from `/fairgram/`, not from the site root, so a wrong base path would show up there as a blank page or missing fonts. Serving `build/web` at the root would hide that. A folder `build/pages` with a link (junction) `fairgram` → `build/web` gives the same path as Pages, and the link keeps pointing at the newest build. Both are inside the git-ignored `build/` folder.
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed)
+**How to check:**
+- `flutter build web --release --base-href /fairgram/ --dart-define-from-file=env.json`: "√ Built build\web". `index.html` has `<base href="/fairgram/">`.
+- `python -m http.server 8080 --bind 127.0.0.1 --directory build/pages`, then http://localhost:8080/fairgram/ in the built-in browser:
+  - `main.dart.js`, the icon fonts, Inter and the Kannada, Devanagari and Tamil fonts all load from `/fairgram/…` with 200
+  - Try as Jeweller and Try as Karigar log in to the real project and show A-214; the karigar home is in Kannada with the right letters
+  - the A-214 timeline opens, and the browser's Back returns to the home screen
+  - no errors in the browser console
+- **Hash URLs, no 404 page needed:** screens are at `/fairgram/#/jeweller` and `/fairgram/#/karigar`. The server only ever sees `/fairgram/`, and a reload on both home screens came back to the same screen.
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (510).
+- **Not tried in this step:** Reset demo, return / flag / settle, AI help and Listen on the web build (they change the demo data or use credits). They are in the H6.3 checklist.
+**Learned:** The part of a web address after `#` is never sent to the server; only the app in the browser reads it. That is why a plain file host like GitHub Pages can serve every screen from one `index.html`.
+**Problems:** Found, not fixed (it isn't caused by release mode or the path): after a page reload the Supabase login is kept, but the app forgets the profile, because `SupabaseAuthRepository` only loads it in `signInAsDemo`. The jobs still load, but "Switch role" disappears, and the karigar's screens go from Kannada to the browser's language. Log out, or opening the link again and picking a demo role, puts it right.
+
 ### 2026-12-12 01:20 · Hemesh · H5.3 · Voice works on the phone against the real project
 **What:** H5 checked end to end. Hemesh ran the voice-bucket migration in the SQL Editor, set `SARVAM_API_KEY` as a Supabase secret himself, and deployed `read-aloud` with `npx supabase functions deploy read-aloud --use-api`. Then he ran the app on his phone (`flutter run --dart-define-from-file=env.json`) as the karigar and listened to the A-214 issue entry. He reported that it "works perfectly as intended". H5's done-when ("The karigar hears the A-214 issue entry in Kannada") is met.
 **Why:** The tests in H5.1 and H5.2 use a fake Sarvam, a fake bucket and a fake player. Only the real project and a real phone show that the key, the model, the speakers, the private bucket, the signed link and Android playback all work together.
