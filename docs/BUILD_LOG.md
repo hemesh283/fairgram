@@ -6,6 +6,28 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 23:41 · Hemesh · H7.1 · Android app name and FairGram launcher icon
+**What:** On a phone the app is now called "FairGram" and has the gold coin mark as its icon, in place of "fairgram" and Flutter's blue logo. The application ID, version and internet permission were already right, so they didn't change.
+**Why:** Judges install this APK, so the name and icon are the first thing they see.
+- **Application ID stays `com.igniteex.fairgram`:** the task expected `com.example.*`, but the project already had a proper ID, and nothing in the repo uses `com.example`. The suggested `in.igniteex.fairgram` was rejected: it gains nothing, and `in` is a reserved word in Kotlin.
+- **Adaptive icon (Android 8 and newer):** two layers, the coin and a dark background (`#111113`, as on the web). The phone cuts them into its own shape, so the coin is kept small enough to never be cut. Android 7 uses the plain coin image.
+- **Same source as the web icons:** a temporary Flutter test drew `FairGramMark` in the dark theme at every size and was then deleted.
+**Files:**
+- `app/android/app/src/main/AndroidManifest.xml`: `android:label="FairGram"`
+- `app/android/app/build.gradle.kts`: only a comment, in place of the "specify your own ID" TODO
+- `app/android/app/src/main/res/mipmap-*/ic_launcher.png` (5 sizes): the coin, replacing Flutter's logo
+- `app/android/app/src/main/res/mipmap-*/ic_launcher_foreground.png` (new, 5 sizes): the coin layer
+- `app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` (new): joins the two layers
+- `app/android/app/src/main/res/values/ic_launcher_background.xml` (new): the background colour
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516)
+- Android's resource tool (`aapt2`) on the main manifest and resources: label "FairGram", package `com.igniteex.fairgram`, versionCode 1, versionName 1.0.0 (the version numbers were given to the tool by hand, from `version: 1.0.0+1` in `pubspec.yaml`), the INTERNET permission, and the new adaptive icon.
+- The icon was looked at in a circle, a rounded square and at small sizes.
+- **Not checked yet:** a real Android build and the icon on a phone (H7.2 and H7.3).
+**Learned:** The application ID is an app's identity on a phone. The same ID updates the installed app; a different ID installs a second app next to it.
+**Problems:** —
+
 ### 2026-12-12 23:24 · Hemesh · H6.4 · Page title, link preview and FairGram icons for the web app
 **What:** The web page no longer has Flutter's default details. It has a proper title and description, tags for link previews, FairGram's name and dark colours in the manifest, and the gold coin mark as favicon and app icons.
 **Why:** Judges may see the link in a chat or a browser tab before they open it, and it said "A new Flutter project" with Flutter's blue logo.

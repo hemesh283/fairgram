@@ -3,7 +3,7 @@
          (debug builds get it automatically). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="fairgram"
+        android:label="FairGram"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
