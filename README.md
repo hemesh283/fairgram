@@ -10,6 +10,20 @@ FairGram is a voice-first, two-party gold ledger run by AI agents, for jewellers
 
 ---
 
+## Try it
+
+**Live demo: https://hemesh283.github.io/fairgram/**
+
+Best in Chrome. It also works in a phone's browser, with nothing to install.
+
+1. Tap **Try as Jeweller** to see the shop's side: the gold given out and job A-214.
+2. Tap **Try as Karigar** to see the same job from the artisan's side, in Kannada. **Switch role** changes sides at any time, and the globe button changes the language (English, Kannada, Hindi or Tamil).
+3. **Reset demo**, on the first screen, starts again with a fresh A-214.
+
+Everyone who opens the link shares the same two demo accounts, so someone else may be trying or resetting the demo at the same time. Please don't enter real names or business data.
+
+---
+
 ## The problem
 
 A jeweller hands a karigar gold by weight and expects finished pieces back, less an agreed wastage allowance. Today:

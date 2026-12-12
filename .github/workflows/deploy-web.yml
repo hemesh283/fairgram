@@ -1,0 +1,101 @@
+# Builds the Flutter web app and publishes it on GitHub Pages:
+#   https://hemesh283.github.io/fairgram/
+# Runs on every push to main, or by hand (Actions > Deploy web > Run workflow).
+#
+# Needs, once, in the repository's Settings:
+#   Pages > Source = GitHub Actions
+#   Secrets and variables > Actions: the six secrets listed under "env:" below
+#
+# The six values end up inside the published app, where anyone can read them,
+# so only the publishable key and the demo logins may ever go here. Never the
+# service_role, Lyzr or Sarvam keys (see docs/BUILD_LOG.md, H6.2).
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time. A running one finishes; only the newest waits.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the web app
+    # Started by hand, it could be pointed at another branch: only main goes live.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same version as in ci.yml; change both together.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Get packages (also generates the localisation code)
+        run: flutter pub get
+
+      # Prints only the names of missing secrets, never a value.
+      - name: Write env.json from the secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          DEMO_JEWELLER_EMAIL: ${{ secrets.DEMO_JEWELLER_EMAIL }}
+          DEMO_JEWELLER_PASSWORD: ${{ secrets.DEMO_JEWELLER_PASSWORD }}
+          DEMO_KARIGAR_EMAIL: ${{ secrets.DEMO_KARIGAR_EMAIL }}
+          DEMO_KARIGAR_PASSWORD: ${{ secrets.DEMO_KARIGAR_PASSWORD }}
+        shell: python
+        run: |
+          import json, os, sys
+
+          names = [
+              "SUPABASE_URL",
+              "SUPABASE_ANON_KEY",
+              "DEMO_JEWELLER_EMAIL",
+              "DEMO_JEWELLER_PASSWORD",
+              "DEMO_KARIGAR_EMAIL",
+              "DEMO_KARIGAR_PASSWORD",
+          ]
+          missing = [name for name in names if not os.environ.get(name)]
+          if missing:
+              # Without them the app would quietly go live on fake data.
+              sys.exit("Missing GitHub Actions secrets: " + ", ".join(missing))
+          with open("env.json", "w", encoding="utf-8") as file:
+              json.dump({name: os.environ[name] for name in names}, file)
+          print("env.json written with", len(names), "values")
+
+      # /fairgram/ is the repository's path on GitHub Pages.
+      - name: Build
+        run: flutter build web --release --base-href /fairgram/ --dart-define-from-file=env.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/build/web
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may publish.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
