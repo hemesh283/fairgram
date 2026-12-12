@@ -6,6 +6,25 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 22:08 · Hemesh · H6.1b · A page reload keeps the person's language and Switch role
+**What:** Fixed the reload problem found in H6.1. When the app starts and Supabase still has a saved login, the app now reads that person's profile before the first screen. After a reload the karigar's screens stay in Kannada and "Switch role" is still there.
+**Why:** Supabase saves the login in the browser, but the app only read the profile (name, role, language) inside `signInAsDemo`. After a reload it had a login but no profile. Phone browsers often reload tabs, so judges could hit this.
+- **Read once in `main()`**, the same way as the saved language, and passed in through a provider. The `AuthRepository` contract doesn't change, so no screen or fake changes either. Rejected: a new "restore" method in the contract.
+- **Never blocks opening:** if the profile can't be read within 5 seconds (no internet, expired login), the app opens as it did before.
+- **Never the wrong person:** the profile is only used while the saved login has the same user id (the check that was already in `currentProfile`).
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: `loadSavedProfile` and `fetchProfileRow` (shared with `signInAsDemo`); `SupabaseAuthRepository` takes an optional `savedProfile`
+- `app/lib/data/providers.dart`: `savedProfileProvider`, passed to the auth repository
+- `app/lib/main.dart`: loads the saved profile at startup; the first screen opens in that person's language
+- `app/test/data/saved_profile_test.dart` (new, 6 tests): no login, a saved login, a failed or endless request, the same or another user id, and the app starting with a saved karigar login
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516 = 510 + 6 new)
+- **Mutation check:** without passing `savedProfile` to the repository, the app-start test fails. Restored.
+- Release build under `/fairgram/` in the built-in browser, real project: karigar home, reload → still Kannada with Switch role; Switch role → jeweller home in English. No console errors. Not checked on the phone app, which uses the same startup code.
+**Learned:** A web page reload starts the whole app again from `main()`, so anything held only in memory is gone. Only what was saved in the browser (here Supabase's login and the picked language) is still there.
+**Problems:** The first version of the app-start test never finished: it created the Supabase client inside `testWidgets`, which runs on a fake clock. Creating it in `setUp` fixed it.
+
 ### 2026-12-12 21:49 · Hemesh · H6.1 · The release web build works under /fairgram/
 **What:** Built the web app the way GitHub Pages will serve it (release mode, base path `/fairgram/`, real `env.json`), served it locally and opened it in a browser against the real Supabase project. Nothing broke because of release mode or the sub-path, so no code changed.
 **Why:** GitHub Pages serves the app from `/fairgram/`, not from the site root, so a wrong base path would show up there as a blank page or missing fonts. Serving `build/web` at the root would hide that. A folder `build/pages` with a link (junction) `fairgram` → `build/web` gives the same path as Pages, and the link keeps pointing at the newest build. Both are inside the git-ignored `build/` folder.

@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_config.dart';
 import 'fake_repositories.dart';
+import 'models.dart';
 import 'repositories.dart';
 import 'supabase_repositories.dart';
 import 'voice_player.dart';
@@ -36,11 +37,19 @@ final supabaseClientProvider = Provider<SupabaseClient>(
   (ref) => Supabase.instance.client,
 );
 
+/// Who was already logged in when the app started, for example after a page
+/// reload. `main()` overrides it with `loadSavedProfile`'s answer; null
+/// otherwise (and in tests).
+final savedProfileProvider = Provider<Profile?>((ref) => null);
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (ref.watch(useFakeDataProvider)) {
     return FakeAuthRepository(ref.watch(fakeStoreProvider));
   }
-  return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
+  return SupabaseAuthRepository(
+    ref.watch(supabaseClientProvider),
+    savedProfile: ref.watch(savedProfileProvider),
+  );
 });
 
 final jobsRepositoryProvider = Provider<JobsRepository>((ref) {

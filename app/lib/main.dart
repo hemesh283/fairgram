@@ -10,6 +10,7 @@ import 'data/app_config.dart';
 import 'data/language_choice.dart';
 import 'data/models.dart';
 import 'data/providers.dart';
+import 'data/supabase_repositories.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/theme_toggle.dart';
 
@@ -19,10 +20,18 @@ Future<void> main() async {
 
   // Started only with a filled-in env.json; without one the app runs on the
   // fake repositories.
+  Profile? savedProfile;
   if (AppConfig.hasSupabase) {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
+    );
+    // Supabase remembers a login across a page reload or app restart; the
+    // person's name, role and language are read again here.
+    final client = Supabase.instance.client;
+    savedProfile = await loadSavedProfile(
+      client.auth.currentUser?.id,
+      (id) => fetchProfileRow(client, id),
     );
   }
 
@@ -33,7 +42,10 @@ Future<void> main() async {
   // ProviderScope holds every Riverpod provider's value for the whole app.
   runApp(
     ProviderScope(
-      overrides: [savedLanguageProvider.overrideWithValue(savedLanguage)],
+      overrides: [
+        savedLanguageProvider.overrideWithValue(savedLanguage),
+        savedProfileProvider.overrideWithValue(savedProfile),
+      ],
       child: const FairGramApp(),
     ),
   );
@@ -70,6 +82,14 @@ class FairGramApp extends ConsumerStatefulWidget {
 class _FairGramAppState extends ConsumerState<FairGramApp> {
   Locale? _locale;
   GoRouter? _listenedRouter;
+
+  @override
+  void initState() {
+    super.initState();
+    // Someone may be logged in already (a page reload): the first screen
+    // opens in their language.
+    _locale = appLocaleFor(ref.read(authRepositoryProvider).currentProfile);
+  }
 
   void _onRouteChanged() {
     SchedulerBinding.instance.addPostFrameCallback((_) {

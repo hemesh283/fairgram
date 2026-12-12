@@ -356,8 +356,38 @@ class _Reader {
 // The repositories
 // ---------------------------------------------------------------------------
 
+/// The `profiles` row of the person with this user id.
+Future<DbRow> fetchProfileRow(SupabaseClient client, String userId) => client
+    .from('profiles')
+    .select('id, role, name, language')
+    .eq('id', userId)
+    .single();
+
+/// Who is already logged in when the app starts, for example after a page
+/// reload: Supabase keeps the login in the browser or phone, but not the
+/// person's profile. `main()` calls this once, before the first screen.
+///
+/// [userId] is the saved login's user id, null when there is none. Answers
+/// null when nobody is logged in or the profile can't be read in [timeout],
+/// so a bad connection never stops the app from opening.
+Future<Profile?> loadSavedProfile(
+  String? userId,
+  Future<DbRow> Function(String userId) fetchRow, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  if (userId == null) return null;
+  try {
+    return profileFromRow(await fetchRow(userId).timeout(timeout));
+  } catch (_) {
+    return null;
+  }
+}
+
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this.client);
+  /// [savedProfile] is the person who was already logged in when the app
+  /// started (see [loadSavedProfile]), or null.
+  SupabaseAuthRepository(this.client, {Profile? savedProfile})
+    : _profile = savedProfile;
   final SupabaseClient client;
 
   Profile? _profile;
@@ -378,11 +408,7 @@ class SupabaseAuthRepository implements AuthRepository {
       email: email,
       password: password,
     );
-    final row = await client
-        .from('profiles')
-        .select('id, role, name, language')
-        .eq('id', response.user!.id)
-        .single();
+    final row = await fetchProfileRow(client, response.user!.id);
     final profile = profileFromRow(row);
     if (profile.role != role) {
       await signOut();
