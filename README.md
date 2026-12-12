@@ -2,11 +2,11 @@
 
 **Fair to the gram, for both sides of the counter.**
 
-FairGram is a voice-first, two-party gold ledger run by AI agents, for jewellers and the karigars (artisan goldsmiths) who make their jewellery on job-work.
+FairGram is a gold ledger that a jeweller and a karigar (artisan goldsmith) share. Both confirm every entry, AI explains the result in plain words, and entries can be heard aloud in the karigar's language.
 
 > Built for **Tech4Bharat 2026** (GAVS Hackathon) · Theme 2: Jeweltech · Problem 2.2: *Gold given to karigars for job-work is tracked on trust, and disputes follow.*
 >
-> **Status:** idea round. The prototype is built between 23 Nov and 15 Dec 2026 (see [Build plan](#build-plan)).
+> **Status:** working prototype, live on the web and running on Android, with demo data. [What's built](#whats-built) and [what's planned](#whats-planned) are listed separately below.
 
 ---
 
@@ -19,6 +19,8 @@ Best in Chrome. It also works in a phone's browser, with nothing to install.
 1. Tap **Try as Jeweller** to see the shop's side: the gold given out and job A-214.
 2. Tap **Try as Karigar** to see the same job from the artisan's side, in Kannada. **Switch role** changes sides at any time, and the globe button changes the language (English, Kannada, Hindi or Tamil).
 3. **Reset demo**, on the first screen, starts again with a fresh A-214.
+
+To see the whole idea, start from a fresh A-214. As the jeweller, record a return of **47.700 g** pieces and **0.550 g** scrap. As the karigar, confirm everything that is waiting. Then open **Reconcile** on the job.
 
 Everyone who opens the link shares the same two demo accounts, so someone else may be trying or resetting the demo at the same time. Please don't enter real names or business data.
 
@@ -39,121 +41,138 @@ Jewellery ERPs (Tally, OMGOLD, Joolet and others) already have karigar job-work 
 
 ## The idea
 
-**One shared ledger that both parties sign.** Every issue, return and settlement is confirmed by the jeweller *and* the karigar. Nobody edits an entry; corrections are new entries.
+**One shared ledger that both parties sign.** An entry counts only when the jeweller *and* the karigar have confirmed it. Nobody can edit or delete an entry; a mistake is flagged and a new entry is added.
 
-- **Voice-first for the karigar:** he confirms jobs, reports progress and raises disputes with WhatsApp voice notes in Kannada, Hindi, Bengali or Tamil. No app install needed.
-- **Agents do the chasing:** they read scale photos, watch deadlines, reconcile weights, lay out evidence when numbers differ, and request payment.
-- **Fair by design:** settlements need both approvals, the karigar sees his full account across every jeweller he works for, and his verified work record belongs to him.
+## What's built
+
+| Feature | What it does |
+|---|---|
+| **Two-party ledger** | Issues, returns and settlements each need both confirmations. Either side can tap "Something's wrong" and say why |
+| **Exact gold maths** | Loss, agreed allowance and excess, to the milligram |
+| **Tamper check** | Entries are linked by hashes, so a weight changed directly in the database shows up as a warning on the job's timeline |
+| **AI explanation** (Lyzr) | Says in plain words why the balance is what it is |
+| **AI help to settle** (Lyzr) | Sets out both sides and fair options. It never decides |
+| **Listen** (Sarvam AI) | Reads a ledger entry aloud |
+| **Four languages** | Screens, AI help and voice in English, Kannada, Hindi and Tamil |
+| **Web and Android** | One Flutter app for both, with light and dark themes |
+
+**Limits of the prototype:** it has two demo logins and no sign-up yet, it needs an internet connection, and weights are typed in by hand.
+
+## What's planned
+
+None of this is in the app yet:
+
+- **WhatsApp for karigars:** confirm jobs and raise disputes by voice note, with no app to open; phone calls (IVR) and SMS for basic phones
+- **Scale photos:** read the weight from a photo of the scale and keep the photo with the entry
+- **Deadline reminders:** check in before the due date and warn the jeweller early
+- **UPI payment:** a payment request once both sides approve the settlement
+- **Offline use:** record entries without signal and sync later
+- **Bengali**, and sign-up for real shops and karigars
+- **Verified work record:** a history that belongs to the karigar
 
 ## How one job flows
+
+This is the demo job, A-214, as the app runs it today.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant J as Jeweller (Flutter app)
-    participant F as FairGram agents
-    participant K as Karigar (WhatsApp)
-    J->>F: Scale photo: 50.000 g 22K, due 5 Dec, wastage 3%
-    F->>K: Voice note in Kannada reading back the entry
-    K->>F: Confirms by voice
-    F-->>J: Entry locked, signed by both
-    F->>K: Progress check-ins before the due date
-    F-->>J: Early warning if the piece is at risk
-    J->>F: Return: pieces 47.700 g + scrap 0.550 g, with photos
-    F->>F: Weight engine: loss 1.750 g vs allowance 1.500 g
-    F->>J: Excess 0.250 g, with evidence and options
-    F->>K: Same summary, in his language
-    K->>F: Voice note with his explanation
-    J->>F: Approves settlement
-    K->>F: Approves settlement
-    F->>J: UPI payment request for labour charges
-    F-->>K: Job added to his verified work record
+    participant J as Jeweller
+    participant F as FairGram
+    participant K as Karigar
+    J->>F: Issues 50.000 g of 22K, wastage 3%
+    F-->>K: Entry waiting (he can listen to it in Kannada)
+    K->>F: Confirms
+    J->>F: Records the return: pieces 47.700 g, scrap 0.550 g
+    K->>F: Confirms both
+    F-->>J: 0.250 g of 22K more than the agreed wastage
+    F-->>K: The same result, in his language
+    F-->>J: AI explains it and offers fair options
+    J->>F: Proposes a settlement
+    K->>F: Confirms the settlement
+    F-->>J: Settled, signed by both
 ```
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph People
-        J["Jeweller and counter staff<br/>Flutter app, offline-first"]
-        K["Karigar<br/>WhatsApp voice, IVR or SMS"]
+    App["Flutter app<br/>web + Android<br/>screens and weight engine"]
+    subgraph Supabase
+        Auth["Auth<br/>logins"]
+        DB[("Postgres<br/>append-only ledger<br/>and its rules")]
+        Fn["Edge Functions<br/>hold the secret keys"]
     end
-
-    J -->|"jobs, scale photos"| API["Backend API<br/>Supabase Edge Functions"]
-    J --> OCR["On-device OCR<br/>ML Kit"]
-    K <-->|"voice notes, confirmations"| WA["WhatsApp Business<br/>Cloud API"]
-
-    WA <--> AG
-    API <--> AG["Agent layer on Lyzr<br/>Intake, Deadline, Reconcile,<br/>Dispute, Payment"]
-    AG <--> SP["Indic speech<br/>Sarvam AI / Bhashini"]
-    AG -->|"asks for numbers"| ENG["Weight engine<br/>deterministic, milligram precision"]
-    ENG --> DB[("Append-only ledger<br/>Postgres, hash-linked")]
-    API --> DB
-    AG --> UPI["UPI payment request"]
+    Lyzr["Lyzr agents<br/>explain, help settle"]
+    Sarvam["Sarvam AI<br/>voice"]
+    App --> Auth
+    App --> DB
+    App --> Fn
+    Fn --> DB
+    Fn --> Lyzr
+    Fn --> Sarvam
 ```
 
-### The agents
+The rules live in the database, so a modified app can't get around them. Each person sees only their own jobs (row level security). The Lyzr and Sarvam keys stay on the server.
+
+### The AI agents
 
 | Agent | Job | Never does |
 |---|---|---|
-| **Intake** | Turns a scale photo or voice note into a draft entry for both sides to confirm | Write an entry without both confirmations |
-| **Deadline** | Ties each job to the customer's occasion date, checks in by voice, warns the jeweller days ahead | Change a due date on its own |
-| **Reconcile** | Runs the weight engine and explains the result in plain language | Compute a weight itself |
-| **Dispute** | Shows both versions side by side with photos, timestamps and past wastage norms; proposes options | Decide who is right |
-| **Payment** | Sends a UPI request once both approve; follows up until paid | Move money without both approvals |
+| **Reconcile** (built) | Explains the balance in plain language | Calculate a weight |
+| **Dispute** (built) | Shows both sides and suggests fair options | Decide who is right |
+| **Intake** (planned) | Turns a scale photo or voice note into a draft entry | Write an entry without both confirmations |
+| **Deadline** (planned) | Checks in before the due date and warns the jeweller | Change a due date |
+| **Payment** (planned) | Sends a UPI request once both approve | Move money without both approvals |
 
 ### The one rule: AI never does the arithmetic
 
-Language models are good at reading messy input and explaining things, and bad at exact arithmetic. So every number comes from a small deterministic engine:
+Language models are good at explaining things and bad at exact arithmetic. So every number comes from a small weight engine in the app and the same formulas in the database:
 
-- Weights are stored as **integer milligrams** and purity as **parts per thousand** (22K = 916), so no floating-point error.
-- Everything is reconciled in **fine gold**: `fine = gross_weight × purity / 1000`.
-- `loss = issued − (finished pieces + scrap returned)`, with stone weight deducted from pieces.
-- `excess = loss − agreed wastage allowance`. Only the excess goes to settlement.
+- Weights are stored as **whole milligrams** and purity as **parts per thousand** (22K = 916), so there is no floating-point error.
+- Everything is reconciled in **fine gold**: `fine = (gross weight − stones) × purity / 1000`.
+- `loss = issued − (pieces + scrap returned)`
+- `allowance = issued × agreed wastage`
+- `excess = loss − allowance`, or zero when the loss is within the allowance. Only the excess needs settling.
+
+If an agent's reply contains a decimal number it wasn't given, the server refuses the reply.
 
 ### Ledger design
 
-Each entry (issue, return, adjustment, settlement, payment) is append-only and carries:
+Entries are append-only. Each one carries:
 
-- job, karigar and jeweller ids
-- gross weight (mg), purity, fine weight (mg)
-- photo of the scale reading and a timestamp
-- jeweller confirmation and karigar confirmation, each with time and channel (app, WhatsApp, IVR)
-- `prev_hash` and `hash`, which link each entry to the one before it, so no one can quietly rewrite history
+- its job, its number and who added it
+- gross weight and stone weight (mg), purity, fine weight (mg)
+- the time it was saved
+- `prev_hash` and `hash`, which link it to the entry before it
 
-## Built for Bharat
+Each side's decision (confirmed, or flagged with a comment) is saved separately with its time.
 
-- Works on low-cost Android phones and patchy signal: the app is offline-first and syncs later.
-- Karigars need nothing installed: WhatsApp first, with IVR and SMS for basic phones.
-- Voice in Kannada, Hindi, Bengali and Tamil, and screens that read aloud.
+## Tech stack
 
-## Tech stack (planned)
+| Layer | Used today | Planned |
+|---|---|---|
+| App | Flutter (web and Android) | Offline storage |
+| Backend | Supabase: Postgres, Auth, Edge Functions | |
+| AI agents | Lyzr | Intake, deadline and payment agents |
+| Voice | Sarvam AI, text to speech | Speech to text for voice notes |
+| Scale photos | | Google ML Kit |
+| Messaging | | WhatsApp Business Cloud API, IVR, SMS |
+| Payments | | UPI payment requests |
+| Tests and publishing | GitHub Actions, GitHub Pages | |
 
-| Layer | Choice |
-|---|---|
-| Jeweller app | Flutter (Android), on-device SQLite (drift) |
-| Backend | Supabase: Postgres + Edge Functions |
-| Agents | Lyzr (hackathon credits) |
-| Speech | Sarvam AI / Bhashini (Indic speech-to-text and text-to-speech) |
-| Vision | Google ML Kit text recognition for scale displays |
-| Messaging | WhatsApp Business Cloud API; IVR/SMS fallback |
-| Payments | UPI intent links / payment requests |
-
-## Business model
+## Business model (planned)
 
 - **Karigar:** free, always.
 - **Shop:** ₹499/month, up to 15 karigars.
 - **Manufacturer:** ₹1,499/month, unlimited karigars and counters.
 
-Each karigar works for several jewellers, so every karigar onboarded brings in the next shop. Later revenue: credit partners using verified work records (with the karigar's consent), refiner scrap tracking, and a HUID and stock module.
+Each karigar works for several jewellers, so every karigar onboarded can bring in the next shop. Possible later revenue: credit partners using verified work records (with the karigar's consent), refiner scrap tracking, and a HUID and stock module.
 
-## Build plan
+## More about the project
 
-| Dates | Milestone |
-|---|---|
-| 23 – 30 Nov | Flutter app, weight engine, issue / return / confirm flows, offline sync |
-| 1 – 7 Dec | Kannada and Hindi voice, scale-photo reading, WhatsApp confirmations |
-| 8 – 15 Dec | Deadline, reconcile, dispute and payment agents; pilot with one shop; demo script |
+- [Build log](docs/BUILD_LOG.md): every step, with why it was done and how it was checked
+- [Project overview](docs/PROJECT_OVERVIEW.md): the plan as of 8 December
 
 ## Team
 

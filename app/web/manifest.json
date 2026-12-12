@@ -1,11 +1,11 @@
 {
-    "name": "fairgram",
-    "short_name": "fairgram",
+    "name": "FairGram",
+    "short_name": "FairGram",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#111113",
+    "theme_color": "#111113",
+    "description": "FairGram is a shared gold ledger where a jeweller and a karigar both confirm every gram given and returned.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -6,6 +6,68 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 23:24 · Hemesh · H6.4 · Page title, link preview and FairGram icons for the web app
+**What:** The web page no longer has Flutter's default details. It has a proper title and description, tags for link previews, FairGram's name and dark colours in the manifest, and the gold coin mark as favicon and app icons.
+**Why:** Judges may see the link in a chat or a browser tab before they open it, and it said "A new Flutter project" with Flutter's blue logo.
+- **Icons from the app's own mark:** `FairGramMark` is drawn in code, so there was no image to copy. A temporary Flutter test drew that widget in the dark theme and saved the PNGs, then was deleted. Redrawing it in an image editor was rejected: it could differ from the app.
+- **Two kinds of icon:** the favicon and normal icons are the coin on a transparent background. The "maskable" ones have the coin at 70% of the width on the dark background, because Android cuts icons into circles or other shapes.
+- **iPhone home screen icon:** now uses the maskable one, because iPhones don't support see-through icons.
+- **Link preview image:** besides `og:title` and `og:description`, added `og:image` (the 512 px dark icon), `og:url`, `og:type` and `og:site_name`, so previews can show a picture.
+- **Manifest colours:** `#111113`, the dark theme's `surface`, for both background and theme.
+**Files:**
+- `app/web/index.html`: title, description, link preview tags, iPhone name and icon
+- `app/web/manifest.json`: name, short name, description, colours
+- `app/web/favicon.png` (now 48 px, was 16 px) and `app/web/icons/Icon-192.png`, `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`: the FairGram mark
+- `docs/BUILD_LOG.md`: this entry. The README entry below, not committed yet, was renamed from H6.4 to H6.3b because this task is H6.4.
+**How to check:**
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516)
+- `flutter build web --release --base-href /fairgram/ --dart-define-from-file=env.json`: "√ Built build\web". Served under `/fairgram/` in the built-in browser: title, description, preview tags and manifest values are right, all four manifest icons load, no console errors.
+- The icons were looked at on light and dark backgrounds, the favicon at 16, 32 and 48 px, and the maskable one cut to a circle.
+- **Not checked yet:** a real link preview. Chat apps read the live page, so that works only after the merge.
+**Learned:** Link previews are made by a program that reads only `index.html` and doesn't run the app. So the preview text must be in that file, with full web addresses.
+**Problems:** The tab shows the long title only while the app loads. Then it becomes "FairGram", because the app sets its own title (`appTitle` in the `.arb` files). Left as it is: search results and link previews use the long one.
+
+### 2026-12-12 23:12 · Hemesh · H6.3b · README says what is built and what is only planned
+**What:** Rewrote the README to match the app. It now says "working prototype", lists what's built, the prototype's limits and what's planned in separate sections, and shows the real job flow and architecture. The old text described WhatsApp, scale photos, offline use, deadline reminders and UPI payments as if they worked today.
+**Why:** Judges may read the README next to the live demo, so it must not promise anything the app doesn't do. The planned features stay, clearly marked, because they are part of the idea.
+- **Agents:** only Reconcile and Dispute are marked as built; Intake, Deadline and Payment as planned.
+- **Removed:** the old build plan table (its dates are over) and the claims of a photo and a WhatsApp/IVR channel on each entry. The database has columns for them, but the app doesn't use them.
+- **Unchanged:** the problem section, the prices and the team list.
+**Files:**
+- `README.md`: rewritten (shared file; edited at Hemesh's request)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- A search of `app/lib`, `pubspec.yaml`, the Edge Functions and the migrations for WhatsApp, ML Kit, offline storage, UPI and camera code finds only an unused `whatsapp`/`ivr` value in the database's channel type.
+- The formulas match `weight_engine.dart` and the `job_balances` view; the "refuses the reply" sentence matches `numbersNotGiven` in `supabase/functions/_shared/`.
+- Both diagrams drawn with Mermaid in the built-in browser without errors. The linked files exist.
+- No code changed, so the app tests were not run again.
+**Learned:** GitHub draws a `mermaid` code block as a diagram, so the architecture can be kept as text next to the code.
+**Problems:** —
+
+### 2026-12-12 23:10 · Hemesh · H6.3 · The web app is live on GitHub Pages
+**What:** FairGram is live at https://hemesh283.github.io/fairgram/. Hemesh merged `hemesh` into `main`, "Deploy web" built and published the app, and Hemesh then went through the H6.3 checklist on the live link and reported "All okay". H6's done-when ("The public link works in an incognito window") is met.
+**Why:** Only the real link shows that the GitHub secrets, the `/fairgram/` path, Supabase, Lyzr and Sarvam all work together from a public web address.
+**Hand test (the H6.3 checklist, for Chrome incognito and then the phone's browser):**
+- Reset demo, and login as both roles with Switch role
+- theme switch, language switch, Listen in Kannada
+- karigar confirms the issue; a wrong return of 47.500 g is flagged; 47.700 g pieces and 0.550 g scrap are returned and confirmed
+- Reconcile shows 0.250 g of 22K excess; explanation and Help us settle in English and Tamil
+- settlement proposed by the jeweller and confirmed by the karigar
+- a page reload keeps the login and Switch role
+
+Hemesh reported the whole checklist as okay, without a separate result for each line or device.
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed in H6.3)
+**How to check:**
+- Actions: "Deploy web" on `main` (1dae9de) completed with success, and so did CI on the same commit.
+- Checked by Claude Code: the live page, `main.dart.js`, the font list and the Tamil font answer 200; `/fairgram/env.json` answers 404 (the file itself isn't published); the login screen opens with no console errors.
+- The rest is the hand test above, reported by Hemesh.
+**Still to do:**
+- Before judging: log in as both demo roles on the live link, then tap Reset demo so judges start with a fresh A-214.
+- Every merge into `main` publishes again, so near the deadline merge only what has been tested.
+**Learned:** Merging into `main` is now also releasing: the workflow puts whatever is on `main` in front of the public a few minutes later.
+**Problems:** None reported.
+
 ### 2026-12-12 22:48 · Hemesh · H6.2 · Workflow that publishes the web app to GitHub Pages
 **What:** A new GitHub Actions workflow, "Deploy web", builds the Flutter web app on every push to `main` (or by hand) and publishes it at https://hemesh283.github.io/fairgram/. The README has the live link and a "Try it" section. Nothing is live yet: that's H6.3, after the merge into `main`.
 **Why:**
