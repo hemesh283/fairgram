@@ -6,6 +6,78 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-12 22:48 · Hemesh · H6.2 · Workflow that publishes the web app to GitHub Pages
+**What:** A new GitHub Actions workflow, "Deploy web", builds the Flutter web app on every push to `main` (or by hand) and publishes it at https://hemesh283.github.io/fairgram/. The README has the live link and a "Try it" section. Nothing is live yet: that's H6.3, after the merge into `main`.
+**Why:**
+- **`env.json` from GitHub secrets:** the file is git-ignored, so the workflow writes it from six Actions secrets. It prints only the names of missing ones. If one is missing the build stops; otherwise the app would go live on fake data without anyone noticing.
+- **Small permissions:** the build job can only read the code. Only the deploy job has `pages: write` and `id-token: write`. Started by hand on another branch, it does nothing: only `main` goes live.
+- **One deploy at a time** (concurrency group `pages`): a running deploy finishes, and only the newest one waits.
+- **Not tied to CI:** Deploy web and CI both start on a push to `main`, and neither waits for the other. Merge only when the pull request's CI is green.
+
+**Security: what the public web app gives away.** The web build contains the publishable key and both demo passwords. Anyone who opens the link can read them in `main.dart.js`; keeping them in GitHub secrets only keeps them out of the code and the logs. Why that's acceptable for the demo:
+- The publishable key is made to be public. Row level security decides what each login can see.
+- The demo accounts can only see their own pair's data, and nobody can change or delete ledger entries or confirmations.
+- Reset demo gives a fresh A-214 at any time.
+- The service_role, Lyzr and Sarvam keys are not in the app. They stay in Supabase's Edge Function secrets.
+
+**The demo accounts must never hold real data:** no real names, phone numbers, weights or business details.
+
+What this does not protect against:
+- **Sign-ups:** if sign-ups are on in Supabase, a stranger can register as a jeweller and link themselves to the demo karigar. Turn new sign-ups off in the Authentication settings.
+- **Demo passwords:** someone logged in as a demo account may be able to change its password, which would lock everyone out. Test both logins shortly before judging; if one fails, set the password back in Supabase.
+- **Demo names:** a demo login can change its own name, and Reset demo doesn't put it back.
+- **Credits:** our functions have no usage limit, so a visitor could use up the Lyzr or Sarvam credits.
+- **Shared demo:** everyone uses the same two accounts, so one visitor's Reset demo archives the job another is looking at.
+**Files:**
+- `.github/workflows/deploy-web.yml` (new): the build and deploy jobs
+- `README.md`: the live link and "Try it" (shared file; edited at Hemesh's request)
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- The workflow file parses as YAML, and its secret names match `app/env.example.json`.
+- The `env.json` step was run on Hemesh's PC with dummy values: the file holds exactly the values given (including quotes, `$` and `\`), and none were printed. With two left empty it stopped with "Missing GitHub Actions secrets: SUPABASE_URL, DEMO_KARIGAR_EMAIL".
+- The build command is the one checked in H6.1.
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516; no app code changed).
+- **Not run yet:** the workflow itself. It can only run on GitHub, from `main` (H6.3).
+**Learned:** A GitHub secret is hidden in the code and the logs, but a value built into a web app is public, because the browser downloads the whole app. Only values that are safe to publish may go into `env.json`.
+**Problems:** —
+
+### 2026-12-12 22:08 · Hemesh · H6.1b · A page reload keeps the person's language and Switch role
+**What:** Fixed the reload problem found in H6.1. When the app starts and Supabase still has a saved login, the app now reads that person's profile before the first screen. After a reload the karigar's screens stay in Kannada and "Switch role" is still there.
+**Why:** Supabase saves the login in the browser, but the app only read the profile (name, role, language) inside `signInAsDemo`. After a reload it had a login but no profile. Phone browsers often reload tabs, so judges could hit this.
+- **Read once in `main()`**, the same way as the saved language, and passed in through a provider. The `AuthRepository` contract doesn't change, so no screen or fake changes either. Rejected: a new "restore" method in the contract.
+- **Never blocks opening:** if the profile can't be read within 5 seconds (no internet, expired login), the app opens as it did before.
+- **Never the wrong person:** the profile is only used while the saved login has the same user id (the check that was already in `currentProfile`).
+**Files:**
+- `app/lib/data/supabase_repositories.dart`: `loadSavedProfile` and `fetchProfileRow` (shared with `signInAsDemo`); `SupabaseAuthRepository` takes an optional `savedProfile`
+- `app/lib/data/providers.dart`: `savedProfileProvider`, passed to the auth repository
+- `app/lib/main.dart`: loads the saved profile at startup; the first screen opens in that person's language
+- `app/test/data/saved_profile_test.dart` (new, 6 tests): no login, a saved login, a failed or endless request, the same or another user id, and the app starting with a saved karigar login
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516 = 510 + 6 new)
+- **Mutation check:** without passing `savedProfile` to the repository, the app-start test fails. Restored.
+- Release build under `/fairgram/` in the built-in browser, real project: karigar home, reload → still Kannada with Switch role; Switch role → jeweller home in English. No console errors. Not checked on the phone app, which uses the same startup code.
+**Learned:** A web page reload starts the whole app again from `main()`, so anything held only in memory is gone. Only what was saved in the browser (here Supabase's login and the picked language) is still there.
+**Problems:** The first version of the app-start test never finished: it created the Supabase client inside `testWidgets`, which runs on a fake clock. Creating it in `setUp` fixed it.
+
+### 2026-12-12 21:49 · Hemesh · H6.1 · The release web build works under /fairgram/
+**What:** Built the web app the way GitHub Pages will serve it (release mode, base path `/fairgram/`, real `env.json`), served it locally and opened it in a browser against the real Supabase project. Nothing broke because of release mode or the sub-path, so no code changed.
+**Why:** GitHub Pages serves the app from `/fairgram/`, not from the site root, so a wrong base path would show up there as a blank page or missing fonts. Serving `build/web` at the root would hide that. A folder `build/pages` with a link (junction) `fairgram` → `build/web` gives the same path as Pages, and the link keeps pointing at the newest build. Both are inside the git-ignored `build/` folder.
+**Files:**
+- `docs/BUILD_LOG.md`: this entry (no code changed)
+**How to check:**
+- `flutter build web --release --base-href /fairgram/ --dart-define-from-file=env.json`: "√ Built build\web". `index.html` has `<base href="/fairgram/">`.
+- `python -m http.server 8080 --bind 127.0.0.1 --directory build/pages`, then http://localhost:8080/fairgram/ in the built-in browser:
+  - `main.dart.js`, the icon fonts, Inter and the Kannada, Devanagari and Tamil fonts all load from `/fairgram/…` with 200
+  - Try as Jeweller and Try as Karigar log in to the real project and show A-214; the karigar home is in Kannada with the right letters
+  - the A-214 timeline opens, and the browser's Back returns to the home screen
+  - no errors in the browser console
+- **Hash URLs, no 404 page needed:** screens are at `/fairgram/#/jeweller` and `/fairgram/#/karigar`. The server only ever sees `/fairgram/`, and a reload on both home screens came back to the same screen.
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (510).
+- **Not tried in this step:** Reset demo, return / flag / settle, AI help and Listen on the web build (they change the demo data or use credits). They are in the H6.3 checklist.
+**Learned:** The part of a web address after `#` is never sent to the server; only the app in the browser reads it. That is why a plain file host like GitHub Pages can serve every screen from one `index.html`.
+**Problems:** Found, not fixed (it isn't caused by release mode or the path): after a page reload the Supabase login is kept, but the app forgets the profile, because `SupabaseAuthRepository` only loads it in `signInAsDemo`. The jobs still load, but "Switch role" disappears, and the karigar's screens go from Kannada to the browser's language. Log out, or opening the link again and picking a demo role, puts it right.
+
 ### 2026-12-12 01:20 · Hemesh · H5.3 · Voice works on the phone against the real project
 **What:** H5 checked end to end. Hemesh ran the voice-bucket migration in the SQL Editor, set `SARVAM_API_KEY` as a Supabase secret himself, and deployed `read-aloud` with `npx supabase functions deploy read-aloud --use-api`. Then he ran the app on his phone (`flutter run --dart-define-from-file=env.json`) as the karigar and listened to the A-214 issue entry. He reported that it "works perfectly as intended". H5's done-when ("The karigar hears the A-214 issue entry in Kannada") is met.
 **Why:** The tests in H5.1 and H5.2 use a fake Sarvam, a fake bucket and a fake player. Only the real project and a real phone show that the key, the model, the speakers, the private bucket, the signed link and Android playback all work together.
