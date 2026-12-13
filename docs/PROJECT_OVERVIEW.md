@@ -1,8 +1,10 @@
 # FairGram: project overview
 
+> **Snapshot from 8 December 2026.** This was the plan and status when the build started. For what is built now, see the [README](../README.md); for every step since, see the [build log](BUILD_LOG.md).
+
 **Fair to the gram, for both sides of the counter.**
 Team Igniteex (Sri Krishna College of Engineering and Technology) · Tech4Bharat 2026 · Theme 2 Jeweltech · Problem 2.2
-Status as of 8 Dec 2026. Prototype due 13 Dec 2026.
+Status as of 8 Dec 2026. Prototype due 15 Dec 2026.
 
 ## 1. The problem
 
@@ -66,7 +68,7 @@ flowchart LR
 | Weight engine: parsing, fine gold, allowance, excess | ✅ | 89 automated tests; demo numbers exact |
 | Database: tables, append-only ledger, hash chain, two-party agreement, balances, privacy rules, demo data | ✅ | 7 database test files covering the demo numbers, append-only, outsiders blocked, adjustments and tamper detection |
 | CI: all tests run on GitHub for every change | ✅ | `.github/workflows/ci.yml` |
-| Supabase project live with demo data | [status] | |
+| Supabase project live with demo data | ✅ | Done 9 Dec: job A-214 in the live database |
 | App screens after login | ⬜ | Starting 9 Dec |
 | AI (Lyzr) and voice (Sarvam) | ⬜ | 10–11 Dec |
 | Web link for judges | ⬜ | 11 Dec |
@@ -107,9 +109,9 @@ If time runs short, we cut in this order: dispute help, web link, voice. The cor
 |---|---|
 | Hemesh Prasad S | Lead developer: backend, data layer, AI integration, integration |
 | Karthik S | App screens |
-| Jenosh Immanuvel C | [role: research, interviews, deck?] |
+| Jenosh Immanuvel C | Field research: interviews with jewellers and karigars |
 
-User research: [status of interviews with jewellers and karigars]
+User research: Jenosh carried out the field interviews, using the [field interview guide](FIELD_INTERVIEW_GUIDE.md).
 
 ## 8. How we use AI to build
 

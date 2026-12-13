@@ -175,11 +175,12 @@ Each karigar works for several jewellers, so every karigar onboarded can bring i
 
 - [Build log](docs/BUILD_LOG.md): every step, with why it was done and how it was checked
 - [Project overview](docs/PROJECT_OVERVIEW.md): the plan as of 8 December
+- [Field interview guide](docs/FIELD_INTERVIEW_GUIDE.md): the questions we asked jewellers and karigars
 
 ## Team
 
 Team Igniteex · Sri Krishna College of Engineering and Technology
 
 - Hemesh Prasad S: Team Lead & Developer
-- Karthik S: Research
-- Jenosh Immanuvel C: Research
+- Karthik S: App screens
+- Jenosh Immanuvel C: Field research

@@ -1,5 +1,7 @@
 # FairGram progress log
 
+> **Archived.** This log was only kept for the first days (3 Dec). From 4 Dec onwards, every step is recorded in [BUILD_LOG.md](BUILD_LOG.md).
+
 Updated at the end of every day (see the end-of-day prompt). Newest day first. Keep each day under 15 lines.
 
 ## 3 Dec 2026 (Day 1 app work, done a day early)

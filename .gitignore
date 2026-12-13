@@ -2,3 +2,6 @@
 .env
 *.env
 env.json
+
+# Editor and IDE settings (Android Studio, IntelliJ)
+.idea/

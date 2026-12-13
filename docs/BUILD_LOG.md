@@ -6,6 +6,23 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-13 16:20 · Hemesh · R1 · Repo tidy-up before the v1.0.0 release
+**What:** Docs-only clean-up from a pre-release review of the whole repo. Android Studio's `.idea/` settings are no longer tracked; the README credits each team member's real role; the empty interview template at the root became `docs/FIELD_INTERVIEW_GUIDE.md` (questions and template only); placeholders in the project overview are filled; the old progress log is marked archived.
+**Why:** Judges will read the repo. Editor files, an empty summary table and `[status]` placeholders look unfinished, and the README listed Karthik as "Research" although he built the app screens.
+- **Rejected:** deleting `docs/PROJECT_OVERVIEW.md` and `docs/PROGRESS.md`. They are history; a note at the top now says what they are and where the current status is.
+- The AI usage page (AI_USAGE.md and a README section) is drafted but deliberately **not** included until our mentor has reviewed it.
+**Files:**
+- `.gitignore`: ignores `.idea/`
+- `.idea/` (8 files): removed from Git only; they stay on Hemesh's PC
+- `README.md`: Team roles (Karthik: App screens; Jenosh: Field research) and a link to the interview guide
+- `Field Interviews.md` → `docs/FIELD_INTERVIEW_GUIDE.md`: same questions and template, retitled, without the empty summary table
+- `docs/PROJECT_OVERVIEW.md`: a "snapshot from 8 December" note, Supabase status, Jenosh's role, the research line, and the prototype deadline corrected to 15 Dec
+- `docs/PROGRESS.md`: marked archived, pointing to this log
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** No code changed, so the app and its tests are unaffected. Secret scan of every commit on every branch: nothing found. After the commit, `git ls-files .idea` prints nothing.
+**Learned:** `git rm --cached` stops Git tracking a file without deleting it from your PC; the `.gitignore` line then keeps it from coming back.
+**Problems:** —
+
 ### 2026-12-13 15:50 · Hemesh · H7.3b · Final 1.0.0 APK tested on a phone; download link in the README
 **What:** Hemesh deployed the `read-aloud` fix, rebuilt the APK with the border fix, installed it on his phone and reported "it's all good". The README's "Try it" section now has the APK's download link next to the web link. The GitHub Release itself is made by Hemesh on github.com after the merge, so the link works only from then on.
 **Why:**
