@@ -6,6 +6,39 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-13 15:18 · Hemesh · H7.3a · Fixes from the phone test: settlement voice and the result card's border
+**What:** Hemesh installed the 1.0.0 APK on a Samsung S22 (Android 15, One UI 7) and went through the H7.3 checklist. Everything worked as intended except two bugs, fixed here:
+- **Listen on a settlement** said "settlement of 0 rupees" when the choice was "Karigar returns extra gold". It now says what was chosen, in all four languages.
+- **The gold border** of the result card on Reconcile disappeared at the rounded top corners. It now goes all the way round.
+**Why:**
+- **Voice:** the sentence only used the entry's rupee amount, which is 0 for every choice except "Deduct value from labour". The app already saves the choice at the start of the settlement's note, so the function reads it from there. No database change.
+  - **The weight is not spoken.** A settlement entry doesn't store one, and working it out in the function would break the rule that gold is calculated only in the weight engine and `job_balances`.
+  - **A written reason is not read out.** It can be in any language, and the voice speaks only one. The voice says the reason is in the app.
+  - A settlement without a known choice is still read as before, with its rupees.
+- **Border:** the coloured band was painted over the border at the corners. The border is now drawn on top (`foregroundDecoration`).
+**Files:**
+- `supabase/functions/read-aloud/speech.ts`: the settlement sentences and `settlementChoiceOf`
+- `supabase/functions/read-aloud/index.ts`: reads the entry's note for the choice
+- `supabase/functions/read-aloud/read_aloud_test.ts`: 2 new tests
+- `app/lib/features/reconcile/reconcile_screen.dart`: the border
+- `app/test/features/reconcile/reconcile_redesign_test.dart`: 1 new test that looks at the painted pixels of all four corners
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `npx deno test supabase/functions/`: "ok | 66 passed | 0 failed" (64 + 2 new). `npx deno check` on `read-aloud/index.ts`: no errors.
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (517 = 516 + 1 new)
+- **Mutation check:** with the old border back, the new test fails at "top left". Restored.
+- **Installing on the phone:** from Google Drive, after allowing Drive to install apps. Play Protect offered to scan the app because it hadn't seen it before, said it looks safe, and it installed.
+- **Not done yet:** deploying `read-aloud`, hearing the new sentences, and a new APK. The APK recorded in H7.2 still has the old border, so it must not be published.
+**To check (Jenosh, Kannada text):**
+- "ಇತ್ಯರ್ಥ, ಕಾರಿಗರ್ ಹೆಚ್ಚುವರಿ ಚಿನ್ನವನ್ನು ಜ್ಯುವೆಲರ್‌ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತಾರೆ." (the karigar will return the extra gold to the jeweller)
+- "ಇತ್ಯರ್ಥ, ಕೂಲಿಯಿಂದ … ರೂಪಾಯಿ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ." (… rupees will be deducted from the labour payment)
+- "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ. ಕಾರಣವನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ." (the extra loss is accepted; the reason is written in the app)
+- "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟ ಇಲ್ಲ. ಏನೂ ಬಾಕಿ ಇಲ್ಲ." (there is no extra loss; nothing is owed)
+
+The new Hindi and Tamil sentences also need a reader who speaks them.
+**Learned:** `decoration` is painted behind a widget's content and `foregroundDecoration` in front of it.
+**Problems:** Hemesh asked why the AI help says "18 other jobs". They are the A-214s hidden by earlier Reset demo runs: `otherJobsWastageBp` counts archived jobs too, as decided in H4. Not changed in this step.
+
 ### 2026-12-12 23:50 · Hemesh · H7.2 · Release APK built (1.0.0, one file for any phone)
 **What:** Hemesh built the release APK in his own terminal, and the file was then checked from here: the right name, ID and version, signed, and it contains the code for every common phone type. It hasn't been installed on a phone yet; that's H7.3.
 **Why:**

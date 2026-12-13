@@ -19,6 +19,29 @@ export type EntryKind =
 
 export type Role = "jeweller" | "karigar";
 
+/**
+ * The settlement choices, named as the app writes them at the start of a
+ * settlement's note: "karigarReturnsGold" or "acceptWithReason: the reason"
+ * (settlementNote in app/lib/data/supabase_repositories.dart).
+ */
+export const SETTLEMENT_CHOICES = [
+  "karigarReturnsGold",
+  "deductFromLabour",
+  "acceptWithReason",
+  "noExcess",
+] as const;
+
+export type SettlementChoice = typeof SETTLEMENT_CHOICES[number];
+
+/** The choice a settlement's note starts with, or null when it has none. */
+export function settlementChoiceOf(
+  note: string | null,
+): SettlementChoice | null {
+  return SETTLEMENT_CHOICES.find((c) =>
+    note === c || note?.startsWith(`${c}: `)
+  ) ?? null;
+}
+
 /** One entry as the caller sees it (all whole numbers from the database). */
 export type EntryFacts = {
   entryNo: number;
@@ -28,6 +51,8 @@ export type EntryFacts = {
   stoneMg: number;
   purityPpt: number | null;
   amountPaise: number | null;
+  /** What was chosen, for a settlement; null for every other kind. */
+  settlementChoice: SettlementChoice | null;
   /** From the entry_status view. */
   status: "pending" | "agreed" | "flagged";
   /** Who is asking. */
@@ -67,6 +92,13 @@ type Words = {
   returnScrap(g: string, p: string): string;
   adjustment(g: string, p: string): string;
   settlement(r: string): string;
+  settled: {
+    karigarReturnsGold: string;
+    deductFromLabour(r: string): string;
+    /** The reason itself is not read: it can be in any language. */
+    acceptWithReason: string;
+    noExcess: string;
+  };
   payment(r: string): string;
   agreed: string;
   flagged: string;
@@ -85,6 +117,15 @@ const WORDS: Record<Language, Words> = {
     adjustment: (g, p) =>
       `correction to an earlier entry, ${g} grams of ${p} gold.`,
     settlement: (r) => `settlement of ${r} rupees.`,
+    settled: {
+      karigarReturnsGold:
+        "settlement, the karigar will return the extra gold to the jeweller.",
+      deductFromLabour: (r) =>
+        `settlement, ${r} rupees will be deducted from the labour payment.`,
+      acceptWithReason:
+        "settlement, the extra loss is accepted. The reason is written in the app.",
+      noExcess: "settlement, there is no extra loss. Nothing is owed.",
+    },
     payment: (r) => `labour payment of ${r} rupees.`,
     agreed: "Confirmed by both.",
     flagged: "Marked as wrong.",
@@ -103,6 +144,13 @@ const WORDS: Record<Language, Words> = {
     returnScrap: (g, p) => `${p} ತುಣುಕು ${g} ಗ್ರಾಂ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ.`,
     adjustment: (g, p) => `ಹಿಂದಿನ ನಮೂದಿಗೆ ತಿದ್ದುಪಡಿ, ${p} ಚಿನ್ನ ${g} ಗ್ರಾಂ.`,
     settlement: (r) => `${r} ರೂಪಾಯಿಗೆ ಇತ್ಯರ್ಥ.`,
+    settled: {
+      karigarReturnsGold: "ಇತ್ಯರ್ಥ, ಕಾರಿಗರ್ ಹೆಚ್ಚುವರಿ ಚಿನ್ನವನ್ನು ಜ್ಯುವೆಲರ್‌ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತಾರೆ.",
+      deductFromLabour: (r) => `ಇತ್ಯರ್ಥ, ಕೂಲಿಯಿಂದ ${r} ರೂಪಾಯಿ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ.`,
+      acceptWithReason:
+        "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ. ಕಾರಣವನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ.",
+      noExcess: "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟ ಇಲ್ಲ. ಏನೂ ಬಾಕಿ ಇಲ್ಲ.",
+    },
     payment: (r) => `${r} ರೂಪಾಯಿ ಕೂಲಿ ಪಾವತಿ.`,
     agreed: "ಇಬ್ಬರೂ ಒಪ್ಪಿದ್ದಾರೆ.",
     flagged: "ತಪ್ಪು ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
@@ -121,6 +169,13 @@ const WORDS: Record<Language, Words> = {
     returnScrap: (g, p) => `${g} ग्राम ${p} की छीलन वापस मिली।`,
     adjustment: (g, p) => `पिछली प्रविष्टि में सुधार, ${g} ग्राम ${p} सोना।`,
     settlement: (r) => `${r} रुपये में निपटान।`,
+    settled: {
+      karigarReturnsGold: "निपटान, कारीगर अतिरिक्त सोना ज्वैलर को लौटाएगा।",
+      deductFromLabour: (r) => `निपटान, मज़दूरी से ${r} रुपये काटे जाएँगे।`,
+      acceptWithReason:
+        "निपटान, अतिरिक्त नुकसान स्वीकार किया गया है। कारण ऐप में लिखा है।",
+      noExcess: "निपटान, कोई अतिरिक्त नुकसान नहीं है। कुछ भी बकाया नहीं है।",
+    },
     payment: (r) => `${r} रुपये मज़दूरी का भुगतान।`,
     agreed: "दोनों ने पुष्टि की है।",
     flagged: "गलत के रूप में चिह्नित है।",
@@ -139,6 +194,14 @@ const WORDS: Record<Language, Words> = {
     returnScrap: (g, p) => `${p} கழிவு ${g} கிராம் திரும்ப வந்தது.`,
     adjustment: (g, p) => `முந்தைய பதிவுக்குத் திருத்தம், ${p} தங்கம் ${g} கிராம்.`,
     settlement: (r) => `${r} ரூபாய்க்குத் தீர்வு.`,
+    settled: {
+      karigarReturnsGold:
+        "தீர்வு, பொற்கொல்லர் கூடுதல் தங்கத்தை நகைக்கடைக்காரரிடம் திருப்பித் தருவார்.",
+      deductFromLabour: (r) => `தீர்வு, கூலியிலிருந்து ${r} ரூபாய் கழிக்கப்படும்.`,
+      acceptWithReason:
+        "தீர்வு, கூடுதல் இழப்பு ஏற்றுக்கொள்ளப்பட்டது. காரணம் செயலியில் எழுதப்பட்டுள்ளது.",
+      noExcess: "தீர்வு, கூடுதல் இழப்பு இல்லை. எதுவும் பாக்கி இல்லை.",
+    },
     payment: (r) => `${r} ரூபாய் கூலி செலுத்தப்பட்டது.`,
     agreed: "இருவரும் ஒப்புக்கொண்டனர்.",
     flagged: "தவறு எனக் குறிக்கப்பட்டது.",
@@ -178,7 +241,12 @@ export function sentence(e: EntryFacts, language: Language): string {
       body = w.adjustment(grams(), purity());
       break;
     case "settlement":
-      body = w.settlement(rupees());
+      // What was agreed, not just an amount: most choices have no rupees.
+      body = e.settlementChoice === null
+        ? w.settlement(rupees())
+        : e.settlementChoice === "deductFromLabour"
+        ? w.settled.deductFromLabour(rupees())
+        : w.settled[e.settlementChoice];
       break;
     case "payment":
       body = w.payment(rupees());

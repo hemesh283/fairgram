@@ -3,12 +3,16 @@
 // engine.wastageGaugePermille), and a calm "Nothing returned yet" state
 // with no verdict, gauge, AI text, dispute help or settle options.
 
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:fairgram/core/router.dart';
 import 'package:fairgram/data/fake_repositories.dart';
 import 'package:fairgram/data/models.dart';
 import 'package:fairgram/data/providers.dart';
 import 'package:fairgram/main.dart';
 import 'package:fairgram/widgets/app_buttons.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -167,6 +171,55 @@ void main() {
       expect(find.text('Excess loss in 22K'), findsOneWidget);
       final big = tester.widget<Text>(find.text('0.250'));
       expect(big.style?.fontSize, greaterThanOrEqualTo(40));
+    });
+
+    // Found on the phone (H7.3): the coloured band covered the gold border
+    // at the rounded top corners. Looks at the painted pixels.
+    testWidgets('the border is drawn all the way round the corners', (
+      tester,
+    ) async {
+      await _openReconcile(tester, await _demo());
+
+      final card = find
+          .ancestor(
+            of: find.text('Over the agreed wastage'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.clipBehavior != Clip.none,
+            ),
+          )
+          .first;
+      RenderObject boundary = tester.renderObject(card);
+      while (boundary is! RenderRepaintBoundary) {
+        boundary = boundary.parent!;
+      }
+      final layer = boundary;
+      final rect = MatrixUtils.transformRect(
+        tester.renderObject(card).getTransformTo(layer),
+        Offset.zero & tester.getSize(card),
+      );
+      const scale = 4.0;
+      late ui.Image image;
+      late ByteData pixels;
+      await tester.runAsync(() async {
+        image = await layer.toImage(pixelRatio: scale);
+        pixels = (await image.toByteData())!;
+      });
+      int colourAt(Offset p) => pixels.getUint32(
+        ((p.dy * scale).round() * image.width + (p.dx * scale).round()) * 4,
+      );
+
+      // The middle of the 1.5 px border: on the straight top edge, and
+      // halfway round each corner (radius 20).
+      final border = colourAt(rect.topCenter + const Offset(0, 0.75));
+      const d = 20 - (20 - 0.75) * 0.70711;
+      for (final (name, corner) in [
+        ('top left', rect.topLeft + const Offset(d, d)),
+        ('top right', rect.topRight + const Offset(-d, d)),
+        ('bottom left', rect.bottomLeft + const Offset(d, -d)),
+        ('bottom right', rect.bottomRight + const Offset(-d, -d)),
+      ]) {
+        expect(colourAt(corner), border, reason: name);
+      }
     });
 
     testWidgets('A-214 gauge: loss 1.603 g, allowance 1.374 g, 58.3% full', (

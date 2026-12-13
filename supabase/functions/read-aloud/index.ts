@@ -13,7 +13,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { bearerToken, corsHeaders, jsonResponse } from "../_shared/agent.ts";
 import { runReadAloud, type VoiceDb, type VoiceStore } from "./read_aloud.ts";
-import type { EntryFacts } from "./speech.ts";
+import { type EntryFacts, settlementChoiceOf } from "./speech.ts";
 
 const noSession = { persistSession: false, autoRefreshToken: false };
 const BUCKET = "voice";
@@ -39,7 +39,7 @@ function callerDb(token: string): VoiceDb {
       const { data: e, error } = await asCaller
         .from("ledger_entries")
         .select(
-          "entry_no, kind, gross_mg, stone_mg, purity_ppt, amount_paise, " +
+          "entry_no, kind, gross_mg, stone_mg, purity_ppt, amount_paise, note, " +
             "jobs(code, relationships(jeweller_id, karigar_id))",
         )
         .eq("id", entryId)
@@ -74,6 +74,9 @@ function callerDb(token: string): VoiceDb {
         stoneMg: Number(row.stone_mg ?? 0),
         purityPpt: num(row.purity_ppt),
         amountPaise: num(row.amount_paise),
+        settlementChoice: row.kind === "settlement"
+          ? settlementChoiceOf(row.note)
+          : null,
         status: s.status,
         callerRole,
         callerDecided: decision != null,
