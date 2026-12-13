@@ -1,4 +1,4 @@
-# Field interviews
+# Field interview guide
 
 The questions come from the Tech4Bharat Problem 2.2 brief. Ask them in the person's own language, write down their words, and get a direct quote wherever you can. One real quote about a dispute is worth more in the pitch than any statistic.
 
@@ -48,15 +48,3 @@ Best quote:
 
 What surprised us:
 ```
-
----
-
-## Summary (fill in before the prototype round)
-
-| | Count |
-|---|---|
-| Jewellers interviewed | |
-| Karigars interviewed | |
-| Said disputes happen at least monthly | |
-| Karigars on WhatsApp | |
-| Jewellers willing to pay ₹499/month | |
