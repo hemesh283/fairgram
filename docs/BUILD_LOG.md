@@ -6,6 +6,26 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-13 15:50 · Hemesh · H7.3b · Final 1.0.0 APK tested on a phone; download link in the README
+**What:** Hemesh deployed the `read-aloud` fix, rebuilt the APK with the border fix, installed it on his phone and reported "it's all good". The README's "Try it" section now has the APK's download link next to the web link. The GitHub Release itself is made by Hemesh on github.com after the merge, so the link works only from then on.
+**Why:**
+- **GitHub Release, not a file in the repo:** a 56 MB file in Git would stay in its history for good and slow down every clone.
+- **A fixed version in the link** (`v1.0.0`): it always gives the tested file, even if there is a newer release later.
+- **File name `FairGram-1.0.0.apk`:** a copy of `app-release.apk`, so people can tell what they downloaded.
+- **Still version 1.0.0 (code 1):** the APK from H7.2 was never published, so this is the first 1.0.0 anyone gets.
+**Files:**
+- `README.md`: the download link, and what the phone asks when installing (shared file; edited at Hemesh's request)
+- `docs/BUILD_LOG.md`: this entry
+- Not in Git: `app/build/app/outputs/flutter-apk/FairGram-1.0.0.apk`
+**How to check:**
+- On the phone (reported by Hemesh): Listen on the settlement is right after the deploy, and the new APK is all good. The full flow was tested in H7.3a with the first APK; with the new one he was asked to check the border in both themes, Listen and Switch role.
+- The APK was built on 13 Dec at 15:34, after the fix was committed. `aapt2`: "FairGram", `com.igniteex.fairgram`, 1.0.0 (code 1), arm64-v8a, armeabi-v7a and x86_64. `apksigner`: "Verifies", with the same debug key as in H7.2.
+- **SHA-256 of the file to publish:** `43966566d44d734a547d11bd4dcd11e0602f11e2bca895b47fe46fb18af14710`. It replaces the one in H7.2.
+- The code checks from H7.3a still stand (517 app tests, 66 function tests); no code changed since.
+- As recorded in H7.2, the APK contains the publishable key and the demo logins, so **the demo accounts must never hold real data.**
+**Learned:** A fix on the server reaches every installed app at once. A fix in the app reaches people only when they install a new build.
+**Problems:** The first deploy failed with "Entrypoint path does not exist", because it was run inside `app/`. `supabase functions deploy` must be run from the project's root folder. It also left an `app/supabase/` folder of temporary files, which was deleted.
+
 ### 2026-12-13 15:18 · Hemesh · H7.3a · Fixes from the phone test: settlement voice and the result card's border
 **What:** Hemesh installed the 1.0.0 APK on a Samsung S22 (Android 15, One UI 7) and went through the H7.3 checklist. Everything worked as intended except two bugs, fixed here:
 - **Listen on a settlement** said "settlement of 0 rupees" when the choice was "Karigar returns extra gold". It now says what was chosen, in all four languages.

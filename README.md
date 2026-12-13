@@ -14,7 +14,9 @@ FairGram is a gold ledger that a jeweller and a karigar (artisan goldsmith) shar
 
 **Live demo: https://hemesh283.github.io/fairgram/**
 
-Best in Chrome. It also works in a phone's browser, with nothing to install.
+**Android app: [download FairGram-1.0.0.apk](https://github.com/hemesh283/fairgram/releases/download/v1.0.0/FairGram-1.0.0.apk)** (about 56 MB, Android 7 or newer)
+
+The web link is best in Chrome. It also works in a phone's browser, with nothing to install. The Android app isn't on the Play Store, so your phone will ask you to allow the install, and Play Protect may offer to scan the app first.
 
 1. Tap **Try as Jeweller** to see the shop's side: the gold given out and job A-214.
 2. Tap **Try as Karigar** to see the same job from the artisan's side, in Kannada. **Switch role** changes sides at any time, and the globe button changes the language (English, Kannada, Hindi or Tamil).
