@@ -15,6 +15,8 @@ import {
   type EntryFacts,
   karatOf,
   sentence,
+  SETTLEMENT_CHOICES,
+  settlementChoiceOf,
   spokenGrams,
   spokenRupees,
 } from "./speech.ts";
@@ -32,6 +34,7 @@ const ISSUE: EntryFacts = {
   stoneMg: 0,
   purityPpt: 916,
   amountPaise: null,
+  settlementChoice: null,
   status: "pending",
   callerRole: "karigar",
   callerDecided: false,
@@ -126,6 +129,51 @@ Deno.test("speech: labour payment, and waiting for the karigar", () => {
     sentence(payment, "kn"),
     "A 214 ಕೆಲಸದ ನಮೂದು 6: 500 ರೂಪಾಯಿ ಕೂಲಿ ಪಾವತಿ. ಕಾರಿಗರ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.",
   );
+});
+
+// Found on the phone (H7.3): "Karigar returns extra gold" was read as
+// "settlement of 0 rupees".
+Deno.test("speech: a settlement says what was chosen, in every language", () => {
+  const spoken = (language: Language) =>
+    SETTLEMENT_CHOICES.map((settlementChoice) =>
+      sentence({
+        ...SETTLEMENT,
+        status: "pending",
+        amountPaise: settlementChoice === "deductFromLabour" ? 183200 : 0,
+        settlementChoice,
+      }, language)
+    );
+  assertEquals(spoken("en"), [
+    "Entry 5 for job A 214: settlement, the karigar will return the extra gold to the jeweller. Waiting for your confirmation.",
+    "Entry 5 for job A 214: settlement, 1832 rupees will be deducted from the labour payment. Waiting for your confirmation.",
+    "Entry 5 for job A 214: settlement, the extra loss is accepted. The reason is written in the app. Waiting for your confirmation.",
+    "Entry 5 for job A 214: settlement, there is no extra loss. Nothing is owed. Waiting for your confirmation.",
+  ]);
+  assertEquals(
+    spoken("kn")[0],
+    "A 214 ಕೆಲಸದ ನಮೂದು 5: ಇತ್ಯರ್ಥ, ಕಾರಿಗರ್ ಹೆಚ್ಚುವರಿ ಚಿನ್ನವನ್ನು ಜ್ಯುವೆಲರ್‌ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತಾರೆ. ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.",
+  );
+  for (const language of ["en", "kn", "hi", "ta"] as const) {
+    const [gold, deduct, reason, none] = spoken(language);
+    assert(deduct.includes("1832"));
+    // Only the deduction has rupees; no other choice says "0 rupees".
+    for (const s of [gold, reason, none]) {
+      assert(!/(^|\s)0\s/.test(s), s);
+      assert(!/rupee|ರೂಪಾಯಿ|रुपये|ரூபாய்/.test(s), s);
+    }
+    assertEquals(new Set([gold, deduct, reason, none]).size, 4);
+  }
+});
+
+Deno.test("speech: the choice is read from the start of the note", () => {
+  assertEquals(settlementChoiceOf("karigarReturnsGold"), "karigarReturnsGold");
+  assertEquals(
+    settlementChoiceOf("acceptWithReason: fine filigree"),
+    "acceptWithReason",
+  );
+  assertEquals(settlementChoiceOf("noExcessive gold"), null);
+  assertEquals(settlementChoiceOf("paid: noExcess"), null);
+  assertEquals(settlementChoiceOf(null), null);
 });
 
 Deno.test("speech: grams without trailing zeros, cut from formatMg", () => {

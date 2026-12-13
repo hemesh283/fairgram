@@ -6,6 +6,106 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-13 15:50 · Hemesh · H7.3b · Final 1.0.0 APK tested on a phone; download link in the README
+**What:** Hemesh deployed the `read-aloud` fix, rebuilt the APK with the border fix, installed it on his phone and reported "it's all good". The README's "Try it" section now has the APK's download link next to the web link. The GitHub Release itself is made by Hemesh on github.com after the merge, so the link works only from then on.
+**Why:**
+- **GitHub Release, not a file in the repo:** a 56 MB file in Git would stay in its history for good and slow down every clone.
+- **A fixed version in the link** (`v1.0.0`): it always gives the tested file, even if there is a newer release later.
+- **File name `FairGram-1.0.0.apk`:** a copy of `app-release.apk`, so people can tell what they downloaded.
+- **Still version 1.0.0 (code 1):** the APK from H7.2 was never published, so this is the first 1.0.0 anyone gets.
+**Files:**
+- `README.md`: the download link, and what the phone asks when installing (shared file; edited at Hemesh's request)
+- `docs/BUILD_LOG.md`: this entry
+- Not in Git: `app/build/app/outputs/flutter-apk/FairGram-1.0.0.apk`
+**How to check:**
+- On the phone (reported by Hemesh): Listen on the settlement is right after the deploy, and the new APK is all good. The full flow was tested in H7.3a with the first APK; with the new one he was asked to check the border in both themes, Listen and Switch role.
+- The APK was built on 13 Dec at 15:34, after the fix was committed. `aapt2`: "FairGram", `com.igniteex.fairgram`, 1.0.0 (code 1), arm64-v8a, armeabi-v7a and x86_64. `apksigner`: "Verifies", with the same debug key as in H7.2.
+- **SHA-256 of the file to publish:** `43966566d44d734a547d11bd4dcd11e0602f11e2bca895b47fe46fb18af14710`. It replaces the one in H7.2.
+- The code checks from H7.3a still stand (517 app tests, 66 function tests); no code changed since.
+- As recorded in H7.2, the APK contains the publishable key and the demo logins, so **the demo accounts must never hold real data.**
+**Learned:** A fix on the server reaches every installed app at once. A fix in the app reaches people only when they install a new build.
+**Problems:** The first deploy failed with "Entrypoint path does not exist", because it was run inside `app/`. `supabase functions deploy` must be run from the project's root folder. It also left an `app/supabase/` folder of temporary files, which was deleted.
+
+### 2026-12-13 15:18 · Hemesh · H7.3a · Fixes from the phone test: settlement voice and the result card's border
+**What:** Hemesh installed the 1.0.0 APK on a Samsung S22 (Android 15, One UI 7) and went through the H7.3 checklist. Everything worked as intended except two bugs, fixed here:
+- **Listen on a settlement** said "settlement of 0 rupees" when the choice was "Karigar returns extra gold". It now says what was chosen, in all four languages.
+- **The gold border** of the result card on Reconcile disappeared at the rounded top corners. It now goes all the way round.
+**Why:**
+- **Voice:** the sentence only used the entry's rupee amount, which is 0 for every choice except "Deduct value from labour". The app already saves the choice at the start of the settlement's note, so the function reads it from there. No database change.
+  - **The weight is not spoken.** A settlement entry doesn't store one, and working it out in the function would break the rule that gold is calculated only in the weight engine and `job_balances`.
+  - **A written reason is not read out.** It can be in any language, and the voice speaks only one. The voice says the reason is in the app.
+  - A settlement without a known choice is still read as before, with its rupees.
+- **Border:** the coloured band was painted over the border at the corners. The border is now drawn on top (`foregroundDecoration`).
+**Files:**
+- `supabase/functions/read-aloud/speech.ts`: the settlement sentences and `settlementChoiceOf`
+- `supabase/functions/read-aloud/index.ts`: reads the entry's note for the choice
+- `supabase/functions/read-aloud/read_aloud_test.ts`: 2 new tests
+- `app/lib/features/reconcile/reconcile_screen.dart`: the border
+- `app/test/features/reconcile/reconcile_redesign_test.dart`: 1 new test that looks at the painted pixels of all four corners
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `npx deno test supabase/functions/`: "ok | 66 passed | 0 failed" (64 + 2 new). `npx deno check` on `read-aloud/index.ts`: no errors.
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (517 = 516 + 1 new)
+- **Mutation check:** with the old border back, the new test fails at "top left". Restored.
+- **Installing on the phone:** from Google Drive, after allowing Drive to install apps. Play Protect offered to scan the app because it hadn't seen it before, said it looks safe, and it installed.
+- **Not done yet:** deploying `read-aloud`, hearing the new sentences, and a new APK. The APK recorded in H7.2 still has the old border, so it must not be published.
+**To check (Jenosh, Kannada text):**
+- "ಇತ್ಯರ್ಥ, ಕಾರಿಗರ್ ಹೆಚ್ಚುವರಿ ಚಿನ್ನವನ್ನು ಜ್ಯುವೆಲರ್‌ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತಾರೆ." (the karigar will return the extra gold to the jeweller)
+- "ಇತ್ಯರ್ಥ, ಕೂಲಿಯಿಂದ … ರೂಪಾಯಿ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ." (… rupees will be deducted from the labour payment)
+- "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ. ಕಾರಣವನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ." (the extra loss is accepted; the reason is written in the app)
+- "ಇತ್ಯರ್ಥ, ಹೆಚ್ಚುವರಿ ನಷ್ಟ ಇಲ್ಲ. ಏನೂ ಬಾಕಿ ಇಲ್ಲ." (there is no extra loss; nothing is owed)
+
+The new Hindi and Tamil sentences also need a reader who speaks them.
+**Learned:** `decoration` is painted behind a widget's content and `foregroundDecoration` in front of it.
+**Problems:** Hemesh asked why the AI help says "18 other jobs". They are the A-214s hidden by earlier Reset demo runs: `otherJobsWastageBp` counts archived jobs too, as decided in H4. Not changed in this step.
+
+### 2026-12-12 23:50 · Hemesh · H7.2 · Release APK built (1.0.0, one file for any phone)
+**What:** Hemesh built the release APK in his own terminal, and the file was then checked from here: the right name, ID and version, signed, and it contains the code for every common phone type. It hasn't been installed on a phone yet; that's H7.3.
+**Why:**
+- **One universal APK** (56.3 MB) and not one per phone type: a judge can't pick the wrong file. The price is a bigger download.
+- **Debug signing kept on purpose** (decided by Hemesh): no keystore to lose or leak. What that means:
+  - The debug key is on Hemesh's PC. An APK built on another PC has another key, so phones refuse it as an update until the old app is uninstalled. Build every release on the same PC.
+  - The Play Store doesn't accept debug signing. We share the file directly, so that doesn't matter now.
+  - Phones warn about installing apps from outside the Play Store. That happens with any key.
+
+**Security: the APK gives away the same things as the web app.** It contains the publishable key and both demo logins, and anyone who has the file can take them out. That's acceptable for the same reasons as in H6.2: row level security, demo accounts that only see the demo pair, an append-only ledger and Reset demo. The service_role, Lyzr and Sarvam keys are not in it. The limits listed in H6.2 apply here too, and **the demo accounts must never hold real data.**
+**Files:**
+- `app/android/app/build.gradle.kts`: a comment that the debug signing is on purpose, in place of the TODO (nothing else changed)
+- `docs/BUILD_LOG.md`: this entry
+- Not in Git: `app/build/app/outputs/flutter-apk/app-release.apk` (the `build/` folder is ignored)
+**How to check:**
+- `flutter build apk --release --dart-define-from-file=env.json` (Hemesh's terminal): "√ Built build\app\outputs\flutter-apk\app-release.apk (56.3MB)", 295 s
+- `aapt2 dump badging`: `com.igniteex.fairgram`, versionCode 1, versionName 1.0.0, label "FairGram", Android 7 (API 24) or newer. Permissions: INTERNET, plus one that an Android library adds for the app's own use, which asks the user nothing.
+- Phone types in the file: arm64-v8a, armeabi-v7a, x86_64
+- `apksigner verify`: "Verifies", signed by "Android Debug"
+- The Kannada, Devanagari and Tamil fonts are inside, and `env.json` is not in it as a file (its values are compiled into the app).
+- SHA-256 of this file: `6413bf504b68a716440f21de20f8342770397ca6a2b398ad7af163424d0fc30d`
+- `flutter analyze` and `flutter test` passed in H7.1 (516). Only a Gradle comment changed since then.
+**Learned:** Android checks the signature to decide whether a new APK may replace an installed app: same ID and same key means an update, the same ID with another key is refused.
+**Problems:** —
+
+### 2026-12-12 23:41 · Hemesh · H7.1 · Android app name and FairGram launcher icon
+**What:** On a phone the app is now called "FairGram" and has the gold coin mark as its icon, in place of "fairgram" and Flutter's blue logo. The application ID, version and internet permission were already right, so they didn't change.
+**Why:** Judges install this APK, so the name and icon are the first thing they see.
+- **Application ID stays `com.igniteex.fairgram`:** the task expected `com.example.*`, but the project already had a proper ID, and nothing in the repo uses `com.example`. The suggested `in.igniteex.fairgram` was rejected: it gains nothing, and `in` is a reserved word in Kotlin.
+- **Adaptive icon (Android 8 and newer):** two layers, the coin and a dark background (`#111113`, as on the web). The phone cuts them into its own shape, so the coin is kept small enough to never be cut. Android 7 uses the plain coin image.
+- **Same source as the web icons:** a temporary Flutter test drew `FairGramMark` in the dark theme at every size and was then deleted.
+**Files:**
+- `app/android/app/src/main/AndroidManifest.xml`: `android:label="FairGram"`
+- `app/android/app/build.gradle.kts`: only a comment, in place of the "specify your own ID" TODO
+- `app/android/app/src/main/res/mipmap-*/ic_launcher.png` (5 sizes): the coin, replacing Flutter's logo
+- `app/android/app/src/main/res/mipmap-*/ic_launcher_foreground.png` (new, 5 sizes): the coin layer
+- `app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` (new): joins the two layers
+- `app/android/app/src/main/res/values/ic_launcher_background.xml` (new): the background colour
+- `docs/BUILD_LOG.md`: this entry
+**How to check:**
+- `flutter analyze`: "No issues found!" `flutter test`: "All tests passed!" (516)
+- Android's resource tool (`aapt2`) on the main manifest and resources: label "FairGram", package `com.igniteex.fairgram`, versionCode 1, versionName 1.0.0 (the version numbers were given to the tool by hand, from `version: 1.0.0+1` in `pubspec.yaml`), the INTERNET permission, and the new adaptive icon.
+- The icon was looked at in a circle, a rounded square and at small sizes.
+- **Not checked yet:** a real Android build and the icon on a phone (H7.2 and H7.3).
+**Learned:** The application ID is an app's identity on a phone. The same ID updates the installed app; a different ID installs a second app next to it.
+**Problems:** —
+
 ### 2026-12-12 23:24 · Hemesh · H6.4 · Page title, link preview and FairGram icons for the web app
 **What:** The web page no longer has Flutter's default details. It has a proper title and description, tags for link previews, FairGram's name and dark colours in the manifest, and the gold coin mark as favicon and app icons.
 **Why:** Judges may see the link in a chat or a browser tab before they open it, and it said "A new Flutter project" with Flutter's blue logo.

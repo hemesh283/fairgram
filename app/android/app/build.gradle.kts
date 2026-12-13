@@ -15,7 +15,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // The app's permanent ID on a phone. Changing it would make a second,
+        // separate app instead of an update.
         applicationId = "com.igniteex.fairgram"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -31,8 +32,9 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Signed with this PC's debug key on purpose (decided by Hemesh for
+            // the prototype): no keystore to lose or leak. The Play Store would
+            // need a real key.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

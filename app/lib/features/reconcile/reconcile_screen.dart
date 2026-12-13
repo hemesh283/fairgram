@@ -637,6 +637,11 @@ class _ResultHero extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
+      ),
+      // Drawn on top of the content: behind it, the coloured band would
+      // cover the border at the rounded top corners.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: accent, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
