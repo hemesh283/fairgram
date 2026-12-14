@@ -6,6 +6,18 @@ Use it to look back at what was built and why, to explain any part of the app to
 
 ---
 
+### 2026-12-14 21:50 · Hemesh · R3 · README rewritten for the judges, after mentor feedback
+**What:** Rewrote README.md around our mentor's review: FairGram positioned as a trust and reconciliation platform for jewellery job-work; Jenosh's field research and what it changed; a strict "calculation engine vs AI" section with the A-214 worked example; what the agents understand, do and don't do, how that differs from a chatbot, and the honest limit that they don't yet initiate; trust and safety rules with "what happens when…" cases; adoption (how jewellers and karigars join, trust it and stay); built vs planned; quality evidence.
+**Why:** Mentor feedback (14 Dec): show the two-sided value and the engine/AI split clearly, strengthen problem validation, explain what makes the solution agentic, and think about adoption. No new features.
+- Every claim was checked against the code: e.g. due dates are shown on the job timeline, flagged entries don't count, the AI number guard, the database channel field for WhatsApp/IVR. Things not in the app are listed under "Planned".
+- The AI usage section is still held until the mentor approves it.
+**Files:**
+- `README.md`: rewritten
+- `docs/BUILD_LOG.md`: this entry
+**How to check:** Open README.md on GitHub after the push: the Mermaid diagrams render, and the links to the live app, the APK, the build log, the interview guide and LICENSE work.
+**Learned:** —
+**Problems:** —
+
 ### 2026-12-14 21:15 · Hemesh · R2 · All-rights-reserved licence notice
 **What:** Added a `LICENSE` file stating that the code is copyright Team Igniteex, all rights reserved, and shared publicly only so the Tech4Bharat organisers and judges can review it. The README ends with a short Licence section linking to it.
 **Why:** With no licence file the code was already "all rights reserved" by default, but saying it explicitly means nobody can claim they assumed it was free to reuse.
