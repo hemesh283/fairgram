@@ -184,3 +184,7 @@ Team Igniteex · Sri Krishna College of Engineering and Technology
 - Hemesh Prasad S: Team Lead & Developer
 - Karthik S: App screens
 - Jenosh Immanuvel C: Field research
+
+## Licence
+
+© 2026 Team Igniteex. All rights reserved. The code is public so the Tech4Bharat 2026 judges can review it; see [LICENSE](LICENSE).
